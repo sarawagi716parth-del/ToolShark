@@ -1,9 +1,9 @@
 # Status
 
-Last updated: 2026-12-04 by Antigravity (Prompt 03)
+Last updated: 2026-12-04 by Antigravity (Prompt 04)
 
 ## Current phase
-v1, Prompt 04 Part A (Trim) in progress: registry trimmed to 7 categories / 44 tools (`22` live, `22` `coming-soon`).
+v1, Prompt 04 (Trim + Image) complete. Registry trimmed to 7 categories / 44 tools (`27` live tools across Finance, Math, Health, Everyday, and Image; `17` remaining `coming-soon`).
 
 ## Build prompts
 | # | Prompt | Status |
@@ -12,40 +12,52 @@ v1, Prompt 04 Part A (Trim) in progress: registry trimmed to 7 categories / 44 t
 | 02 | Finance + Math | Done |
 | 02a | Review fixes | Done |
 | 03 | Health + Everyday | Done |
-| 04 | Trim + Image | In progress (Part A trim complete) |
+| 04 | Trim + Image | Done (C3 real `.heic` conversion skipped — no `.heic` sample file available) |
 | 05 | PDF part 1 | Not started |
 | 06 | PDF part 2 | Not started |
 | 07 | Developer & text + cooking | Not started |
 | 08 | v1 QA pass | Not started |
 
-## What was built (Prompt 03)
-- Shared libraries & UI:
-  - `src/lib/shared/units.ts` (`KG_PER_LB`, `CM_PER_IN`, `SQM_PER_SQFT`, `LITRES_PER_US_GALLON`, `feetInchesToCm`, `lbToKg`, `kgToLb`, `cmToFeetInches`) + unit tests.
-  - `src/lib/shared/dates.ts` (`CalendarDate`, `parseIsoDate`, `toIsoDate`, `isLeapYear`, `daysInMonth`, `addDays`, `daysBetween`, `dayOfWeek`, `formatCalendarDateLong`) + unit tests.
-  - `src/components/ui/DateField.tsx` (labelled `<input type="date">` matching `NumberField` error/help pattern).
-- 5 Health tools (`src/lib/health/*.ts` + tests, `src/components/tools/health/*.tsx`): `bmi-calculator`, `bmr-calculator`, `calorie-calculator`, `body-fat-calculator`, `due-date-calculator`, with medical disclaimer shown both at top and directly under each health calculator.
-- 5 Everyday tools (`src/lib/everyday/*.ts` + tests, `src/components/tools/everyday/*.tsx`): `age-calculator`, `date-difference-calculator`, `square-footage-calculator`, `paint-calculator`, `tile-calculator`.
-- Tool pages & guides: wired all 10 new tools as `client:load` islands in `src/pages/[category]/[tool].astro`, added guides in `src/data/toolGuides.ts`, and marked all 10 `live` in `src/data/tools.ts` (`22` live total).
+## What was built (Prompt 04)
+- **Registry trim (Part A, `c78111c`):** Removed `converters` category and 13 cut tools; moved `color-converter` & `px-to-rem-converter` to `developer` and `cooking-converter` to `everyday` (`7` categories, `44` tools, `53` built pages).
+- **Shared file-handling & worker (Part B):**
+  - `src/lib/shared/files.ts` (`formatBytes`, `percentSaved`, `renameWithExtension`, `makeZip` via `fflate`) + unit tests.
+  - `src/components/ui/FileDropzone.tsx` (drag-and-drop, file picker, clipboard paste, type/count validation, `>50 MB` warning, keyboard support) & `src/components/ui/FileQueue.tsx` + `src/components/ui/useFileQueue.ts` (thumbnails, status badges, % saved, single/ZIP download, automatic `URL.revokeObjectURL` cleanup).
+  - `src/lib/image/imageProcessor.ts`, `src/workers/image.worker.ts`, and `src/lib/image/workerClient.ts` (sequential worker processing with `createImageBitmap({ imageOrientation: 'from-image' })`, `OffscreenCanvas`, `bitmap.close()`, and main-thread `<canvas>` fallback).
+- **5 Image tools (Parts C & D):**
+  - `image-compressor` (`src/lib/image/targetSize.ts` + tests, `ImageCompressor.tsx`)
+  - `image-resizer` (`src/lib/image/resizeMath.ts` + tests, `ImageResizer.tsx`, reuses `findTargetSizeParams`)
+  - `heic-to-jpg` (`HeicToJpg.tsx`, lazy dynamic `import('heic-to')`)
+  - `image-converter` (`ImageConverter.tsx`, AVIF capability check, white fill for JPG)
+  - `exif-remover` (`src/lib/image/stripMetadata.ts`, `src/lib/image/exifMetadata.ts` + tests, `ExifRemover.tsx`, lossless JPEG/PNG stripping or orientation-aware re-encode + `exifr` re-check)
+  - Updated `src/data/toolGuides.ts` and `src/pages/[category]/[tool].astro` with "Good to know" sections.
 
-## Verification results (Prompt 03)
-- `npm run check`: passed (`97 files`, `0 errors`, `0 warnings`, `0 hints`).
-- `TZ=America/Los_Angeles npm test`: passed (`Test Files  28 passed (28)` | `Tests  99 passed (99)`).
-- `TZ=Asia/Kolkata npm test`: passed (`Test Files  28 passed (28)` | `Tests  99 passed (99)`).
-- `npm run build`: passed (`67 page(s) built`).
-- Browser QA on `http://localhost:4321/` (`npm run serve`) at `1280x800` and `360x740`:
-  - Verified all 10 new Health & Everyday tool pages render live results, respond cleanly to `"abc"`, `""`, `"0"`, and `"-5"` without `NaN`, `Infinity`, `undefined`, or crashes, and fit within `360x740` with zero horizontal overflow.
-  - Confirmed Metric/Imperial toggles, Asian BMI cut-offs, Calorie safe-minimum warning, Body Fat Hip field visibility, Due Date future-date validation, Date Difference swap/working-days, Square Footage multi-row add/remove, Paint openings validation, Tile box calculation, and `"For information only, not medical advice."` directly below each health calculator.
-  - Confirmed `/health/` and `/everyday/` show 0 "Coming soon" badges while `/converters/` still shows "Coming soon".
+## Verification results (Prompt 04)
+- `npm run check`: passed (`118 files`, `0 errors`, `0 warnings`, `0 hints`).
+- `npm test`: passed (`Test Files  33 passed (33)` | `Tests  119 passed (119)`).
+- `npm run build`: passed (`53 page(s) built`).
+- Browser QA on `http://localhost:4321/` (`npm run serve`) at `1280x800` and `360x740` (0 console errors, 0 external network requests):
+  - Trimmed site check: 7 categories, 7 header nav links, `/converters/` returns `404`, `"cooking"` search shows `Cooking Converter`, `"length"`/`"barcode"`/`"converters"` return 0 matches, `/image/` shows 0 "Coming soon" badges.
+  - `image-compressor` (`4,728,033`-byte `2400x1800` JPEG):
+    - **50 KB preset:** `47.4 KB` (`47,380` bytes <= 50,000), `1251 x 938 px`.
+    - **20 KB preset:** `19.5 KB` (`19,511` bytes <= 20,000), `791 x 593 px`.
+    - **10-photo batch (`batch-01.jpg`..`batch-10.jpg`) at 50 KB:** page scrolling stayed responsive while processing; `"Download all (10 ZIP)"` produced `toolshark-compressed-images.zip` (`468,192` bytes).
+    - Rejected unsupported `.heic` file cleanly; 360px layout had no horizontal overflow.
+  - `image-resizer` (`Exam form photo` `200 x 230 px` + max `50` KB on `large-photo.jpg`): output `200 x 230 px`, `31.5 KB` (`31,493` bytes <= 50,000).
+  - `exif-remover` (`gps-photo.jpg` with Make/Model/Date/Software/Orientation=1/GPS): displayed `"This photo contains your location."`, GPS `37.7749, -122.4194`, Camera `ToolSharkCam TS-100`, stripped losslessly, and re-read `"Cleaned: No metadata found"`.
+  - `image-converter` (`sample-alpha.png` `939 B` -> WebP): `698 B` (`25.7% saved`), `200 x 200 px`.
+  - `heic-to-jpg`: verified `heic-to` did not load on initial page load and loaded locally only after adding a file; invalid `fake.heic` showed `'"fake.heic" is not a valid HEIC/HEIF file.'`. **Real `.heic` photo conversion was NOT tested** because no genuine `.heic` sample file was available in this environment.
 
-## Live tools (22)
+## Live tools (27)
 - Finance (6): `emi-calculator`, `mortgage-calculator`, `compound-interest-calculator`, `salary-to-hourly`, `margin-markup-calculator`, `roi-calculator`
 - Math & Statistics (6): `percentage-calculator`, `grade-calculator`, `p-value-calculator`, `confidence-interval-calculator`, `sig-fig-calculator`, `standard-deviation-calculator`
 - Health & Fitness (5): `bmi-calculator`, `bmr-calculator`, `calorie-calculator`, `body-fat-calculator`, `due-date-calculator`
-- Everyday, Time & DIY (5): `age-calculator`, `date-difference-calculator`, `square-footage-calculator`, `paint-calculator`, `tile-calculator`
+- Everyday, Time & DIY (5 of 6): `age-calculator`, `date-difference-calculator`, `square-footage-calculator`, `paint-calculator`, `tile-calculator` (`cooking-converter` is `coming-soon`)
+- Image (5): `image-compressor`, `image-resizer`, `heic-to-jpg`, `image-converter`, `exif-remover`
 
 ## Known issues
+- `heic-to-jpg` (C3) could not be tested with a real iPhone `.heic` file here; only lazy-loading and invalid-file rejection were verified.
 - Physical phone testing over Wi-Fi (from Prompt 01) still needs manual verification on your device.
-- In the automated browser sandbox during Prompt 02 QA, CSV download triggers were verified by filename/event, though downloaded file bytes on disk were inaccessible (`download.path() === null`).
 
 ## Review log
 - 2026-12-04, Claude reviewed prompts 01 and 02: check/test/build pass, 67 pages, headers correct on dev and preview, no external requests, distribution functions match SciPy (normal CDF error < 3e-8), browser smoke test of all 12 tools at 1280px and 360px clean. Issued fix prompt 02a (overflow showing 0, comma parsing, std dev separators, docs drift).

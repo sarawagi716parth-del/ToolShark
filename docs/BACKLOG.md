@@ -13,6 +13,7 @@ Ideas and improvements that are NOT part of the current task. Anyone (human, Cla
 ## Ideas from builds
 - Canonical URLs are relative (`/finance/emi-calculator/`). Make them absolute once the production domain is known (set `site` in `astro.config.mjs`).
 - Compound interest calculator only accepts whole years. Consider a Years/Months toggle.
+- Add an interactive cropping UI with drag handles for the Image Resizer (v1 uses centre crop-to-fill).
 
 ## Cut from v1 on 2026-12-04 (may return later)
 - `length-converter`

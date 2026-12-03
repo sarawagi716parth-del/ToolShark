@@ -343,7 +343,7 @@ export const tools: Tool[] = [
     category: 'image',
     name: 'Image Compressor',
     description: 'Compress images to a target size (20, 50, 100, 200, 500 KB, or custom) by adjusting quality and scale.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['compress', 'image size', 'kb', '50kb', '20kb', 'reduce', 'optimize'],
   },
   {
@@ -351,7 +351,7 @@ export const tools: Tool[] = [
     category: 'image',
     name: 'Image Resizer',
     description: 'Resize images by pixels, percentage, or passport and exam photo presets with optional max KB.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['resize', 'dimensions', 'passport photo', 'signature', 'exam form'],
   },
   {
@@ -359,7 +359,7 @@ export const tools: Tool[] = [
     category: 'image',
     name: 'HEIC to JPG Converter',
     description: 'Convert Apple HEIC and HEIF photos to JPG or PNG without uploading anything.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['heic', 'heif', 'jpg', 'png', 'iphone', 'photo'],
   },
   {
@@ -367,7 +367,7 @@ export const tools: Tool[] = [
     category: 'image',
     name: 'Image Converter',
     description: 'Convert JPG, PNG, WebP, AVIF, GIF, and BMP images to JPG, PNG, or WebP.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['image converter', 'jpg', 'png', 'webp', 'avif', 'gif', 'bmp', 'format'],
   },
   {
@@ -375,7 +375,7 @@ export const tools: Tool[] = [
     category: 'image',
     name: 'EXIF & GPS Metadata Remover',
     description: 'Inspect camera, date, and GPS metadata in photos and remove it cleanly.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['exif', 'gps', 'metadata', 'privacy', 'strip', 'photo'],
   },
 

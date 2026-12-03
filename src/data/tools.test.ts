@@ -44,13 +44,15 @@ describe('tools registry', () => {
     }
   });
 
-  it('marks the 22 finance, math, health, and everyday calculator tools as live', () => {
+  it('marks the 27 finance, math, health, everyday calculators, and image tools as live', () => {
     const liveTools = tools.filter((t) => t.status === 'live');
     const comingSoonTools = tools.filter((t) => t.status === 'coming-soon');
-    expect(liveTools).toHaveLength(22);
-    expect(comingSoonTools).toHaveLength(22);
+    expect(liveTools).toHaveLength(27);
+    expect(comingSoonTools).toHaveLength(17);
     for (const tool of liveTools) {
-      expect(['finance', 'math', 'health', 'everyday']).toContain(tool.category);
+      expect(['finance', 'math', 'health', 'everyday', 'image']).toContain(
+        tool.category
+      );
     }
   });
 

@@ -16,6 +16,11 @@ import BmrCalculator from '../../components/tools/health/BmrCalculator';
 import BodyFatCalculator from '../../components/tools/health/BodyFatCalculator';
 import CalorieCalculator from '../../components/tools/health/CalorieCalculator';
 import DueDateCalculator from '../../components/tools/health/DueDateCalculator';
+import ExifRemover from '../../components/tools/image/ExifRemover';
+import HeicToJpg from '../../components/tools/image/HeicToJpg';
+import ImageCompressor from '../../components/tools/image/ImageCompressor';
+import ImageConverter from '../../components/tools/image/ImageConverter';
+import ImageResizer from '../../components/tools/image/ImageResizer';
 import ConfidenceIntervalCalculator from '../../components/tools/math/ConfidenceIntervalCalculator';
 import GradeCalculator from '../../components/tools/math/GradeCalculator';
 import PValueCalculator from '../../components/tools/math/PValueCalculator';
@@ -139,6 +144,11 @@ const guide = toolGuides[tool.slug];
         )}
         {tool.slug === 'paint-calculator' && <PaintCalculator client:load />}
         {tool.slug === 'tile-calculator' && <TileCalculator client:load />}
+        {tool.slug === 'image-compressor' && <ImageCompressor client:load />}
+        {tool.slug === 'image-resizer' && <ImageResizer client:load />}
+        {tool.slug === 'heic-to-jpg' && <HeicToJpg client:load />}
+        {tool.slug === 'image-converter' && <ImageConverter client:load />}
+        {tool.slug === 'exif-remover' && <ExifRemover client:load />}
 
         {isHealth && (
           <p class="mt-6 rounded-md bg-amber-50 border border-amber-200 px-3.5 py-2 text-sm text-amber-900">
@@ -154,12 +164,24 @@ const guide = toolGuides[tool.slug];
                 {guide.howToUse}
               </p>
             </section>
-            <section>
-              <h2 class="text-base font-semibold text-slate-900">Formula used</h2>
-              <p class="mt-2 text-sm text-slate-600 leading-relaxed">
-                {guide.formulaUsed}
-              </p>
-            </section>
+            {guide.formulaUsed && (
+              <section>
+                <h2 class="text-base font-semibold text-slate-900">Formula used</h2>
+                <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                  {guide.formulaUsed}
+                </p>
+              </section>
+            )}
+            {guide.goodToKnow && guide.goodToKnow.length > 0 && (
+              <section>
+                <h2 class="text-base font-semibold text-slate-900">Good to know</h2>
+                <ul class="mt-2 list-disc pl-5 space-y-1 text-sm text-slate-600 leading-relaxed">
+                  {guide.goodToKnow.map((point) => (
+                    <li>{point}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
           </div>
         )}
       </section>

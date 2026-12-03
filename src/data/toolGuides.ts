@@ -1,6 +1,7 @@
 export interface ToolGuide {
   howToUse: string;
-  formulaUsed: string;
+  formulaUsed?: string;
+  goodToKnow?: string[];
 }
 
 export const toolGuides: Record<string, ToolGuide> = {
@@ -135,5 +136,51 @@ export const toolGuides: Record<string, ToolGuide> = {
       'Pick Metric or Imperial units, enter the floor dimensions and individual tile size, set a wastage percentage (10% by default), and optionally enter tiles per box. You see exact tiles needed rounded up plus box count.',
     formulaUsed:
       'Converts floor and tile dimensions to the same unit, divides floor area by tile area, multiplies by (1 + wastage % / 100), and rounds up to the next whole tile (and whole box when tiles per box is provided).',
+  },
+  'image-compressor': {
+    howToUse:
+      'Choose a target file size preset (such as 20 KB or 50 KB) or enter a custom KB limit, pick JPG or WebP output, and drop, paste, or select up to 20 images. Each file is compressed locally in a background worker and ready to download individually or as a ZIP.',
+    goodToKnow: [
+      'Everything runs on your device in a Web Worker — your photos are never uploaded.',
+      'Targets use 1 KB = 1,000 bytes so compressed files pass portals checking either 1,000-byte or 1,024-byte limits.',
+      'Quality is binary-searched first; if even the lowest quality exceeds your target, dimensions are scaled down gently.',
+      'Files already under the target in the chosen format are returned unchanged.',
+    ],
+  },
+  'image-resizer': {
+    howToUse:
+      'Choose Pixels, Percentage, or Presets (including passport, exam form photo, and signature sizes), select Crop to fill or Fit inside when the aspect ratio changes, and optionally set a max KB limit. Drop, paste, or pick up to 20 images to resize.',
+    goodToKnow: [
+      'Everything runs on your device — photos are processed locally and never leave your browser.',
+      'Crop to fill trims edges from the centre without stretching; Fit inside pads extra space with white.',
+      'Always verify your exam or passport portal’s exact pixel and KB rules before uploading.',
+    ],
+  },
+  'heic-to-jpg': {
+    howToUse:
+      'Select JPG (with your preferred quality) or lossless PNG output, then drop or choose up to 20 .heic or .heif photos from your iPhone or iPad. Download converted images one by one or together in a ZIP.',
+    goodToKnow: [
+      'Everything runs on your device — the HEIC decoder loads locally only when you add a file.',
+      'JPG output is smaller and widely accepted; PNG output is lossless.',
+      'Non-HEIC files are detected and rejected cleanly with an error message.',
+    ],
+  },
+  'image-converter': {
+    howToUse:
+      'Pick your desired output format (WebP, JPG, or PNG) and quality slider, then drop, paste, or select up to 20 images in JPG, PNG, WebP, AVIF, GIF, or BMP format. Download converted files individually or as a ZIP.',
+    goodToKnow: [
+      'Everything runs on your device in a background worker.',
+      'Animated GIF inputs convert only the first frame.',
+      'Converting transparent PNG or WebP images to JPG fills transparent areas with white.',
+    ],
+  },
+  'exif-remover': {
+    howToUse:
+      'Drop, paste, or select JPEG, PNG, or WebP photos to inspect hidden camera, date, software, and GPS location tags. The tool automatically strips metadata and re-checks the output to confirm no metadata remains.',
+    goodToKnow: [
+      'Everything runs on your device — your photos and location coordinates never leave your browser.',
+      'JPEG (orientation 1) and PNG files are stripped losslessly at the byte level without re-encoding pixels.',
+      'JPEGs rotated via EXIF orientation are re-encoded upright so they stay oriented correctly after EXIF removal.',
+    ],
   },
 };
