@@ -84,7 +84,7 @@ export const tools: Tool[] = [
     category: 'finance',
     name: 'EMI Calculator',
     description: 'Calculate monthly loan EMI, total interest, total payment, and a yearly amortization schedule.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['emi', 'loan', 'monthly installment', 'amortization', 'interest'],
   },
   {
@@ -92,7 +92,7 @@ export const tools: Tool[] = [
     category: 'finance',
     name: 'Mortgage Calculator',
     description: 'Estimate home loan payments with down payment, interest rate, term, and amortization table.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['mortgage', 'home loan', 'down payment', 'property', 'amortization'],
   },
   {
@@ -100,7 +100,7 @@ export const tools: Tool[] = [
     category: 'finance',
     name: 'Compound Interest Calculator',
     description: 'Project investment growth with compounding frequency, monthly contributions, and a yearly breakdown.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['compound interest', 'savings', 'investment', 'growth', 'ci'],
   },
   {
@@ -108,7 +108,7 @@ export const tools: Tool[] = [
     category: 'finance',
     name: 'Salary to Hourly Converter',
     description: 'Convert pay across annual, monthly, weekly, daily, and hourly rates using your work schedule.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['salary', 'hourly', 'wage', 'paycheck', 'income', 'annual'],
   },
   {
@@ -116,7 +116,7 @@ export const tools: Tool[] = [
     category: 'finance',
     name: 'Margin & Markup Calculator',
     description: 'Find profit margin, markup percentage, cost, or selling price from any two known values.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['margin', 'markup', 'profit', 'cost', 'pricing'],
   },
   {
@@ -124,7 +124,7 @@ export const tools: Tool[] = [
     category: 'finance',
     name: 'ROI Calculator',
     description: 'Compute total return on investment percentage and annualized ROI from invested and returned amounts.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['roi', 'return on investment', 'annualized', 'profit', 'investment'],
   },
 
@@ -134,7 +134,7 @@ export const tools: Tool[] = [
     category: 'math',
     name: 'Percentage Calculator',
     description: 'Calculate X% of Y, what percentage X is of Y, and percentage change between two values.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['percentage', 'percent', 'ratio', 'percent change', 'increase', 'decrease'],
   },
   {
@@ -142,7 +142,7 @@ export const tools: Tool[] = [
     category: 'math',
     name: 'Grade Calculator',
     description: 'Calculate test percentage scores and find the final exam grade needed to reach your target.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['grade', 'score', 'exam', 'final grade', 'marks', 'school'],
   },
   {
@@ -150,7 +150,7 @@ export const tools: Tool[] = [
     category: 'math',
     name: 'P-Value Calculator',
     description: 'Compute one-tailed or two-tailed p-values from a z-score or t-score with degrees of freedom.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['p-value', 'z-score', 't-score', 'statistics', 'hypothesis test'],
   },
   {
@@ -158,7 +158,7 @@ export const tools: Tool[] = [
     category: 'math',
     name: 'Confidence Interval Calculator',
     description: 'Calculate the confidence interval for a sample mean at 90%, 95%, or 99% confidence levels.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['confidence interval', 'ci', 'mean', 'margin of error', 'statistics'],
   },
   {
@@ -166,7 +166,7 @@ export const tools: Tool[] = [
     category: 'math',
     name: 'Significant Figures Calculator',
     description: 'Count significant figures in any number and round values accurately to N significant digits.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['sig fig', 'significant figures', 'rounding', 'precision', 'science'],
   },
   {
@@ -174,7 +174,7 @@ export const tools: Tool[] = [
     category: 'math',
     name: 'Standard Deviation Calculator',
     description: 'Compute count, mean, median, variance, and sample or population standard deviation from a dataset.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['standard deviation', 'variance', 'mean', 'median', 'statistics'],
   },
 

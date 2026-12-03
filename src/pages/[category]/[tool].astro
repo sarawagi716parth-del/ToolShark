@@ -1,5 +1,18 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CompoundInterestCalculator from '../../components/tools/finance/CompoundInterestCalculator';
+import EmiCalculator from '../../components/tools/finance/EmiCalculator';
+import MarginMarkupCalculator from '../../components/tools/finance/MarginMarkupCalculator';
+import MortgageCalculator from '../../components/tools/finance/MortgageCalculator';
+import RoiCalculator from '../../components/tools/finance/RoiCalculator';
+import SalaryToHourlyCalculator from '../../components/tools/finance/SalaryToHourlyCalculator';
+import ConfidenceIntervalCalculator from '../../components/tools/math/ConfidenceIntervalCalculator';
+import GradeCalculator from '../../components/tools/math/GradeCalculator';
+import PValueCalculator from '../../components/tools/math/PValueCalculator';
+import PercentageCalculator from '../../components/tools/math/PercentageCalculator';
+import SigFigCalculator from '../../components/tools/math/SigFigCalculator';
+import StandardDeviationCalculator from '../../components/tools/math/StandardDeviationCalculator';
+import { toolGuides } from '../../data/toolGuides';
 import {
   getCategory,
   getToolsByCategory,
@@ -31,6 +44,7 @@ const relatedTools = getToolsByCategory(category.slug)
   .filter((t) => t.slug !== tool.slug)
   .slice(0, 6);
 const isHealth = category.slug === 'health';
+const guide = toolGuides[tool.slug];
 ---
 
 <BaseLayout
@@ -77,21 +91,65 @@ const isHealth = category.slug === 'health';
       )}
     </header>
 
-    <section
-      aria-label="Tool workspace"
-      class="rounded-xl border-2 border-dashed border-slate-300 bg-white p-8 sm:p-12 text-center"
-    >
-      <p class="text-lg font-semibold text-slate-900">This tool is coming soon</p>
-      <p class="mt-2 text-sm text-slate-600 max-w-md mx-auto">
-        We&rsquo;re building {tool.name} to run 100% locally in your browser with zero file uploads.
-      </p>
-      <a
-        href={`/${category.slug}/`}
-        class="mt-5 inline-flex items-center justify-center rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+    {tool.status === 'live' ? (
+      <section aria-label={tool.name}>
+        {tool.slug === 'emi-calculator' && <EmiCalculator client:load />}
+        {tool.slug === 'mortgage-calculator' && <MortgageCalculator client:load />}
+        {tool.slug === 'compound-interest-calculator' && (
+          <CompoundInterestCalculator client:load />
+        )}
+        {tool.slug === 'salary-to-hourly' && <SalaryToHourlyCalculator client:load />}
+        {tool.slug === 'margin-markup-calculator' && (
+          <MarginMarkupCalculator client:load />
+        )}
+        {tool.slug === 'roi-calculator' && <RoiCalculator client:load />}
+        {tool.slug === 'percentage-calculator' && (
+          <PercentageCalculator client:load />
+        )}
+        {tool.slug === 'grade-calculator' && <GradeCalculator client:load />}
+        {tool.slug === 'p-value-calculator' && <PValueCalculator client:load />}
+        {tool.slug === 'confidence-interval-calculator' && (
+          <ConfidenceIntervalCalculator client:load />
+        )}
+        {tool.slug === 'sig-fig-calculator' && <SigFigCalculator client:load />}
+        {tool.slug === 'standard-deviation-calculator' && (
+          <StandardDeviationCalculator client:load />
+        )}
+
+        {guide && (
+          <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-slate-200 pt-8">
+            <section>
+              <h2 class="text-base font-semibold text-slate-900">How to use</h2>
+              <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                {guide.howToUse}
+              </p>
+            </section>
+            <section>
+              <h2 class="text-base font-semibold text-slate-900">Formula used</h2>
+              <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                {guide.formulaUsed}
+              </p>
+            </section>
+          </div>
+        )}
+      </section>
+    ) : (
+      <section
+        aria-label="Tool workspace"
+        class="rounded-xl border-2 border-dashed border-slate-300 bg-white p-8 sm:p-12 text-center"
       >
-        Browse {category.name} tools
-      </a>
-    </section>
+        <p class="text-lg font-semibold text-slate-900">This tool is coming soon</p>
+        <p class="mt-2 text-sm text-slate-600 max-w-md mx-auto">
+          We&rsquo;re building {tool.name} to run 100% locally in your browser with zero file uploads.
+        </p>
+        <a
+          href={`/${category.slug}/`}
+          class="mt-5 inline-flex items-center justify-center rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+        >
+          Browse {category.name} tools
+        </a>
+      </section>
+    )}
   </article>
 
   {relatedTools.length > 0 && (

@@ -1,0 +1,110 @@
+import { useMemo, useState } from 'react';
+import {
+  calculatePValue,
+  type PValueTail,
+  type PValueTestType,
+} from '../../../lib/math/p-value-calculator';
+import { formatNumber, parseNumber } from '../../../lib/shared/number';
+import CalculatorShell from '../../ui/CalculatorShell';
+import NumberField from '../../ui/NumberField';
+import ResultPanel from '../../ui/ResultPanel';
+import SegmentedToggle from '../../ui/SegmentedToggle';
+
+export default function PValueCalculator() {
+  const [testType, setTestType] = useState<PValueTestType>('z');
+  const [scoreInput, setScoreInput] = useState('1.96');
+  const [dfInput, setDfInput] = useState('10');
+  const [tail, setTail] = useState<PValueTail>('two-tailed');
+
+  const score = parseNumber(scoreInput);
+  const df = parseNumber(dfInput);
+
+  const dfError =
+    testType === 't' && df !== null && df < 1
+      ? 'Degrees of freedom must be at least 1'
+      : null;
+
+  const result = useMemo(() => {
+    if (score === null) return null;
+    if (testType === 't' && (df === null || dfError)) return null;
+    try {
+      return calculatePValue(
+        testType,
+        score,
+        tail,
+        testType === 't' ? (df ?? undefined) : undefined
+      );
+    } catch {
+      return null;
+    }
+  }, [testType, score, tail, df, dfError]);
+
+  return (
+    <CalculatorShell
+      inputs={
+        <>
+          <SegmentedToggle
+            label="Test type"
+            value={testType}
+            onChange={setTestType}
+            options={[
+              { value: 'z', label: 'z-score (Normal)' },
+              { value: 't', label: 't-score (Student t)' },
+            ]}
+          />
+          <NumberField
+            label={testType === 'z' ? 'z-score' : 't-score'}
+            value={scoreInput}
+            onChange={(raw) => setScoreInput(raw)}
+          />
+          {testType === 't' && (
+            <NumberField
+              label="Degrees of freedom (df)"
+              value={dfInput}
+              onChange={(raw) => setDfInput(raw)}
+              helpText="Must be at least 1"
+              error={dfError}
+            />
+          )}
+          <SegmentedToggle
+            label="Tail"
+            value={tail}
+            onChange={setTail}
+            options={[
+              { value: 'left', label: 'Left-tailed' },
+              { value: 'right', label: 'Right-tailed' },
+              { value: 'two-tailed', label: 'Two-tailed' },
+            ]}
+          />
+        </>
+      }
+      results={
+        <ResultPanel
+          invalid={!result}
+          mainLabel="p-value"
+          mainValue={result ? formatNumber(result.pValue, 4) : ''}
+          mainCopyText={result ? result.pValue.toFixed(4) : ''}
+          note={
+            result
+              ? result.significantAt05
+                ? 'Significant at 0.05'
+                : 'Not significant at 0.05'
+              : null
+          }
+          secondary={
+            result
+              ? [
+                  {
+                    label: 'Significance level (alpha = 0.05)',
+                    value: result.significantAt05
+                      ? 'p < 0.05 (Reject H0)'
+                      : 'p >= 0.05 (Fail to reject H0)',
+                  },
+                ]
+              : []
+          }
+        />
+      }
+    />
+  );
+}

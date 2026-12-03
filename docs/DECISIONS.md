@@ -45,3 +45,13 @@ Newest at the bottom. Each entry: ID, date, decision, why, what it affects.
 - `src/components/ui/ToolSearch.tsx` is a React island (`client:load`) that splits the query on whitespace and matches all tokens case-insensitively against `tool.name` and `tool.keywords`, rendering nothing extra when empty.
 - Health disclaimer ("For information only, not medical advice.") is rendered conditionally via `category.slug === 'health'` in `[category]/index.astro` and `[category]/[tool].astro` rather than per-tool flags.
 - Affects `src/components/ui/ToolSearch.tsx`, `src/pages/[category]/index.astro`, and `src/pages/[category]/[tool].astro`.
+
+## D-011 (2026-12-04) Normal and Student-t distribution algorithms
+- Implemented `normalCdf(z)` using W. J. Cody's rational Chebyshev approximation for `erfc`, accurate to ~1e-15 without external dependencies.
+- Implemented `studentTCdf(t, df)` using Lanczos `logGamma` plus the regularized incomplete beta function via modified Lentz's continued fraction, and `studentTInv(p, df)` via bracketed 80-step bisection.
+- Affects `src/lib/math/distributions.ts`, `p-value-calculator.ts`, and `confidence-interval-calculator.ts`.
+
+## D-012 (2026-12-04) Exponential-shift rounding and string-based sig-fig formatting
+- `roundTo` in `src/lib/shared/number.ts` splits `Math.abs(value).toExponential()` and shifts decimal exponents before `Math.round` so half-way values like `1.005` round cleanly half away from zero (`1.01`) without binary float noise.
+- `roundToSigFigs` in `src/lib/math/sig-fig-calculator.ts` formats decimal strings explicitly instead of `Number.prototype.toPrecision`, so values like `123456` rounded to 3 sig figs return `"123000"` rather than `"1.23e+5"`.
+- Affects `src/lib/shared/number.ts` and `src/lib/math/sig-fig-calculator.ts`.

@@ -1,15 +1,15 @@
 # Status
 
-Last updated: 2026-12-04 by Antigravity (Prompt 01)
+Last updated: 2026-12-04 by Antigravity (Prompt 02)
 
 ## Current phase
-v1, Prompt 01 (Scaffold) complete. All 8 category pages and 57 tool placeholder pages are generated and navigable; no tool calculation/processing logic yet.
+v1, Prompt 02 (Finance + Math) complete. 12 tools are live (`6` Finance, `6` Math & Statistics), with shared calculator utilities and UI components in place. Remaining 45 tools are still `coming-soon`.
 
 ## Build prompts
 | # | Prompt | Status |
 |---|---|---|
 | 01 | Scaffold | Done (phone Wi-Fi test not run from agent; Network URLs printed) |
-| 02 | Finance + Math | Not started |
+| 02 | Finance + Math | Done |
 | 03 | Health + Everyday | Not started |
 | 04 | Converters | Not started |
 | 05 | Developer & text | Not started |
@@ -18,41 +18,32 @@ v1, Prompt 01 (Scaffold) complete. All 8 category pages and 57 tool placeholder 
 | 08 | Compress PDF | Not started |
 | 09 | v1 QA pass | Not started |
 
-## What was built (Prompt 01)
-- Project setup: Astro `7.4.14` (`output: 'static'`), `@astrojs/react`, `@tailwindcss/vite` (`tailwindcss` v4), TypeScript strict mode (`tsconfig.json`), Vitest (`vitest`), `.nvmrc` (`24`), `.gitignore`, `README.md`.
-- Security headers: `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: require-corp`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: strict-origin-when-cross-origin` configured in `astro.config.mjs` (`server.headers` and `vite.preview.headers`) and `public/_headers`.
-- Registry & tests: `src/data/tools.ts` with 8 categories, all 57 tools (`status: 'coming-soon'`) matching `docs/SPEC.md` section 8, helpers (`getCategory`, `getToolsByCategory`, `getTool`), and `src/data/tools.test.ts`.
-- Layout & UI: `src/styles/global.css`, `src/layouts/BaseLayout.astro` (header with "ToolShark" logo and responsive mobile nav toggle, footer privacy badge), `src/components/ui/CategoryCard.astro`, `src/components/ui/ToolCard.astro`, `src/components/ui/ToolSearch.tsx` (React island).
-- Pages: `src/pages/index.astro`, `src/pages/[category]/index.astro`, `src/pages/[category]/[tool].astro` (breadcrumbs, "This tool is coming soon", category-driven medical disclaimer for `health`, up to 6 related tools), and `src/pages/404.astro`.
-- CI: `.github/workflows/ci.yml` running on push and pull request with Node 24 (`npm ci`, `npm run check`, `npm test`, `npm run build`).
+## What was built (Prompt 02)
+- Shared libraries:
+  - `src/lib/shared/number.ts` (`parseNumber`, `roundTo`, `formatNumber`, `formatCurrency`) + unit tests.
+  - `src/lib/shared/currency.ts` (8 supported currencies, `getDefaultCurrency`, `localStorage` persistence under `toolshark.currency`) + unit tests.
+- Shared UI (`src/components/ui/`): `NumberField.tsx`, `SelectField.tsx`, `SegmentedToggle.tsx`, `ResultPanel.tsx` (with Copy buttons), `DataTable.tsx` (with CSV download), `CalculatorShell.tsx`, plus `src/components/tools/finance/CurrencySelect.tsx`.
+- 6 Finance tools (`src/lib/finance/*.ts` + tests, `src/components/tools/finance/*.tsx`): `emi-calculator`, `mortgage-calculator`, `compound-interest-calculator`, `salary-to-hourly`, `margin-markup-calculator`, `roi-calculator`.
+- 6 Math tools (`src/lib/math/distributions.ts` + `src/lib/math/*.ts` + tests, `src/components/tools/math/*.tsx`): `percentage-calculator`, `grade-calculator`, `p-value-calculator`, `confidence-interval-calculator`, `sig-fig-calculator`, `standard-deviation-calculator`.
+- Tool pages: wired all 12 tools as `client:load` React islands in `src/pages/[category]/[tool].astro` with "How to use" and "Formula used" sections (`src/data/toolGuides.ts`), and marked all 12 `live` in `src/data/tools.ts`.
 
-## Verification results (Prompt 01)
-- `npm ci && npm run check && npm test && npm run build`: passed with 0 errors, 0 warnings, 0 hints from `astro check` (12 files), 7/7 tests passed in `src/data/tools.test.ts`, and 67 HTML pages built in `dist/` (1 home + 8 category + 57 tool + `404.html`).
-- `npm run serve` (`astro preview --host`) Network URLs printed: `http://192.168.137.1:4321/` and `http://10.104.253.30:4321/`.
-- `curl -I http://localhost:4321/` on `npm run serve`:
-```
-HTTP/1.1 200 OK
-Vary: Origin
-Content-Type: text/html
-Cache-Control: no-cache
-Etag: W/"ba90-+V8JONp9NPb2pS9zMRuvhJ56CF4"
-Cross-Origin-Opener-Policy: same-origin
-Cross-Origin-Embedder-Policy: require-corp
-X-Content-Type-Options: nosniff
-Referrer-Policy: strict-origin-when-cross-origin
-Date: Thu, 03 Dec 2026 20:59:39 GMT
-Connection: keep-alive
-Keep-Alive: timeout=5
-```
-- `curl -I http://localhost:4321/` on `npm run dev`: verified both `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` (plus `X-Content-Type-Options` and `Referrer-Policy`) are present.
-- Browser verification (`http://localhost:4321/`): verified 0 external domain requests on home and tool pages, home search (`"pdf"` -> 9 PDF tools, `"emi"` -> EMI Calculator), health disclaimer only on `health` pages, 404 page, and 360px mobile layout with working menu toggle and no horizontal overflow.
-- Skipped / manual check remaining: Opening the Network URL from a physical phone on the same Wi-Fi could not be performed from this automated session.
+## Verification results (Prompt 02)
+- `npm run check`: passed (`62 files`, `0 errors`, `0 warnings`, `0 hints`).
+- `npm test`: `Test Files  16 passed (16)` | `Tests  57 passed (57)`.
+- `npm run build`: passed (`67 page(s) built`).
+- Browser QA on `http://localhost:4321/` (`npm run serve`) at `1280x800` and `360x740`:
+  - Checked all 12 live tool pages by hand/browser automation with live updates, `"abc"`, empty `""`, `"0"`, and `"-5"` inputs: zero `NaN`, `Infinity`, `undefined`, or crashes observed; inline errors and `"Enter valid values to see the result"` displayed cleanly; no page-level horizontal overflow at `360px`.
+  - Confirmed currency preference (`EUR`) persisted across page reload and across Finance tool pages.
+  - Confirmed CSV download buttons triggered `emi-amortization.csv`, `mortgage-amortization.csv`, and `compound-interest-schedule.csv` (raw downloaded file contents could not be read back in the browser sandbox because `download.path()` was `null`).
+  - Confirmed `/finance/` and `/math/` show no "Coming soon" badges while `/health/` still shows "Coming soon".
 
-## Live tools
-None yet (all 57 tools are `coming-soon`).
+## Live tools (12)
+- Finance: `emi-calculator`, `mortgage-calculator`, `compound-interest-calculator`, `salary-to-hourly`, `margin-markup-calculator`, `roi-calculator`
+- Math & Statistics: `percentage-calculator`, `grade-calculator`, `p-value-calculator`, `confidence-interval-calculator`, `sig-fig-calculator`, `standard-deviation-calculator`
 
 ## Known issues
-- Physical phone testing over Wi-Fi using the printed Network URL (`http://10.104.253.30:4321/` or `http://192.168.137.1:4321/`) still needs manual verification on your device (allow Node.js in Windows Firewall on private networks if prompted).
+- Physical phone testing over Wi-Fi (from Prompt 01) still needs manual verification on your device.
+- In the automated browser sandbox, CSV download triggers were verified by filename/event, though downloaded file bytes on disk were inaccessible (`download.path() === null`).
 
 ## Review log
 (Claude adds a line after each review: date, prompt number, result, fix prompt issued or not.)

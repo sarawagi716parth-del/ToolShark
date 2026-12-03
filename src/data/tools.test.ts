@@ -43,9 +43,13 @@ describe('tools registry', () => {
     }
   });
 
-  it('marks all scaffolded tools as coming-soon', () => {
-    for (const tool of tools) {
-      expect(tool.status).toBe('coming-soon');
+  it('marks the 12 finance and math tools as live and remaining 45 as coming-soon', () => {
+    const liveTools = tools.filter((t) => t.status === 'live');
+    const comingSoonTools = tools.filter((t) => t.status === 'coming-soon');
+    expect(liveTools).toHaveLength(12);
+    expect(comingSoonTools).toHaveLength(45);
+    for (const tool of liveTools) {
+      expect(['finance', 'math']).toContain(tool.category);
     }
   });
 
