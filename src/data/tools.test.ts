@@ -8,10 +8,11 @@ import {
 } from './tools';
 
 describe('tools registry', () => {
-  it('has exactly 8 categories with unique slugs and non-empty fields', () => {
-    expect(categories).toHaveLength(8);
+  it('has exactly 7 categories with unique slugs and non-empty fields', () => {
+    expect(categories).toHaveLength(7);
     const slugs = new Set(categories.map((c) => c.slug));
-    expect(slugs.size).toBe(8);
+    expect(slugs.size).toBe(7);
+    expect(getCategory('converters')).toBeUndefined();
     for (const cat of categories) {
       expect(cat.name.trim().length).toBeGreaterThan(0);
       expect(cat.description.trim().length).toBeGreaterThan(0);
@@ -19,8 +20,8 @@ describe('tools registry', () => {
     }
   });
 
-  it('has exactly 57 tools', () => {
-    expect(tools).toHaveLength(57);
+  it('has exactly 44 tools', () => {
+    expect(tools).toHaveLength(44);
   });
 
   it('references valid categories for every tool', () => {
@@ -43,32 +44,37 @@ describe('tools registry', () => {
     }
   });
 
-  it('marks the 22 finance, math, health, and everyday tools as live and remaining 35 as coming-soon', () => {
+  it('marks the 22 finance, math, health, and everyday calculator tools as live', () => {
     const liveTools = tools.filter((t) => t.status === 'live');
     const comingSoonTools = tools.filter((t) => t.status === 'coming-soon');
     expect(liveTools).toHaveLength(22);
-    expect(comingSoonTools).toHaveLength(35);
+    expect(comingSoonTools).toHaveLength(22);
     for (const tool of liveTools) {
       expect(['finance', 'math', 'health', 'everyday']).toContain(tool.category);
     }
   });
 
-  it('resolves helpers accurately', () => {
+  it('resolves helpers and moved tools accurately', () => {
     expect(getCategory('finance')?.name).toBe('Finance');
     expect(getCategory('non-existent')).toBeUndefined();
 
     expect(getToolsByCategory('finance')).toHaveLength(6);
     expect(getToolsByCategory('math')).toHaveLength(6);
     expect(getToolsByCategory('health')).toHaveLength(5);
-    expect(getToolsByCategory('everyday')).toHaveLength(5);
-    expect(getToolsByCategory('converters')).toHaveLength(9);
-    expect(getToolsByCategory('developer')).toHaveLength(10);
-    expect(getToolsByCategory('image')).toHaveLength(7);
-    expect(getToolsByCategory('pdf')).toHaveLength(9);
-    expect(getToolsByCategory('unknown')).toHaveLength(0);
+    expect(getToolsByCategory('everyday')).toHaveLength(6);
+    expect(getToolsByCategory('developer')).toHaveLength(9);
+    expect(getToolsByCategory('image')).toHaveLength(5);
+    expect(getToolsByCategory('pdf')).toHaveLength(7);
+    expect(getToolsByCategory('converters')).toHaveLength(0);
 
     expect(getTool('finance', 'emi-calculator')?.name).toBe('EMI Calculator');
-    expect(getTool('finance', 'merge-pdf')).toBeUndefined();
+    expect(getTool('developer', 'color-converter')?.name).toBe('Color Converter');
+    expect(getTool('developer', 'px-to-rem-converter')?.name).toBe(
+      'PX to REM Converter'
+    );
+    expect(getTool('everyday', 'cooking-converter')?.name).toBe(
+      'Cooking Converter'
+    );
     expect(getTool('pdf', 'merge-pdf')?.name).toBe('Merge PDF');
   });
 });

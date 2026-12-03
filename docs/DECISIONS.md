@@ -61,3 +61,9 @@ Newest at the bottom. Each entry: ID, date, decision, why, what it affects.
 - Functions needing "today" (`calculateDueDate`, `calculateAge`) accept `today`/`asOfDate` explicitly as parameters; UI components (`DueDateCalculator`, `AgeCalculator`) synchronize the current local calendar date inside `useEffect` after mount to avoid SSR/client hydration mismatches across dates/timezones.
 - Added `src/components/ui/DateField.tsx` for native `<input type="date">` inputs following `NumberField`'s label, help, and error pattern.
 - Affects `src/lib/shared/dates.ts`, `src/components/ui/DateField.tsx`, `src/lib/health/due-date-calculator.ts`, and `src/lib/everyday/*`.
+
+## D-014 (2026-12-04) Trimmed v1 from 57 to 44 tools, 8 to 7 categories
+- Trimmed v1 from 57 to 44 tools and from 8 to 7 categories (`converters` removed).
+- Why: basic unit converters are answered directly in Google search results and bring little traffic; several other tools (`excel-to-json`, `barcode-generator`, `markdown-to-html`, `svg-to-png`, `image-to-ico`, `reorder-pdf`, `watermark-pdf`) have small audiences. Effort moves to image and PDF tools, which have the highest search demand and match ToolShark's privacy edge. Image and PDF now come before developer tools in the build order. `color-converter` and `px-to-rem-converter` moved to `developer`; `cooking-converter` moved to `everyday`.
+- Note: `SPEC.md` references `D-013` for this trim; recorded here as `D-014` because `D-013` was already assigned to calendar date handling in Prompt 03.
+- Affects `src/data/tools.ts`, `src/data/tools.test.ts`, `docs/BACKLOG.md`, and `docs/STATUS.md`.

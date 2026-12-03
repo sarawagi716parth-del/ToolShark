@@ -3,7 +3,6 @@ export type CategorySlug =
   | 'math'
   | 'health'
   | 'everyday'
-  | 'converters'
   | 'developer'
   | 'image'
   | 'pdf';
@@ -48,31 +47,25 @@ export const categories: Category[] = [
   {
     slug: 'everyday',
     name: 'Everyday, Time & DIY',
-    description: 'Calculate exact ages, date differences, room area, paint volume, and tile counts.',
+    description: 'Calculate exact ages, date differences, room area, paint volume, tile counts, and cooking conversions.',
     icon: '🏠',
-  },
-  {
-    slug: 'converters',
-    name: 'Unit & Technical Converters',
-    description: 'Convert length, weight, temperature, data storage, CSS units, colours, DPI, and cooking amounts.',
-    icon: '🔄',
   },
   {
     slug: 'developer',
     name: 'Developer & Text',
-    description: 'Format JSON, transform CSV or Excel data, generate codes, compare text, and convert Markdown.',
+    description: 'Format JSON, transform CSV data, generate QR codes, compare text, and convert CSS units or colours.',
     icon: '💻',
   },
   {
     slug: 'image',
     name: 'Image',
-    description: 'Convert, resize, compress, and strip EXIF metadata from images directly in your browser.',
+    description: 'Compress to target KB, resize, convert HEIC or WebP, and strip EXIF metadata directly in your browser.',
     icon: '🖼️',
   },
   {
     slug: 'pdf',
     name: 'PDF',
-    description: 'Merge, split, rotate, reorder, watermark, sign, convert, and compress PDF documents privately.',
+    description: 'Compress, merge, split, rotate, convert, and sign PDF documents privately in your browser.',
     icon: '📄',
   },
 ];
@@ -220,7 +213,7 @@ export const tools: Tool[] = [
     keywords: ['due date', 'pregnancy', 'gestational age', 'naegele', 'week'],
   },
 
-  // Everyday, Time & DIY (5)
+  // Everyday, Time & DIY (6)
   {
     slug: 'age-calculator',
     category: 'everyday',
@@ -261,82 +254,16 @@ export const tools: Tool[] = [
     status: 'live',
     keywords: ['tile', 'flooring', 'wastage', 'diy', 'renovation'],
   },
-
-  // Unit & Technical Converters (9)
-  {
-    slug: 'length-converter',
-    category: 'converters',
-    name: 'Length Converter',
-    description: 'Convert seamlessly between millimetres, centimetres, metres, kilometres, inches, feet, yards, and miles.',
-    status: 'coming-soon',
-    keywords: ['length', 'distance', 'mm', 'cm', 'meters', 'inches', 'feet', 'miles'],
-  },
-  {
-    slug: 'weight-converter',
-    category: 'converters',
-    name: 'Weight Converter',
-    description: 'Convert between milligrams, grams, kilograms, metric tonnes, ounces, pounds, and stones.',
-    status: 'coming-soon',
-    keywords: ['weight', 'mass', 'kg', 'grams', 'pounds', 'ounces', 'stone'],
-  },
-  {
-    slug: 'temperature-converter',
-    category: 'converters',
-    name: 'Temperature Converter',
-    description: 'Convert temperatures accurately between Celsius, Fahrenheit, and Kelvin.',
-    status: 'coming-soon',
-    keywords: ['temperature', 'celsius', 'fahrenheit', 'kelvin', 'weather'],
-  },
-  {
-    slug: 'data-storage-converter',
-    category: 'converters',
-    name: 'Data Storage Converter',
-    description: 'Convert from bits up to terabytes in both decimal SI and binary IEC units.',
-    status: 'coming-soon',
-    keywords: ['data storage', 'bytes', 'kb', 'mb', 'gb', 'tb', 'kib', 'mib', 'bits'],
-  },
-  {
-    slug: 'color-converter',
-    category: 'converters',
-    name: 'Color Converter',
-    description: 'Convert colours between HEX, RGB, HSL, and OKLCH formats with a live colour swatch.',
-    status: 'coming-soon',
-    keywords: ['color', 'colour', 'hex', 'rgb', 'hsl', 'oklch', 'css'],
-  },
-  {
-    slug: 'px-to-rem-converter',
-    category: 'converters',
-    name: 'PX to REM Converter',
-    description: 'Convert pixels to rem and vw units with customizable root font size and viewport width.',
-    status: 'coming-soon',
-    keywords: ['px', 'rem', 'vw', 'css', 'responsive', 'font size'],
-  },
-  {
-    slug: 'dpi-print-size-calculator',
-    category: 'converters',
-    name: 'DPI Print Size Calculator',
-    description: 'Convert between pixel dimensions, DPI resolution, and physical print sizes in inches or centimetres.',
-    status: 'coming-soon',
-    keywords: ['dpi', 'ppi', 'print size', 'pixels', 'resolution', 'photo'],
-  },
   {
     slug: 'cooking-converter',
-    category: 'converters',
+    category: 'everyday',
     name: 'Cooking Converter',
-    description: 'Convert cups, tablespoons, and teaspoons to grams for common baking and cooking ingredients.',
+    description: 'Convert cups, tbsp, and tsp to grams and back for flour, sugar, butter, rice, milk, water, oil, honey, oats, and cocoa.',
     status: 'coming-soon',
-    keywords: ['cooking', 'baking', 'cups', 'tbsp', 'tsp', 'grams', 'flour', 'sugar'],
-  },
-  {
-    slug: 'unit-converter',
-    category: 'converters',
-    name: 'Unit Converter',
-    description: 'Quickly convert common length, weight, temperature, and data storage units from one page.',
-    status: 'coming-soon',
-    keywords: ['unit converter', 'convert', 'metric', 'imperial', 'quick converter'],
+    keywords: ['cooking', 'baking', 'cups', 'tbsp', 'tsp', 'grams', 'flour', 'sugar', 'butter'],
   },
 
-  // Developer & Text (10)
+  // Developer & Text (9)
   {
     slug: 'json-formatter',
     category: 'developer',
@@ -354,28 +281,12 @@ export const tools: Tool[] = [
     keywords: ['csv', 'json', 'spreadsheet', 'data', 'parse'],
   },
   {
-    slug: 'excel-to-json',
-    category: 'developer',
-    name: 'Excel to JSON Converter',
-    description: 'Parse XLSX and XLS workbooks into JSON output organized by worksheet.',
-    status: 'coming-soon',
-    keywords: ['excel', 'xlsx', 'xls', 'json', 'spreadsheet'],
-  },
-  {
     slug: 'qr-code-generator',
     category: 'developer',
     name: 'QR Code Generator',
-    description: 'Create custom QR codes from text or URLs with size and colour options in PNG or SVG.',
+    description: 'Generate custom QR codes for text, URLs, Wi-Fi networks, or contacts in PNG or SVG.',
     status: 'coming-soon',
-    keywords: ['qr', 'qr code', 'url', 'png', 'svg', 'barcode'],
-  },
-  {
-    slug: 'barcode-generator',
-    category: 'developer',
-    name: 'Barcode Generator',
-    description: 'Generate CODE128, EAN-13, and UPC barcodes and download them as PNG or SVG.',
-    status: 'coming-soon',
-    keywords: ['barcode', 'code128', 'ean-13', 'upc', 'svg', 'png'],
+    keywords: ['qr', 'qr code', 'url', 'wifi', 'wi-fi', 'contact', 'vcard', 'png', 'svg'],
   },
   {
     slug: 'word-counter',
@@ -410,15 +321,39 @@ export const tools: Tool[] = [
     keywords: ['base64', 'encode', 'decode', 'utf-8', 'unicode', 'file'],
   },
   {
-    slug: 'markdown-to-html',
+    slug: 'color-converter',
     category: 'developer',
-    name: 'Markdown to HTML Converter',
-    description: 'Preview Markdown live and copy clean, sanitized HTML output.',
+    name: 'Color Converter',
+    description: 'Convert colours between HEX, RGB, HSL, and OKLCH formats with a live colour swatch.',
     status: 'coming-soon',
-    keywords: ['markdown', 'html', 'preview', 'sanitize', 'md'],
+    keywords: ['color', 'colour', 'hex', 'rgb', 'hsl', 'oklch', 'css'],
+  },
+  {
+    slug: 'px-to-rem-converter',
+    category: 'developer',
+    name: 'PX to REM Converter',
+    description: 'Convert pixels to rem and vw units with customizable root font size and viewport width.',
+    status: 'coming-soon',
+    keywords: ['px', 'rem', 'vw', 'css', 'responsive', 'font size'],
   },
 
-  // Image (7)
+  // Image (5)
+  {
+    slug: 'image-compressor',
+    category: 'image',
+    name: 'Image Compressor',
+    description: 'Compress images to a target size (20, 50, 100, 200, 500 KB, or custom) by adjusting quality and scale.',
+    status: 'coming-soon',
+    keywords: ['compress', 'image size', 'kb', '50kb', '20kb', 'reduce', 'optimize'],
+  },
+  {
+    slug: 'image-resizer',
+    category: 'image',
+    name: 'Image Resizer',
+    description: 'Resize images by pixels, percentage, or passport and exam photo presets with optional max KB.',
+    status: 'coming-soon',
+    keywords: ['resize', 'dimensions', 'passport photo', 'signature', 'exam form'],
+  },
   {
     slug: 'heic-to-jpg',
     category: 'image',
@@ -431,52 +366,28 @@ export const tools: Tool[] = [
     slug: 'image-converter',
     category: 'image',
     name: 'Image Converter',
-    description: 'Convert JPG, PNG, WebP, and AVIF images to JPG, PNG, or WebP in batches.',
+    description: 'Convert JPG, PNG, WebP, AVIF, GIF, and BMP images to JPG, PNG, or WebP.',
     status: 'coming-soon',
-    keywords: ['image converter', 'jpg', 'png', 'webp', 'avif', 'format'],
-  },
-  {
-    slug: 'svg-to-png',
-    category: 'image',
-    name: 'SVG to PNG Converter',
-    description: 'Rasterize SVG vector graphics into crisp PNG images at any scale or pixel width.',
-    status: 'coming-soon',
-    keywords: ['svg', 'png', 'vector', 'raster', 'export'],
-  },
-  {
-    slug: 'image-to-ico',
-    category: 'image',
-    name: 'Image to ICO Converter',
-    description: 'Convert PNG or JPG images into multi-size .ico favicon files from 16px to 256px.',
-    status: 'coming-soon',
-    keywords: ['ico', 'favicon', 'icon', 'png', 'jpg'],
+    keywords: ['image converter', 'jpg', 'png', 'webp', 'avif', 'gif', 'bmp', 'format'],
   },
   {
     slug: 'exif-remover',
     category: 'image',
     name: 'EXIF & GPS Metadata Remover',
-    description: 'Inspect embedded EXIF and GPS location metadata in photos and strip it cleanly.',
+    description: 'Inspect camera, date, and GPS metadata in photos and remove it cleanly.',
     status: 'coming-soon',
     keywords: ['exif', 'gps', 'metadata', 'privacy', 'strip', 'photo'],
   },
-  {
-    slug: 'image-compressor',
-    category: 'image',
-    name: 'Image Compressor',
-    description: 'Compress images to a specific target file size like 20 KB, 50 KB, 100 KB, or 200 KB.',
-    status: 'coming-soon',
-    keywords: ['compress', 'image size', 'kb', 'reduce', 'optimize'],
-  },
-  {
-    slug: 'image-resizer',
-    category: 'image',
-    name: 'Image Resizer',
-    description: 'Resize images by pixels, percentage, or passport photo and exam signature presets.',
-    status: 'coming-soon',
-    keywords: ['resize', 'dimensions', 'passport photo', 'signature', 'exam form'],
-  },
 
-  // PDF (9)
+  // PDF (7)
+  {
+    slug: 'compress-pdf',
+    category: 'pdf',
+    name: 'Compress PDF',
+    description: 'Reduce PDF file size directly in your browser without uploading your document.',
+    status: 'coming-soon',
+    keywords: ['pdf', 'compress', 'reduce size', 'optimize', 'shrink'],
+  },
   {
     slug: 'merge-pdf',
     category: 'pdf',
@@ -484,6 +395,22 @@ export const tools: Tool[] = [
     description: 'Combine multiple PDF documents into one file and drag to reorder them.',
     status: 'coming-soon',
     keywords: ['pdf', 'merge', 'combine', 'join', 'documents'],
+  },
+  {
+    slug: 'jpg-to-pdf',
+    category: 'pdf',
+    name: 'JPG to PDF',
+    description: 'Convert images into a PDF document with A4, Letter, or fit-to-image page sizing.',
+    status: 'coming-soon',
+    keywords: ['jpg', 'png', 'pdf', 'images to pdf', 'a4', 'letter'],
+  },
+  {
+    slug: 'pdf-to-jpg',
+    category: 'pdf',
+    name: 'PDF to JPG / PNG',
+    description: 'Render each PDF page to JPG or PNG images at your chosen DPI and download single or ZIP.',
+    status: 'coming-soon',
+    keywords: ['pdf', 'jpg', 'png', 'render', 'export', 'pages'],
   },
   {
     slug: 'split-pdf',
@@ -497,57 +424,17 @@ export const tools: Tool[] = [
     slug: 'rotate-pdf',
     category: 'pdf',
     name: 'Rotate PDF',
-    description: 'Rotate all or selected PDF pages by 90, 180, or 270 degrees with page previews.',
+    description: 'Rotate all or selected PDF pages by 90, 180, or 270 degrees with page thumbnails.',
     status: 'coming-soon',
     keywords: ['pdf', 'rotate', 'orientation', 'pages'],
-  },
-  {
-    slug: 'reorder-pdf',
-    category: 'pdf',
-    name: 'Reorder & Delete PDF Pages',
-    description: 'Drag PDF page thumbnails to rearrange their order or remove unwanted pages.',
-    status: 'coming-soon',
-    keywords: ['pdf', 'reorder', 'rearrange', 'delete pages', 'organize'],
-  },
-  {
-    slug: 'pdf-to-jpg',
-    category: 'pdf',
-    name: 'PDF to JPG / PNG',
-    description: 'Render each PDF page to JPG or PNG images at your chosen DPI and quality.',
-    status: 'coming-soon',
-    keywords: ['pdf', 'jpg', 'png', 'render', 'export', 'pages'],
-  },
-  {
-    slug: 'jpg-to-pdf',
-    category: 'pdf',
-    name: 'JPG to PDF',
-    description: 'Convert images into a PDF document with A4, Letter, or fit-to-image page sizing.',
-    status: 'coming-soon',
-    keywords: ['jpg', 'png', 'pdf', 'images to pdf', 'a4', 'letter'],
-  },
-  {
-    slug: 'watermark-pdf',
-    category: 'pdf',
-    name: 'Watermark PDF',
-    description: 'Add customizable text watermarks with adjustable size, opacity, rotation, and position.',
-    status: 'coming-soon',
-    keywords: ['pdf', 'watermark', 'stamp', 'text', 'opacity'],
   },
   {
     slug: 'sign-pdf',
     category: 'pdf',
     name: 'Sign PDF',
-    description: 'Draw or type a signature and place it onto any page of a PDF document.',
+    description: 'Draw, type, or upload a signature and place it onto any page of a PDF document.',
     status: 'coming-soon',
     keywords: ['pdf', 'sign', 'signature', 'document'],
-  },
-  {
-    slug: 'compress-pdf',
-    category: 'pdf',
-    name: 'Compress PDF',
-    description: 'Reduce PDF file size directly in your browser without uploading your document.',
-    status: 'coming-soon',
-    keywords: ['pdf', 'compress', 'reduce size', 'optimize', 'shrink'],
   },
 ];
 

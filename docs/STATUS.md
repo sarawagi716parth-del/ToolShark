@@ -3,7 +3,7 @@
 Last updated: 2026-12-04 by Antigravity (Prompt 03)
 
 ## Current phase
-v1, Prompt 03 (Health + Everyday) complete. 22 tools are live (`6` Finance, `6` Math & Statistics, `5` Health & Fitness, `5` Everyday, Time & DIY). Remaining 35 tools are still `coming-soon`.
+v1, Prompt 04 Part A (Trim) in progress: registry trimmed to 7 categories / 44 tools (`22` live, `22` `coming-soon`).
 
 ## Build prompts
 | # | Prompt | Status |
@@ -12,12 +12,11 @@ v1, Prompt 03 (Health + Everyday) complete. 22 tools are live (`6` Finance, `6` 
 | 02 | Finance + Math | Done |
 | 02a | Review fixes | Done |
 | 03 | Health + Everyday | Done |
-| 04 | Converters | Not started |
-| 05 | Developer & text | Not started |
-| 06 | Image | Not started |
-| 07 | PDF (except compress) | Not started |
-| 08 | Compress PDF | Not started |
-| 09 | v1 QA pass | Not started |
+| 04 | Trim + Image | In progress (Part A trim complete) |
+| 05 | PDF part 1 | Not started |
+| 06 | PDF part 2 | Not started |
+| 07 | Developer & text + cooking | Not started |
+| 08 | v1 QA pass | Not started |
 
 ## What was built (Prompt 03)
 - Shared libraries & UI:

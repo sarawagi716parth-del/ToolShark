@@ -6,7 +6,7 @@ Read this file before every task. If a task prompt and this file disagree, stop 
 
 A barely functional but fully working version of ToolShark:
 - 1 home page
-- 8 category pages
+- 7 category pages
 - One page per tool, and every listed tool works end to end
 - Runs and is hosted from the developer's own PC (localhost first, then other devices on the same Wi-Fi)
 
@@ -74,11 +74,11 @@ toolshark/
 
 ## 6. URL map
 
-- `/` home: hero line, search box that filters tools by name, grid of 8 category cards
+- `/` home: hero line, search box that filters tools by name, grid of 7 category cards
 - `/<category>/` category page: list of that category's tools as cards
 - `/<category>/<tool>/` tool page: tool UI, short "how to use" text, list of related tools from the same category
 
-Category slugs: `finance`, `math`, `health`, `everyday`, `converters`, `developer`, `image`, `pdf`
+Category slugs: `finance`, `math`, `health`, `everyday`, `developer`, `image`, `pdf`
 
 ## 7. Security headers
 
@@ -93,7 +93,9 @@ Referrer-Policy: strict-origin-when-cross-origin
 
 v1 has no feature that strictly needs COOP/COEP, but setting them now means anything that breaks under them shows up immediately rather than in v1.1 (ffmpeg needs them). See DECISIONS.md D-004 about ads.
 
-## 8. Tool list for v1 (57 tools)
+## 8. Tool list for v1 (44 tools)
+
+Trimmed on 2026-12-04 from 57 tools to the ones with real search demand (see DECISIONS.md D-013). Cut tools are listed in BACKLOG.md.
 
 Each tool has a slug, what it does, and the suggested library. "None" means plain TypeScript.
 
@@ -128,7 +130,7 @@ Each tool has a slug, what it does, and the suggested library. "None" means plai
 
 Every health page shows a short line: "For information only, not medical advice."
 
-### 8.4 Everyday, time & DIY (`everyday`), 5 tools
+### 8.4 Everyday, time & DIY (`everyday`), 6 tools
 | Slug | Does | Library |
 |---|---|---|
 | `age-calculator` | Exact age in years, months, days from birth date to today or a chosen date | None |
@@ -136,63 +138,46 @@ Every health page shows a short line: "For information only, not medical advice.
 | `square-footage-calculator` | Area of rectangle, circle, triangle in sq ft and sq m | None |
 | `paint-calculator` | Litres or gallons needed from wall size, doors, windows, coats | None |
 | `tile-calculator` | Number of tiles from floor area, tile size, wastage % | None |
+| `cooking-converter` | Cups, tbsp, tsp to grams (and back) for a fixed list of common ingredients: flour, sugar, brown sugar, butter, rice, milk, water, oil, honey, oats, cocoa | None (ingredient density table in code) |
 
-### 8.5 Unit & technical converters (`converters`), 9 tools
-| Slug | Does | Library |
-|---|---|---|
-| `length-converter` | mm, cm, m, km, in, ft, yd, mi | None |
-| `weight-converter` | mg, g, kg, tonne, oz, lb, stone | None |
-| `temperature-converter` | C, F, K | None |
-| `data-storage-converter` | bits to TB, both decimal (KB = 1000) and binary (KiB = 1024) | None |
-| `color-converter` | HEX, RGB, HSL, OKLCH both ways, with a live colour swatch | None or `culori` |
-| `px-to-rem-converter` | px to rem and rem to px with custom base size; px to vw with custom viewport width | None |
-| `dpi-print-size-calculator` | Pixel size + DPI to print size in inches and cm, and the reverse | None |
-| `cooking-converter` | Cups, tbsp, tsp to grams for a fixed list of common ingredients (flour, sugar, butter, rice, milk, water etc.) | None (ingredient density table in code) |
-| `unit-converter` | One combined page linking to the four basic converters above with a quick converter | None |
-
-### 8.6 Developer & text (`developer`), 10 tools
+### 8.5 Developer & text (`developer`), 9 tools
 | Slug | Does | Library |
 |---|---|---|
 | `json-formatter` | Format, minify, validate JSON with clear error line number | None |
 | `csv-to-json` | CSV to JSON and JSON to CSV | `papaparse` |
-| `excel-to-json` | XLSX/XLS file to JSON (per sheet) | SheetJS (`xlsx`, install from the official SheetJS source, not the outdated npm copy) |
-| `qr-code-generator` | Text or URL to QR code, size and colour options, download PNG and SVG | `qrcode` |
-| `barcode-generator` | CODE128, EAN-13, UPC barcodes, download PNG and SVG | `jsbarcode` |
+| `qr-code-generator` | Text, URL, Wi-Fi or contact to QR code, size and colour options, download PNG and SVG | `qrcode` |
 | `word-counter` | Words, characters (with and without spaces), sentences, paragraphs, reading time | None |
 | `text-diff-checker` | Side by side or inline diff of two texts with highlights | `diff` |
 | `password-generator` | Length, character sets, exclude similar characters; uses `crypto.getRandomValues` only | None |
 | `base64-encoder-decoder` | Text and file to Base64 and back; handles Unicode correctly | None |
-| `markdown-to-html` | Live preview and copyable HTML output, sanitised | `marked` + `dompurify` |
+| `color-converter` | HEX, RGB, HSL, OKLCH both ways, with a live colour swatch | None or `culori` |
+| `px-to-rem-converter` | px to rem and rem to px with custom base size; px to vw with custom viewport width | None |
 
-### 8.7 Image (`image`), 7 tools
-All image tools: drag and drop or file picker, multiple files allowed, preview before and after, download single or all.
+### 8.6 Image (`image`), 5 tools
+All image tools: drag and drop, file picker or paste, multiple files, preview before and after, download single or all as ZIP. Full requirements are in prompt 04.
 
 | Slug | Does | Library |
 |---|---|---|
-| `heic-to-jpg` | HEIC/HEIF to JPG or PNG | `heic2any` (in a worker if possible) |
-| `image-converter` | Any of JPG, PNG, WebP, AVIF (where the browser can decode it) to JPG, PNG or WebP | Canvas API |
-| `svg-to-png` | SVG to PNG at chosen scale or width | Canvas API |
-| `image-to-ico` | PNG/JPG to .ico with 16, 32, 48, 64, 128, 256 sizes | None (write ICO bytes in code) |
-| `exif-remover` | Shows EXIF/GPS data found, removes it, downloads clean image | `exifr` to read, Canvas re-encode to strip |
-| `image-compressor` | Compress to a target size (20 KB, 50 KB, 100 KB, 200 KB or custom) by searching quality and, if needed, scaling down | `browser-image-compression` or Canvas with binary search |
-| `image-resizer` | Resize by pixels or %, keep aspect ratio; presets for passport photo and signature (common Indian exam form sizes) | Canvas API |
+| `image-compressor` | Compress to a target size (20, 50, 100, 200, 500 KB or custom) by searching quality and, if needed, scaling down | Canvas / OffscreenCanvas in a worker |
+| `image-resizer` | Resize by pixels, % or preset (passport, exam photo, signature), crop-to-fill or fit, optional max KB | Canvas, reuses the compressor |
+| `heic-to-jpg` | HEIC/HEIF to JPG or PNG | `heic-to` (or `heic2any` as fallback) |
+| `image-converter` | JPG, PNG, WebP, AVIF, GIF, BMP to JPG, PNG or WebP | Canvas |
+| `exif-remover` | Shows metadata found (camera, date, GPS), removes it, downloads clean image | `exifr` to read; lossless strip for JPEG and PNG |
 
-### 8.8 PDF (`pdf`), 9 tools
+### 8.7 PDF (`pdf`), 7 tools
 All PDF tools: drag and drop, page thumbnails where useful, processing in a worker, download result.
 
 | Slug | Does | Library |
 |---|---|---|
+| `compress-pdf` | Reduce PDF size. Try Ghostscript WASM first; fallback is re-compressing embedded images | TBD in prompt 06 |
 | `merge-pdf` | Combine many PDFs, reorder files by drag | `pdf-lib` |
-| `split-pdf` | Extract page ranges (e.g. 1-3, 5, 8-10) into one or many files | `pdf-lib` |
-| `rotate-pdf` | Rotate all or selected pages | `pdf-lib` + `pdfjs-dist` thumbnails |
-| `reorder-pdf` | Drag page thumbnails to reorder, delete pages | `pdf-lib` + `pdfjs-dist` |
-| `pdf-to-jpg` | Each page to JPG or PNG at chosen quality/DPI, download as separate files | `pdfjs-dist` |
 | `jpg-to-pdf` | Images to one PDF, page size A4/Letter/fit, orientation, margins | `pdf-lib` |
-| `watermark-pdf` | Text watermark with size, opacity, rotation, position | `pdf-lib` |
-| `sign-pdf` | Draw or type a signature, place it on a page, download | `pdf-lib` + `pdfjs-dist` |
-| `compress-pdf` | **Build last, separate research task.** Real compression needs Ghostscript compiled to WASM. If no reliable package works under the headers in section 7, ship a "re-compress embedded images" approach and document the limitation | TBD |
+| `pdf-to-jpg` | Each page to JPG or PNG at chosen DPI, download single or ZIP | `pdfjs-dist` |
+| `split-pdf` | Extract page ranges (e.g. 1-3, 5, 8-10) into one or many files | `pdf-lib` |
+| `rotate-pdf` | Rotate all or selected pages, with thumbnails | `pdf-lib` + `pdfjs-dist` |
+| `sign-pdf` | Draw, type or upload a signature, place it on a page, download | `pdf-lib` + `pdfjs-dist` |
 
-Total: 6 + 6 + 5 + 5 + 9 + 10 + 7 + 9 = **57 tool pages**. If this list and `src/data/tools.ts` ever disagree, fix the registry to match this list and note it in STATUS.md.
+Total: 6 + 6 + 5 + 6 + 9 + 5 + 7 = **44 tool pages**. If this list and `src/data/tools.ts` ever disagree, fix the registry to match this list and note it in STATUS.md.
 
 ## 9. Shared UX rules
 
@@ -222,14 +207,14 @@ Total: 6 + 6 + 5 + 5 + 9 + 10 + 7 + 9 = **57 tool pages**. If this list and `src
 
 | # | Prompt | Content |
 |---|---|---|
-| 01 | Scaffold | Project setup, layout, registry with all tools marked `coming-soon`, all pages generated, headers, local serving, CI, test setup |
-| 02 | Finance + Math | 12 calculators |
+| 01 | Scaffold | Done |
+| 02 | Finance + Math | Done (12 tools) |
+| 02a | Review fixes | Done |
 | 03 | Health + Everyday | 10 calculators |
-| 04 | Converters | 9 tools |
-| 05 | Developer & text | 10 tools |
-| 06 | Image | 7 tools + shared dropzone and worker setup |
-| 07 | PDF (except compress) | 8 tools |
-| 08 | Compress PDF | Research spike + implementation |
-| 09 | v1 QA pass | Full test on desktop and phone over Wi-Fi, fix list |
+| 04 | Trim + Image | Registry trimmed to 44 tools, 7 categories; 5 image tools + shared file UI and image worker |
+| 05 | PDF part 1 | merge, jpg-to-pdf, pdf-to-jpg, split, rotate |
+| 06 | PDF part 2 | compress-pdf (research + build), sign-pdf |
+| 07 | Developer & text + cooking | 9 developer tools + cooking converter |
+| 08 | v1 QA pass | Full test on desktop and phone over Wi-Fi, fix list |
 
 After each prompt: push to GitHub, Claude reviews (clone, build, test, read the diff), then gives a fix prompt if needed before the next build prompt.
