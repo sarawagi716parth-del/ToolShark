@@ -13,12 +13,15 @@ export default function StandardDeviationCalculator() {
 
   const parsed = useMemo(() => parseNumberList(rawInput), [rawInput]);
 
-  const stats = useMemo(() => {
-    if (parsed.values.length === 0) return null;
+  const { stats, calcError } = useMemo(() => {
+    if (parsed.values.length === 0) return { stats: null, calcError: null };
     try {
-      return calculateStatistics(parsed.values);
-    } catch {
-      return null;
+      return { stats: calculateStatistics(parsed.values), calcError: null };
+    } catch (err) {
+      return {
+        stats: null,
+        calcError: err instanceof Error ? err.message : 'Unable to calculate result.',
+      };
     }
   }, [parsed.values]);
 
@@ -44,7 +47,7 @@ export default function StandardDeviationCalculator() {
             htmlFor={textareaId}
             className="block text-sm font-medium text-slate-700 mb-1.5"
           >
-            Numbers (separated by commas, spaces, or new lines)
+            Numbers
           </label>
           <textarea
             id={textareaId}
@@ -54,6 +57,9 @@ export default function StandardDeviationCalculator() {
             placeholder="2, 4, 4, 4, 5, 5, 7, 9"
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 shadow-xs focus:border-sky-600 focus:outline-2 focus:outline-offset-0 focus:outline-sky-600"
           />
+          <p className="mt-1.5 text-xs text-slate-500">
+            Separate numbers with commas, spaces, semicolons or new lines. Don&apos;t use thousands separators (write 1000, not 1,000).
+          </p>
           <p className="mt-2 text-xs text-slate-600">
             Numbers read: <span className="font-semibold">{parsed.values.length}</span>
           </p>
@@ -72,6 +78,7 @@ export default function StandardDeviationCalculator() {
       results={
         <ResultPanel
           invalid={!stats}
+          invalidMessage={calcError ?? 'Enter valid values to see the result'}
           mainLabel="Sample standard deviation (s)"
           mainValue={sampleSdText}
           mainCopyText={

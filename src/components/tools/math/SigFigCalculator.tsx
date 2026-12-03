@@ -31,14 +31,17 @@ export default function SigFigCalculator() {
       ? 'Significant figures must be a whole number from 1 to 21'
       : null;
 
-  const roundedString = useMemo(() => {
+  const { result: roundedString, error: roundError } = useMemo(() => {
     if (roundNum === null || sigFigsCount === null || sigFigsError) {
-      return null;
+      return { result: null, error: null };
     }
     try {
-      return roundToSigFigs(roundNum, sigFigsCount);
-    } catch {
-      return null;
+      return { result: roundToSigFigs(roundNum, sigFigsCount), error: null };
+    } catch (err) {
+      return {
+        result: null,
+        error: err instanceof Error ? err.message : 'Unable to calculate result.',
+      };
     }
   }, [roundNum, sigFigsCount, sigFigsError]);
 
@@ -126,6 +129,7 @@ export default function SigFigCalculator() {
         ) : (
           <ResultPanel
             invalid={roundedString === null}
+            invalidMessage={roundError ?? 'Enter valid values to see the result'}
             mainLabel={`Rounded to ${sigFigsInput.trim() || 'N'} significant figures`}
             mainValue={roundedString ?? ''}
           />

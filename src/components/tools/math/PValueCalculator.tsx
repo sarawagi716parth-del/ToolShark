@@ -24,18 +24,26 @@ export default function PValueCalculator() {
       ? 'Degrees of freedom must be at least 1'
       : null;
 
-  const result = useMemo(() => {
-    if (score === null) return null;
-    if (testType === 't' && (df === null || dfError)) return null;
+  const { result, calcError } = useMemo(() => {
+    if (score === null) return { result: null, calcError: null };
+    if (testType === 't' && (df === null || dfError)) {
+      return { result: null, calcError: null };
+    }
     try {
-      return calculatePValue(
-        testType,
-        score,
-        tail,
-        testType === 't' ? (df ?? undefined) : undefined
-      );
-    } catch {
-      return null;
+      return {
+        result: calculatePValue(
+          testType,
+          score,
+          tail,
+          testType === 't' ? (df ?? undefined) : undefined
+        ),
+        calcError: null,
+      };
+    } catch (err) {
+      return {
+        result: null,
+        calcError: err instanceof Error ? err.message : 'Unable to calculate result.',
+      };
     }
   }, [testType, score, tail, df, dfError]);
 
@@ -81,6 +89,7 @@ export default function PValueCalculator() {
       results={
         <ResultPanel
           invalid={!result}
+          invalidMessage={calcError ?? 'Enter valid values to see the result'}
           mainLabel="p-value"
           mainValue={result ? formatNumber(result.pValue, 4) : ''}
           mainCopyText={result ? result.pValue.toFixed(4) : ''}

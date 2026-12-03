@@ -1,4 +1,4 @@
-import { roundTo } from '../shared/number';
+import { assertFinite, roundTo } from '../shared/number';
 import { normalCdf, studentTCdf } from './distributions';
 
 export type PValueTestType = 'z' | 't';
@@ -29,6 +29,8 @@ export function calculatePValue(
     cdf = studentTCdf(score, df);
   }
 
+  assertFinite(cdf, 'Distribution value');
+
   let rawP: number;
   switch (tail) {
     case 'left':
@@ -42,7 +44,7 @@ export function calculatePValue(
       break;
   }
 
-  const clamped = Math.min(1, Math.max(0, rawP));
+  const clamped = Math.min(1, Math.max(0, assertFinite(rawP, 'p-value')));
   return {
     pValue: roundTo(clamped, 4),
     significantAt05: clamped < 0.05,

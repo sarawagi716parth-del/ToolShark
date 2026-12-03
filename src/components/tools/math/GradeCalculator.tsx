@@ -30,14 +30,17 @@ export default function GradeCalculator() {
   const totalError =
     total !== null && total <= 0 ? 'Total points must be greater than 0' : null;
 
-  const testResult = useMemo(() => {
+  const { result: testResult, error: testError } = useMemo(() => {
     if (earned === null || total === null || earnedError || totalError) {
-      return null;
+      return { result: null, error: null };
     }
     try {
-      return calculateTestGrade(earned, total);
-    } catch {
-      return null;
+      return { result: calculateTestGrade(earned, total), error: null };
+    } catch (err) {
+      return {
+        result: null,
+        error: err instanceof Error ? err.message : 'Unable to calculate result.',
+      };
     }
   }, [earned, total, earnedError, totalError]);
 
@@ -54,7 +57,7 @@ export default function GradeCalculator() {
       ? 'Final exam weight must be between 0% and 100%'
       : null;
 
-  const finalResult = useMemo(() => {
+  const { result: finalResult, error: finalError } = useMemo(() => {
     if (
       current === null ||
       target === null ||
@@ -63,12 +66,18 @@ export default function GradeCalculator() {
       targetError ||
       weightError
     ) {
-      return null;
+      return { result: null, error: null };
     }
     try {
-      return calculateRequiredFinalGrade(current, target, weight);
-    } catch {
-      return null;
+      return {
+        result: calculateRequiredFinalGrade(current, target, weight),
+        error: null,
+      };
+    } catch (err) {
+      return {
+        result: null,
+        error: err instanceof Error ? err.message : 'Unable to calculate result.',
+      };
     }
   }, [current, target, weight, currentError, targetError, weightError]);
 
@@ -140,6 +149,7 @@ export default function GradeCalculator() {
         mode === 'test' ? (
           <ResultPanel
             invalid={!testResult}
+            invalidMessage={testError ?? 'Enter valid values to see the result'}
             mainLabel="Test score"
             mainValue={
               testResult ? `${formatNumber(testResult.percentage, 2)}%` : ''
@@ -159,6 +169,7 @@ export default function GradeCalculator() {
         ) : (
           <ResultPanel
             invalid={!finalResult}
+            invalidMessage={finalError ?? 'Enter valid values to see the result'}
             mainLabel="Score needed on final"
             mainValue={
               finalResult ? `${formatNumber(finalResult.requiredPct, 2)}%` : ''

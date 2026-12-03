@@ -1,4 +1,4 @@
-import { parseNumber } from '../shared/number';
+import { assertFinite, parseNumber } from '../shared/number';
 
 /**
  * Counts significant figures directly from a numeric string representation
@@ -52,6 +52,7 @@ export function roundToSigFigs(
   if (value === null || !Number.isFinite(value)) {
     throw new Error('Enter a valid finite number.');
   }
+  assertFinite(value, 'Number');
 
   if (value === 0) {
     return sigFigs === 1 ? '0' : `0.${'0'.repeat(sigFigs - 1)}`;

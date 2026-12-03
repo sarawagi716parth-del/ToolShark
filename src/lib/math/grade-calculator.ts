@@ -1,4 +1,4 @@
-import { roundTo } from '../shared/number';
+import { assertFinite, roundTo } from '../shared/number';
 
 export type LetterGrade = 'A' | 'B' | 'C' | 'D' | 'F';
 
@@ -35,7 +35,10 @@ export function calculateTestGrade(
   if (!Number.isFinite(total) || total <= 0) {
     throw new Error('Total points must be greater than 0.');
   }
-  const percentage = roundTo((earned / total) * 100, 2);
+  const percentage = roundTo(
+    assertFinite((earned / total) * 100, 'Test grade'),
+    2
+  );
   return {
     percentage,
     letterGrade: getLetterGrade(percentage),
@@ -62,7 +65,10 @@ export function calculateRequiredFinalGrade(
   }
 
   const w = finalWeightPct / 100;
-  const requiredRaw = (targetPct - currentPct * (1 - w)) / w;
+  const requiredRaw = assertFinite(
+    (targetPct - currentPct * (1 - w)) / w,
+    'Required final grade'
+  );
   const requiredPct = roundTo(requiredRaw, 2);
 
   let status: FinalGradeStatus = 'reachable';

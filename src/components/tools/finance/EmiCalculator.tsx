@@ -44,7 +44,7 @@ export default function EmiCalculator() {
       ? 'Tenure must equal a whole number of months (1 to 600)'
       : null;
 
-  const result = useMemo(() => {
+  const { result, calcError } = useMemo(() => {
     if (
       amount === null ||
       rate === null ||
@@ -53,12 +53,15 @@ export default function EmiCalculator() {
       rateError ||
       tenureError
     ) {
-      return null;
+      return { result: null, calcError: null };
     }
     try {
-      return calculateEmi(amount, rate, tenureMonths);
-    } catch {
-      return null;
+      return { result: calculateEmi(amount, rate, tenureMonths), calcError: null };
+    } catch (err) {
+      return {
+        result: null,
+        calcError: err instanceof Error ? err.message : 'Unable to calculate result.',
+      };
     }
   }, [amount, rate, tenureMonths, amountError, rateError, tenureError]);
 
@@ -132,6 +135,7 @@ export default function EmiCalculator() {
       results={
         <ResultPanel
           invalid={!result}
+          invalidMessage={calcError ?? 'Enter valid values to see the result'}
           mainLabel="Monthly EMI"
           mainValue={result ? formatCurrency(result.emi, currency) : ''}
           mainCopyText={result ? result.emi.toFixed(2) : ''}

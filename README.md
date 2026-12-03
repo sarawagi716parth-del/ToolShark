@@ -4,7 +4,7 @@ ToolShark is a privacy-first collection of everyday browser-based utilities acro
 
 ## Requirements
 
-- **Node.js 24 LTS** (or `>=22.23.4`, see `.nvmrc` and `docs/DECISIONS.md`)
+- **Node.js 24 LTS** (minimum `22.23.4`, see `.nvmrc` and `docs/DECISIONS.md`)
 - **npm** (comes with Node.js)
 
 ## Commands

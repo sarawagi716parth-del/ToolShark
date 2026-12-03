@@ -1,4 +1,4 @@
-import { roundTo } from '../shared/number';
+import { assertFinite, roundTo } from '../shared/number';
 import { calculateEmi, type EmiYearRow } from './emi-calculator';
 
 export type DownPaymentMode = 'amount' | 'percent';
@@ -26,10 +26,12 @@ export function calculateMortgage(
     throw new Error('Down payment cannot be negative.');
   }
 
-  const downPaymentAmount =
+  const downPaymentAmount = assertFinite(
     downPaymentMode === 'percent'
       ? (homePrice * downPaymentValue) / 100
-      : downPaymentValue;
+      : downPaymentValue,
+    'Down payment'
+  );
 
   if (downPaymentAmount >= homePrice) {
     throw new Error('Down payment must be less than the home price.');
@@ -38,15 +40,19 @@ export function calculateMortgage(
     throw new Error('Loan term must be a whole number between 1 and 50 years.');
   }
 
-  const loanAmount = homePrice - downPaymentAmount;
+  const loanAmount = assertFinite(homePrice - downPaymentAmount, 'Loan amount');
   const emiResult = calculateEmi(loanAmount, annualRatePct, termYears * 12);
+  const totalCostRaw = assertFinite(
+    downPaymentAmount + emiResult.totalPayment,
+    'Total cost'
+  );
 
   return {
     monthlyPayment: emiResult.emi,
     loanAmount: roundTo(loanAmount, 2),
     downPaymentAmount: roundTo(downPaymentAmount, 2),
     totalInterest: emiResult.totalInterest,
-    totalCost: roundTo(downPaymentAmount + emiResult.totalPayment, 2),
+    totalCost: roundTo(totalCostRaw, 2),
     schedule: emiResult.schedule,
   };
 }

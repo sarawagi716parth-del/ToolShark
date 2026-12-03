@@ -11,4 +11,5 @@ Ideas and improvements that are NOT part of the current task. Anyone (human, Cla
 - Long-tail calculators from the strategy doc (freelance rate, payment fee, YouTube sponsorship, CGPA to percentage, sleep cycle, protein intake, working days excluding holidays)
 
 ## Ideas from builds
-(empty)
+- Canonical URLs are relative (`/finance/emi-calculator/`). Make them absolute once the production domain is known (set `site` in `astro.config.mjs`).
+- Compound interest calculator only accepts whole years. Consider a Years/Months toggle.

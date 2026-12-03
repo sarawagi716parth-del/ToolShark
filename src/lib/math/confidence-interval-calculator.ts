@@ -1,4 +1,4 @@
-import { roundTo } from '../shared/number';
+import { assertFinite, roundTo } from '../shared/number';
 import { studentTInv } from './distributions';
 
 export type ConfidenceLevel = 90 | 95 | 99;
@@ -36,12 +36,20 @@ export function calculateConfidenceInterval(
 
   const degreesOfFreedom = sampleSize - 1;
   const alpha = 1 - confidenceLevel / 100;
-  const tStarRaw = studentTInv(1 - alpha / 2, degreesOfFreedom);
-  const marginRaw = (tStarRaw * stdDev) / Math.sqrt(sampleSize);
+  const tStarRaw = assertFinite(
+    studentTInv(1 - alpha / 2, degreesOfFreedom),
+    'Critical value t*'
+  );
+  const marginRaw = assertFinite(
+    (tStarRaw * stdDev) / Math.sqrt(sampleSize),
+    'Margin of error'
+  );
+  const lowerRaw = assertFinite(mean - marginRaw, 'Lower bound');
+  const upperRaw = assertFinite(mean + marginRaw, 'Upper bound');
 
   return {
-    lower: roundTo(mean - marginRaw, 2),
-    upper: roundTo(mean + marginRaw, 2),
+    lower: roundTo(lowerRaw, 2),
+    upper: roundTo(upperRaw, 2),
     marginOfError: roundTo(marginRaw, 2),
     tStar: roundTo(tStarRaw, 4),
     degreesOfFreedom,

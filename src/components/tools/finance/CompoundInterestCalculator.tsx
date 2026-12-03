@@ -50,7 +50,7 @@ export default function CompoundInterestCalculator() {
       ? 'Monthly contribution cannot be negative'
       : null;
 
-  const result = useMemo(() => {
+  const { result, calcError } = useMemo(() => {
     if (
       principal === null ||
       rate === null ||
@@ -61,18 +61,24 @@ export default function CompoundInterestCalculator() {
       yearsError ||
       contributionError
     ) {
-      return null;
+      return { result: null, calcError: null };
     }
     try {
-      return calculateCompoundInterest(
-        principal,
-        rate,
-        years,
-        frequency,
-        contribution
-      );
-    } catch {
-      return null;
+      return {
+        result: calculateCompoundInterest(
+          principal,
+          rate,
+          years,
+          frequency,
+          contribution
+        ),
+        calcError: null,
+      };
+    } catch (err) {
+      return {
+        result: null,
+        calcError: err instanceof Error ? err.message : 'Unable to calculate result.',
+      };
     }
   }, [
     principal,
@@ -160,6 +166,7 @@ export default function CompoundInterestCalculator() {
       results={
         <ResultPanel
           invalid={!result}
+          invalidMessage={calcError ?? 'Enter valid values to see the result'}
           mainLabel="Final amount"
           mainValue={
             result ? formatCurrency(result.finalAmount, currency) : ''

@@ -1,4 +1,4 @@
-import { roundTo } from '../shared/number';
+import { assertFinite, roundTo } from '../shared/number';
 
 export type CompoundingFrequency =
   | 'yearly'
@@ -50,7 +50,10 @@ export function calculateCompoundInterest(
   }
 
   const k = COMPOUNDING_PERIODS[frequency];
-  const effectiveMonthlyRate = (1 + annualRatePct / 100 / k) ** (k / 12) - 1;
+  const effectiveMonthlyRate = assertFinite(
+    (1 + annualRatePct / 100 / k) ** (k / 12) - 1,
+    'Effective monthly rate'
+  );
 
   let balance = principal;
   let contributed = principal;
@@ -58,22 +61,38 @@ export function calculateCompoundInterest(
 
   for (let year = 1; year <= years; year++) {
     for (let month = 1; month <= 12; month++) {
-      balance = balance * (1 + effectiveMonthlyRate) + monthlyContribution;
-      contributed += monthlyContribution;
+      balance = assertFinite(
+        balance * (1 + effectiveMonthlyRate) + monthlyContribution,
+        'Final amount'
+      );
+      contributed = assertFinite(
+        contributed + monthlyContribution,
+        'Total contributed'
+      );
     }
+    const interestSoFarRaw = assertFinite(
+      balance - contributed,
+      'Total interest earned'
+    );
     const roundedBalance = roundTo(balance, 2);
     const roundedContributed = roundTo(contributed, 2);
     schedule.push({
       year,
       contributionsSoFar: roundedContributed,
-      interestSoFar: roundTo(balance - contributed, 2),
+      interestSoFar: roundTo(interestSoFarRaw, 2),
       balance: roundedBalance,
     });
   }
 
-  const finalAmount = roundTo(balance, 2);
-  const totalContributed = roundTo(contributed, 2);
-  const totalInterestEarned = roundTo(balance - contributed, 2);
+  const finalAmount = roundTo(assertFinite(balance, 'Final amount'), 2);
+  const totalContributed = roundTo(
+    assertFinite(contributed, 'Total contributed'),
+    2
+  );
+  const totalInterestEarned = roundTo(
+    assertFinite(balance - contributed, 'Total interest earned'),
+    2
+  );
 
   return {
     finalAmount,

@@ -40,7 +40,7 @@ export default function RoiCalculator() {
       ? 'Investment period must be greater than 0'
       : null;
 
-  const result = useMemo(() => {
+  const { result, calcError } = useMemo(() => {
     if (
       invested === null ||
       returned === null ||
@@ -49,12 +49,18 @@ export default function RoiCalculator() {
       returnedError ||
       periodError
     ) {
-      return null;
+      return { result: null, calcError: null };
     }
     try {
-      return calculateRoi(invested, returned, period, periodUnit);
-    } catch {
-      return null;
+      return {
+        result: calculateRoi(invested, returned, period, periodUnit),
+        calcError: null,
+      };
+    } catch (err) {
+      return {
+        result: null,
+        calcError: err instanceof Error ? err.message : 'Unable to calculate result.',
+      };
     }
   }, [
     invested,
@@ -106,6 +112,7 @@ export default function RoiCalculator() {
       results={
         <ResultPanel
           invalid={!result}
+          invalidMessage={calcError ?? 'Enter valid values to see the result'}
           mainLabel="Return on Investment (ROI)"
           mainValue={result ? `${formatNumber(result.roiPct, 2)}%` : ''}
           mainCopyText={result ? result.roiPct.toFixed(2) : ''}

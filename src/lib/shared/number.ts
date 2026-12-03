@@ -1,19 +1,34 @@
+const PLAIN_NUMBER_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+const GROUPED_NUMBER_RE =
+  /^[+-]?(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3})(?:\.\d*)?(?:[eE][+-]?\d+)?$/;
+
 /**
- * Parses a numeric string, supporting spaces, Western/Indian commas, decimals,
- * negatives, and scientific notation. Returns null for invalid or non-finite values.
+ * Throws a clear user-facing error if a computed value overflows to Infinity or NaN.
+ */
+export function assertFinite(value: number, label: string): number {
+  if (!Number.isFinite(value)) {
+    throw new Error(`${label} is too large to calculate. Try smaller values.`);
+  }
+  return value;
+}
+
+/**
+ * Parses a numeric string, supporting spaces, valid Western/Indian integer
+ * comma groupings, decimals, negatives, and scientific notation.
+ * Returns null for invalid or non-finite values.
  */
 export function parseNumber(input: string): number | null {
   const trimmed = input.trim();
   if (!trimmed) {
     return null;
   }
-  if (/^,|,$/.test(trimmed)) {
+
+  const pattern = trimmed.includes(',') ? GROUPED_NUMBER_RE : PLAIN_NUMBER_RE;
+  if (!pattern.test(trimmed)) {
     return null;
   }
+
   const cleaned = trimmed.replace(/,/g, '');
-  if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(cleaned)) {
-    return null;
-  }
   const value = Number(cleaned);
   if (!Number.isFinite(value)) {
     return null;
@@ -24,10 +39,11 @@ export function parseNumber(input: string): number | null {
 /**
  * Rounds a finite number half away from zero to the given number of decimal places,
  * avoiding binary floating-point rounding drift (e.g. roundTo(1.005, 2) === 1.01).
+ * Non-finite inputs (Infinity, -Infinity, NaN) are returned unchanged.
  */
 export function roundTo(value: number, decimals: number): number {
   if (!Number.isFinite(value)) {
-    return 0;
+    return value;
   }
   const d = Math.max(0, Math.trunc(decimals));
   if (value === 0) {
@@ -60,6 +76,7 @@ export function roundTo(value: number, decimals: number): number {
 
 /**
  * Formats a finite number using Intl.NumberFormat with fixed decimal places.
+ * Returns "—" for non-finite inputs.
  */
 export function formatNumber(
   value: number,
@@ -67,7 +84,7 @@ export function formatNumber(
   locale?: string
 ): string {
   if (!Number.isFinite(value)) {
-    return '0';
+    return '—';
   }
   const d = Math.max(0, Math.trunc(decimals));
   const rounded = roundTo(value, d);
@@ -79,6 +96,7 @@ export function formatNumber(
 
 /**
  * Formats a monetary value using Intl.NumberFormat for the chosen currency code.
+ * Returns "—" for non-finite inputs.
  */
 export function formatCurrency(
   value: number,
@@ -86,7 +104,7 @@ export function formatCurrency(
   locale?: string
 ): string {
   if (!Number.isFinite(value)) {
-    return formatCurrency(0, currency, locale);
+    return '—';
   }
   const rounded = roundTo(value, 2);
   const resolvedLocale = locale ?? (currency === 'INR' ? 'en-IN' : 'en-US');

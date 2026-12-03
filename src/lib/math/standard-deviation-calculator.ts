@@ -1,4 +1,4 @@
-import { parseNumber, roundTo } from '../shared/number';
+import { assertFinite, parseNumber, roundTo } from '../shared/number';
 
 export interface ParsedNumberList {
   values: number[];
@@ -20,12 +20,12 @@ export interface StatisticsResult {
 }
 
 /**
- * Splits text on commas, spaces, and newlines into valid finite numbers
- * and a list of any tokens that could not be parsed.
+ * Splits text on commas, semicolons, spaces, tabs, and newlines into valid
+ * finite numbers and a list of any tokens that could not be parsed.
  */
 export function parseNumberList(input: string): ParsedNumberList {
   const tokens = input
-    .split(/[\s,]+/)
+    .split(/[\s,;]+/)
     .map((t) => t.trim())
     .filter((t) => t.length > 0);
 
@@ -55,28 +55,42 @@ export function calculateStatistics(values: number[]): StatisticsResult {
   }
 
   const count = values.length;
-  const sumRaw = values.reduce((acc, v) => acc + v, 0);
-  const meanRaw = sumRaw / count;
+  const sumRaw = assertFinite(
+    values.reduce((acc, v) => acc + v, 0),
+    'Sum'
+  );
+  const meanRaw = assertFinite(sumRaw / count, 'Mean');
 
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(count / 2);
-  const medianRaw =
-    count % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+  const medianRaw = assertFinite(
+    count % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid],
+    'Median'
+  );
 
-  const minRaw = sorted[0];
-  const maxRaw = sorted[count - 1];
-  const rangeRaw = maxRaw - minRaw;
+  const minRaw = assertFinite(sorted[0], 'Minimum');
+  const maxRaw = assertFinite(sorted[count - 1], 'Maximum');
+  const rangeRaw = assertFinite(maxRaw - minRaw, 'Range');
 
-  const squaredDiffSum = values.reduce((acc, v) => {
-    const diff = v - meanRaw;
-    return acc + diff * diff;
-  }, 0);
+  const squaredDiffSum = assertFinite(
+    values.reduce((acc, v) => {
+      const diff = v - meanRaw;
+      return acc + diff * diff;
+    }, 0),
+    'Variance'
+  );
 
-  const popVarRaw = squaredDiffSum / count;
-  const popSdRaw = Math.sqrt(popVarRaw);
+  const popVarRaw = assertFinite(squaredDiffSum / count, 'Population variance');
+  const popSdRaw = assertFinite(Math.sqrt(popVarRaw), 'Population standard deviation');
 
-  const sampleVarRaw = count >= 2 ? squaredDiffSum / (count - 1) : null;
-  const sampleSdRaw = sampleVarRaw !== null ? Math.sqrt(sampleVarRaw) : null;
+  const sampleVarRaw =
+    count >= 2
+      ? assertFinite(squaredDiffSum / (count - 1), 'Sample variance')
+      : null;
+  const sampleSdRaw =
+    sampleVarRaw !== null
+      ? assertFinite(Math.sqrt(sampleVarRaw), 'Sample standard deviation')
+      : null;
 
   return {
     count,

@@ -35,12 +35,12 @@ Do not build these, even partly:
 
 | Part | Choice | Why |
 |---|---|---|
-| Framework | Astro (latest stable), static output | Fast, SEO friendly, one HTML page per tool |
+| Framework | Astro 7, static output | Fast, SEO friendly, one HTML page per tool |
 | Interactive UI | React components as Astro islands | Tool forms need state |
 | Language | TypeScript, strict mode | Catches bugs early |
-| Styling | Tailwind CSS (official Astro setup) | Fast to build consistent UI |
+| Styling | Tailwind CSS v4 via `@tailwindcss/vite` | Fast to build consistent UI |
 | Unit tests | Vitest | Tests for `src/lib/` |
-| Node | 20 LTS or newer | |
+| Node | 24 LTS (minimum 22.23.4) | |
 | CI | GitHub Actions | Runs check, test and build on every push |
 
 ## 5. Folder structure
@@ -205,6 +205,7 @@ Total: 6 + 6 + 5 + 5 + 9 + 10 + 7 + 9 = **57 tool pages**. If this list and `src
 
 ## 10. Hosting from this PC
 
+- Requires Node 24 LTS (minimum 22.23.4)
 - `npm run dev` for development at `http://localhost:4321`
 - `npm run build` then `npm run serve` to serve the built site, reachable from other devices on the same Wi-Fi at `http://<PC-IP>:4321`
 - Public internet access (Cloudflare Tunnel) is a later step, not v1

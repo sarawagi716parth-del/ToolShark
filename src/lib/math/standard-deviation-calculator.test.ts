@@ -37,8 +37,17 @@ describe('standard-deviation-calculator', () => {
     expect(single.sampleVariance).toBeNull();
   });
 
-  it('rejects empty dataset or non-finite values', () => {
+  it('treats commas, semicolons, spaces, tabs, and newlines as separators', () => {
+    const parsed = parseNumberList('1, 2;3\n4\t5');
+    expect(parsed.values).toEqual([1, 2, 3, 4, 5]);
+    expect(parsed.ignoredTokens).toEqual([]);
+  });
+
+  it('rejects empty dataset, non-finite values, and overflow sums', () => {
     expect(() => calculateStatistics([])).toThrow();
     expect(() => calculateStatistics([Number.NaN])).toThrow();
+    expect(() => calculateStatistics([1e308, 1e308])).toThrow(
+      /too large to calculate/i
+    );
   });
 });

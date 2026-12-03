@@ -23,12 +23,15 @@ export default function PercentageCalculator() {
 
   const m1Pct = parseNumber(m1PctInput);
   const m1Total = parseNumber(m1TotalInput);
-  const m1Result = useMemo(() => {
-    if (m1Pct === null || m1Total === null) return null;
+  const { result: m1Result, error: m1Error } = useMemo(() => {
+    if (m1Pct === null || m1Total === null) return { result: null, error: null };
     try {
-      return calculatePercentOf(m1Pct, m1Total);
-    } catch {
-      return null;
+      return { result: calculatePercentOf(m1Pct, m1Total), error: null };
+    } catch (err) {
+      return {
+        result: null,
+        error: err instanceof Error ? err.message : 'Unable to calculate result.',
+      };
     }
   }, [m1Pct, m1Total]);
 
@@ -36,12 +39,17 @@ export default function PercentageCalculator() {
   const m2Whole = parseNumber(m2WholeInput);
   const m2WholeError =
     m2Whole !== null && m2Whole === 0 ? 'Total value cannot be zero' : null;
-  const m2Result = useMemo(() => {
-    if (m2Part === null || m2Whole === null || m2WholeError) return null;
+  const { result: m2Result, error: m2Error } = useMemo(() => {
+    if (m2Part === null || m2Whole === null || m2WholeError) {
+      return { result: null, error: null };
+    }
     try {
-      return calculateWhatPercentOf(m2Part, m2Whole);
-    } catch {
-      return null;
+      return { result: calculateWhatPercentOf(m2Part, m2Whole), error: null };
+    } catch (err) {
+      return {
+        result: null,
+        error: err instanceof Error ? err.message : 'Unable to calculate result.',
+      };
     }
   }, [m2Part, m2Whole, m2WholeError]);
 
@@ -51,12 +59,17 @@ export default function PercentageCalculator() {
     m3From !== null && m3From === 0
       ? "A change from zero can't be expressed as a percentage"
       : null;
-  const m3Result = useMemo(() => {
-    if (m3From === null || m3To === null || m3FromError) return null;
+  const { result: m3Result, error: m3Error } = useMemo(() => {
+    if (m3From === null || m3To === null || m3FromError) {
+      return { result: null, error: null };
+    }
     try {
-      return calculatePercentageChange(m3From, m3To);
-    } catch {
-      return null;
+      return { result: calculatePercentageChange(m3From, m3To), error: null };
+    } catch (err) {
+      return {
+        result: null,
+        error: err instanceof Error ? err.message : 'Unable to calculate result.',
+      };
     }
   }, [m3From, m3To, m3FromError]);
 
@@ -84,6 +97,7 @@ export default function PercentageCalculator() {
         </div>
         <ResultPanel
           invalid={m1Result === null}
+          invalidMessage={m1Error ?? 'Enter valid values to see the result'}
           mainLabel="Result"
           mainValue={m1Result !== null ? formatNumber(m1Result, 2) : ''}
           mainCopyText={m1Result !== null ? String(m1Result) : ''}
@@ -112,6 +126,7 @@ export default function PercentageCalculator() {
         </div>
         <ResultPanel
           invalid={m2Result === null}
+          invalidMessage={m2Error ?? 'Enter valid values to see the result'}
           mainLabel="Percentage"
           mainValue={m2Result !== null ? `${formatNumber(m2Result, 2)}%` : ''}
           mainCopyText={m2Result !== null ? m2Result.toFixed(2) : ''}
@@ -140,6 +155,7 @@ export default function PercentageCalculator() {
         </div>
         <ResultPanel
           invalid={m3Result === null}
+          invalidMessage={m3Error ?? 'Enter valid values to see the result'}
           mainLabel="Percentage change"
           mainValue={
             m3Result

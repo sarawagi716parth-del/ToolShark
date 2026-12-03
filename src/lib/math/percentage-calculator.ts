@@ -1,4 +1,4 @@
-import { roundTo } from '../shared/number';
+import { assertFinite, roundTo } from '../shared/number';
 
 export interface PercentageChangeResult {
   changePct: number;
@@ -10,7 +10,7 @@ export function calculatePercentOf(percent: number, total: number): number {
   if (!Number.isFinite(percent) || !Number.isFinite(total)) {
     throw new Error('Inputs must be finite numbers.');
   }
-  return roundTo((percent / 100) * total, 4);
+  return roundTo(assertFinite((percent / 100) * total, 'Result'), 4);
 }
 
 export function calculateWhatPercentOf(part: number, whole: number): number {
@@ -20,7 +20,7 @@ export function calculateWhatPercentOf(part: number, whole: number): number {
   if (whole === 0) {
     throw new Error('Total value cannot be zero.');
   }
-  return roundTo((part / whole) * 100, 2);
+  return roundTo(assertFinite((part / whole) * 100, 'Percentage'), 2);
 }
 
 export function calculatePercentageChange(
@@ -33,8 +33,11 @@ export function calculatePercentageChange(
   if (fromValue === 0) {
     throw new Error("A change from zero can't be expressed as a percentage.");
   }
-  const absoluteChange = toValue - fromValue;
-  const changePct = (absoluteChange / Math.abs(fromValue)) * 100;
+  const absoluteChange = assertFinite(toValue - fromValue, 'Absolute change');
+  const changePct = assertFinite(
+    (absoluteChange / Math.abs(fromValue)) * 100,
+    'Percentage change'
+  );
   const roundedPct = roundTo(changePct, 2);
   const direction =
     roundedPct > 0 ? 'increase' : roundedPct < 0 ? 'decrease' : 'no-change';

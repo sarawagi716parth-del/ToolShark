@@ -1,4 +1,4 @@
-import { roundTo } from '../shared/number';
+import { assertFinite, roundTo } from '../shared/number';
 
 export type RoiPeriodUnit = 'years' | 'months';
 
@@ -25,12 +25,17 @@ export function calculateRoi(
     throw new Error('Investment period must be greater than 0.');
   }
 
-  const years = periodUnit === 'months' ? periodValue / 12 : periodValue;
-  const gainOrLoss = returned - invested;
-  const roiPct = (gainOrLoss / invested) * 100;
-  const ratio = returned / invested;
-  const annualizedRoiPct =
-    ratio === 0 ? -100 : (ratio ** (1 / years) - 1) * 100;
+  const years = assertFinite(
+    periodUnit === 'months' ? periodValue / 12 : periodValue,
+    'Investment period'
+  );
+  const gainOrLoss = assertFinite(returned - invested, 'Gain or loss');
+  const roiPct = assertFinite((gainOrLoss / invested) * 100, 'ROI');
+  const ratio = assertFinite(returned / invested, 'Return ratio');
+  const annualizedRoiPct = assertFinite(
+    ratio === 0 ? -100 : (ratio ** (1 / years) - 1) * 100,
+    'Annualized ROI'
+  );
 
   return {
     roiPct: roundTo(roiPct, 2),

@@ -1,4 +1,4 @@
-import { roundTo } from '../shared/number';
+import { assertFinite, roundTo } from '../shared/number';
 
 export type MarginMarkupMode =
   | 'cost-price'
@@ -70,9 +70,11 @@ export function calculateMarginMarkup(
     }
   }
 
-  const profit = price - cost;
-  const marginPct = (profit / price) * 100;
-  const markupPct = (profit / cost) * 100;
+  assertFinite(cost, 'Cost');
+  assertFinite(price, 'Selling price');
+  const profit = assertFinite(price - cost, 'Gross profit');
+  const marginPct = assertFinite((profit / price) * 100, 'Margin percentage');
+  const markupPct = assertFinite((profit / cost) * 100, 'Markup percentage');
 
   return {
     cost: roundTo(cost, 2),

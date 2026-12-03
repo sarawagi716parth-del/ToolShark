@@ -23,10 +23,13 @@ describe('roi-calculator', () => {
     expect(months.annualizedRoiPct).toBe(14.47);
   });
 
-  it('rejects non-positive invested or period and negative returned', () => {
+  it('rejects non-positive invested or period, negative returned, and overflow', () => {
     expect(() => calculateRoi(0, 100, 1, 'years')).toThrow();
     expect(() => calculateRoi(-100, 100, 1, 'years')).toThrow();
     expect(() => calculateRoi(1000, -10, 1, 'years')).toThrow();
     expect(() => calculateRoi(1000, 1500, 0, 'years')).toThrow();
+    expect(() => calculateRoi(1, 1000000, 0.1, 'months')).toThrow(
+      /too large to calculate/i
+    );
   });
 });

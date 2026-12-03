@@ -28,19 +28,25 @@ export default function ConfidenceIntervalCalculator() {
       ? 'Sample size must be a whole number of at least 2'
       : null;
 
-  const result = useMemo(() => {
+  const { result, calcError } = useMemo(() => {
     if (mean === null || sd === null || n === null || sdError || nError) {
-      return null;
+      return { result: null, calcError: null };
     }
     try {
-      return calculateConfidenceInterval(
-        mean,
-        sd,
-        n,
-        Number(confidenceLevel) as ConfidenceLevel
-      );
-    } catch {
-      return null;
+      return {
+        result: calculateConfidenceInterval(
+          mean,
+          sd,
+          n,
+          Number(confidenceLevel) as ConfidenceLevel
+        ),
+        calcError: null,
+      };
+    } catch (err) {
+      return {
+        result: null,
+        calcError: err instanceof Error ? err.message : 'Unable to calculate result.',
+      };
     }
   }, [mean, sd, n, confidenceLevel, sdError, nError]);
 
@@ -85,6 +91,7 @@ export default function ConfidenceIntervalCalculator() {
       results={
         <ResultPanel
           invalid={!result}
+          invalidMessage={calcError ?? 'Enter valid values to see the result'}
           mainLabel={`${confidenceLevel}% Confidence interval`}
           mainValue={intervalText}
           mainCopyText={

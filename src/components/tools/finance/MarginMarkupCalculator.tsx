@@ -60,14 +60,20 @@ export default function MarginMarkupCalculator() {
     }
   }
 
-  const result = useMemo(() => {
+  const { result, calcError } = useMemo(() => {
     if (first === null || second === null || firstError || secondError) {
-      return null;
+      return { result: null, calcError: null };
     }
     try {
-      return calculateMarginMarkup(mode, first, second);
-    } catch {
-      return null;
+      return {
+        result: calculateMarginMarkup(mode, first, second),
+        calcError: null,
+      };
+    } catch (err) {
+      return {
+        result: null,
+        calcError: err instanceof Error ? err.message : 'Unable to calculate result.',
+      };
     }
   }, [mode, first, second, firstError, secondError]);
 
@@ -102,6 +108,7 @@ export default function MarginMarkupCalculator() {
       results={
         <ResultPanel
           invalid={!result}
+          invalidMessage={calcError ?? 'Enter valid values to see the result'}
           mainLabel="Profit margin"
           mainValue={result ? `${formatNumber(result.marginPct, 2)}%` : ''}
           mainCopyText={result ? result.marginPct.toFixed(2) : ''}

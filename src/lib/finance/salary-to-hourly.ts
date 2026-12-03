@@ -1,4 +1,4 @@
-import { roundTo } from '../shared/number';
+import { assertFinite, roundTo } from '../shared/number';
 
 export type PayPeriod = 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly';
 
@@ -49,10 +49,12 @@ export function calculateSalaryBreakdown(
       break;
   }
 
-  const weekly = yearly / weeksPerYear;
-  const daily = weekly / daysPerWeek;
-  const monthly = yearly / 12;
-  const hourly = yearly / (hoursPerWeek * weeksPerYear);
+  assertFinite(yearly, 'Yearly pay');
+
+  const weekly = assertFinite(yearly / weeksPerYear, 'Weekly pay');
+  const daily = assertFinite(weekly / daysPerWeek, 'Daily pay');
+  const monthly = assertFinite(yearly / 12, 'Monthly pay');
+  const hourly = assertFinite(yearly / (hoursPerWeek * weeksPerYear), 'Hourly pay');
 
   return {
     hourly: roundTo(hourly, 2),

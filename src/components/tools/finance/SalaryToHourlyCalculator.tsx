@@ -48,7 +48,7 @@ export default function SalaryToHourlyCalculator() {
       ? 'Weeks per year must be between 0 and 53'
       : null;
 
-  const result = useMemo(() => {
+  const { result, calcError } = useMemo(() => {
     if (
       amount === null ||
       hours === null ||
@@ -59,12 +59,18 @@ export default function SalaryToHourlyCalculator() {
       daysError ||
       weeksError
     ) {
-      return null;
+      return { result: null, calcError: null };
     }
     try {
-      return calculateSalaryBreakdown(amount, period, hours, days, weeks);
-    } catch {
-      return null;
+      return {
+        result: calculateSalaryBreakdown(amount, period, hours, days, weeks),
+        calcError: null,
+      };
+    } catch (err) {
+      return {
+        result: null,
+        calcError: err instanceof Error ? err.message : 'Unable to calculate result.',
+      };
     }
   }, [
     amount,
@@ -122,6 +128,7 @@ export default function SalaryToHourlyCalculator() {
       results={
         <ResultPanel
           invalid={!result}
+          invalidMessage={calcError ?? 'Enter valid values to see the result'}
           mainLabel="Hourly rate"
           mainValue={result ? formatCurrency(result.hourly, currency) : ''}
           mainCopyText={result ? result.hourly.toFixed(2) : ''}

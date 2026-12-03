@@ -1,4 +1,4 @@
-import { roundTo } from '../shared/number';
+import { assertFinite, roundTo } from '../shared/number';
 
 export type TenureUnit = 'years' | 'months';
 
@@ -66,9 +66,13 @@ export function calculateEmi(
     const factor = (1 + monthlyRate) ** tenureMonths;
     emiRaw = (principal * monthlyRate * factor) / (factor - 1);
   }
+  assertFinite(emiRaw, 'Monthly EMI');
 
-  const totalPaymentRaw = emiRaw * tenureMonths;
-  const totalInterestRaw = Math.max(0, totalPaymentRaw - principal);
+  const totalPaymentRaw = assertFinite(emiRaw * tenureMonths, 'Total payment');
+  const totalInterestRaw = assertFinite(
+    Math.max(0, totalPaymentRaw - principal),
+    'Total interest'
+  );
 
   const schedule: EmiYearRow[] = [];
   let balance = principal;
@@ -82,7 +86,10 @@ export function calculateEmi(
     let yearInterest = 0;
 
     for (let m = startMonth; m <= endMonth; m++) {
-      const interestForMonth = balance * monthlyRate;
+      const interestForMonth = assertFinite(
+        balance * monthlyRate,
+        'Monthly interest'
+      );
       const isLastMonth = m === tenureMonths;
       const principalForMonth = isLastMonth
         ? balance
@@ -95,8 +102,8 @@ export function calculateEmi(
 
     const isLastYear = year === totalYears;
     const roundedYearPrincipal = isLastYear
-      ? roundTo(principal - cumulativeRoundedPrincipal, 2)
-      : roundTo(yearPrincipal, 2);
+      ? roundTo(assertFinite(principal - cumulativeRoundedPrincipal, 'Yearly principal'), 2)
+      : roundTo(assertFinite(yearPrincipal, 'Yearly principal'), 2);
     cumulativeRoundedPrincipal = roundTo(
       cumulativeRoundedPrincipal + roundedYearPrincipal,
       2
@@ -105,16 +112,18 @@ export function calculateEmi(
     schedule.push({
       year,
       principalPaid: roundedYearPrincipal,
-      interestPaid: roundTo(yearInterest, 2),
-      closingBalance: isLastYear ? 0 : roundTo(balance, 2),
+      interestPaid: roundTo(assertFinite(yearInterest, 'Yearly interest'), 2),
+      closingBalance: isLastYear ? 0 : roundTo(assertFinite(balance, 'Closing balance'), 2),
     });
   }
 
   const totalPayment = roundTo(totalPaymentRaw, 2);
   const totalInterest = roundTo(totalInterestRaw, 2);
   const principalSharePct =
-    totalPaymentRaw > 0 ? roundTo((principal / totalPaymentRaw) * 100, 2) : 100;
-  const interestSharePct = roundTo(100 - principalSharePct, 2);
+    totalPaymentRaw > 0
+      ? roundTo(assertFinite((principal / totalPaymentRaw) * 100, 'Principal share'), 2)
+      : 100;
+  const interestSharePct = roundTo(assertFinite(100 - principalSharePct, 'Interest share'), 2);
 
   return {
     emi: roundTo(emiRaw, 2),

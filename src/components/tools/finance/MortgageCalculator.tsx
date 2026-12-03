@@ -48,7 +48,7 @@ export default function MortgageCalculator() {
       ? 'Term must be a whole number from 1 to 50 years'
       : null;
 
-  const result = useMemo(() => {
+  const { result, calcError } = useMemo(() => {
     if (
       price === null ||
       down === null ||
@@ -59,12 +59,18 @@ export default function MortgageCalculator() {
       rateError ||
       termError
     ) {
-      return null;
+      return { result: null, calcError: null };
     }
     try {
-      return calculateMortgage(price, down, downMode, rate, term);
-    } catch {
-      return null;
+      return {
+        result: calculateMortgage(price, down, downMode, rate, term),
+        calcError: null,
+      };
+    } catch (err) {
+      return {
+        result: null,
+        calcError: err instanceof Error ? err.message : 'Unable to calculate result.',
+      };
     }
   }, [
     price,
@@ -155,6 +161,7 @@ export default function MortgageCalculator() {
       results={
         <ResultPanel
           invalid={!result}
+          invalidMessage={calcError ?? 'Enter valid values to see the result'}
           mainLabel="Monthly mortgage payment"
           mainValue={
             result ? formatCurrency(result.monthlyPayment, currency) : ''
