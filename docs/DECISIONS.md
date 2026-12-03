@@ -1,0 +1,47 @@
+# Decisions log
+
+Newest at the bottom. Each entry: ID, date, decision, why, what it affects.
+
+## D-001 (2026-12-04) Workflow: planner, builder, reviewer loop
+- Claude (Opus) plans and writes build prompts. Antigravity builds. Code goes to GitHub. Claude clones, builds, tests and reviews the diff, then writes a fix prompt if needed.
+- Why: separate thinking from typing, and keep an independent reviewer.
+- Shared context lives in this repo (`AGENTS.md`, `docs/`), not only inside prompts.
+
+## D-002 (2026-12-04) v1 scope: 8 categories, no AI, no video/audio
+- Categories: finance, math, health, everyday, converters, developer, image, pdf.
+- Video & audio moves to v1.1 because ffmpeg.wasm is about 30 MB, slow, and the hardest to get right. AI tools are later.
+- Why: get a working site with all light tools first.
+
+## D-003 (2026-12-04) No shark animations in v1
+- v1 is about working tools. The `<SharkMascot />` component comes after v1 works.
+
+## D-004 (2026-12-04) Set COOP/COEP headers from day one
+- `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` on all pages.
+- Why: ffmpeg.wasm (v1.1) needs them. Turning them on now means anything that breaks under them shows up early.
+- Known future conflict: ad scripts often break under `require-corp`. Before adding ads, decide between enabling COEP only on routes that need it, or using `credentialless`.
+- Side effect: all libraries must be bundled locally, which SPEC rule 3.2 already requires.
+
+## D-005 (2026-12-04) Stack: Astro + React islands + TypeScript + Tailwind + Vitest
+- Why: static HTML page per tool (good for SEO and fast), React only where interaction is needed, easy to host as static files from a PC now and Cloudflare Pages later.
+
+## D-006 (2026-12-04) Host from the developer's PC for v1
+- Built site served locally, reachable on the same Wi-Fi. Public access via Cloudflare Tunnel is a later step.
+- Why: v1 is about function, not scale. All processing is client-side, so the PC only serves static files.
+
+## D-007 (2026-12-04) Compress PDF is built last as a research task
+- Real PDF compression needs Ghostscript compiled to WASM, and package quality varies. It gets its own prompt (08) so it can't block the other PDF tools.
+
+## D-008 (2026-12-04) Astro 7.4.14 + Tailwind v4 Vite plugin + Node 24 LTS
+- Latest stable `astro` (`7.4.14`) requires `node >= 22.23.4`, and `@astrojs/tailwind` (`6.0.2`) only supports Astro `<=5` and Tailwind 3.
+- Decision (approved by user): use Astro `7.4.14` with `@tailwindcss/vite` (`4.3.5`) + `@astrojs/react` (`7.1.9`), set `.nvmrc` to `24`, `"engines": { "node": ">=22.23.4" }`, and CI `node-version: 24`.
+- Affects `package.json`, `.nvmrc`, `astro.config.mjs`, `src/styles/global.css`, `.github/workflows/ci.yml`, and `README.md`.
+
+## D-009 (2026-12-04) Security headers configured on both Astro server and Vite preview
+- Configured `Cross-Origin-Opener-Policy`, `Cross-Origin-Embedder-Policy`, `X-Content-Type-Options`, and `Referrer-Policy` in `astro.config.mjs` under both `server.headers` and `vite.preview.headers`, plus `public/_headers` for Cloudflare Pages format.
+- Why: ensures both `npm run dev` and `npm run serve` (`astro preview --host`) emit identical isolation and security headers.
+- Affects `astro.config.mjs` and `public/_headers`.
+
+## D-010 (2026-12-04) Client-side tool search and category-level health disclaimer
+- `src/components/ui/ToolSearch.tsx` is a React island (`client:load`) that splits the query on whitespace and matches all tokens case-insensitively against `tool.name` and `tool.keywords`, rendering nothing extra when empty.
+- Health disclaimer ("For information only, not medical advice.") is rendered conditionally via `category.slug === 'health'` in `[category]/index.astro` and `[category]/[tool].astro` rather than per-tool flags.
+- Affects `src/components/ui/ToolSearch.tsx`, `src/pages/[category]/index.astro`, and `src/pages/[category]/[tool].astro`.

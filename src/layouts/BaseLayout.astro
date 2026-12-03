@@ -1,0 +1,148 @@
+---
+import '../styles/global.css';
+import { categories } from '../data/tools';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const currentPath = Astro.url.pathname;
+const canonicalHref = Astro.site
+  ? new URL(currentPath, Astro.site).toString()
+  : currentPath;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalHref} />
+  </head>
+  <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 overflow-x-hidden">
+    <header class="bg-white border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex items-center justify-between h-16 gap-4">
+          <a
+            href="/"
+            class="text-xl font-bold tracking-tight text-sky-700 hover:text-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 rounded"
+          >
+            ToolShark
+          </a>
+
+          <nav aria-label="Categories" class="hidden lg:flex items-center gap-1 flex-wrap">
+            {categories.map((cat) => {
+              const href = `/${cat.slug}/`;
+              const isActive = currentPath.startsWith(href);
+              return (
+                <a
+                  href={href}
+                  aria-current={isActive ? 'page' : undefined}
+                  class:list={[
+                    'px-2.5 py-1.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600',
+                    isActive
+                      ? 'bg-sky-50 text-sky-700'
+                      : 'text-slate-600 hover:text-sky-700 hover:bg-slate-100',
+                  ]}
+                >
+                  {cat.name}
+                </a>
+              );
+            })}
+          </nav>
+
+          <button
+            id="mobile-menu-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+            aria-label="Toggle navigation menu"
+            class="lg:hidden inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+          >
+            <svg
+              class="w-5 h-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+            <span>Menu</span>
+          </button>
+        </div>
+
+        <nav
+          id="mobile-nav"
+          aria-label="Mobile categories"
+          class="hidden lg:hidden pb-4 border-t border-slate-100 pt-2"
+        >
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1">
+            {categories.map((cat) => {
+              const href = `/${cat.slug}/`;
+              const isActive = currentPath.startsWith(href);
+              return (
+                <li>
+                  <a
+                    href={href}
+                    aria-current={isActive ? 'page' : undefined}
+                    class:list={[
+                      'flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600',
+                      isActive
+                        ? 'bg-sky-50 text-sky-700'
+                        : 'text-slate-700 hover:text-sky-700 hover:bg-slate-100',
+                    ]}
+                  >
+                    <span aria-hidden="true">{cat.icon}</span>
+                    <span>{cat.name}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8">
+      <slot />
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 mt-auto">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-600">
+        <p class="font-medium text-slate-700">ToolShark</p>
+        <p class="inline-flex items-center gap-1.5 rounded-full bg-sky-50 border border-sky-200 px-3 py-1 text-xs sm:text-sm font-medium text-sky-800 text-center">
+          100% private. Runs in your browser. Files never leave your device.
+        </p>
+      </div>
+    </footer>
+
+    <script is:inline>
+      const toggleBtn = document.getElementById('mobile-menu-toggle');
+      const mobileNav = document.getElementById('mobile-nav');
+      if (toggleBtn && mobileNav) {
+        toggleBtn.addEventListener('click', () => {
+          const isOpen = toggleBtn.getAttribute('aria-expanded') === 'true';
+          toggleBtn.setAttribute('aria-expanded', String(!isOpen));
+          mobileNav.classList.toggle('hidden', isOpen);
+        });
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && toggleBtn.getAttribute('aria-expanded') === 'true') {
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            mobileNav.classList.add('hidden');
+            toggleBtn.focus();
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

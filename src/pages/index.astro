@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CategoryCard from '../components/ui/CategoryCard.astro';
+import ToolSearch from '../components/ui/ToolSearch';
+import { categories, getToolsByCategory, tools } from '../data/tools';
+---
+
+<BaseLayout
+  title="ToolShark — Every everyday tool. 100% in your browser."
+  description="Free, fast, privacy-first browser utilities for finance, math, health, conversions, developer tasks, images, and PDFs. Files never leave your device."
+>
+  <section class="pb-6">
+    <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900">
+      Every everyday tool. 100% in your browser.
+    </h1>
+
+    <ToolSearch client:load tools={tools} />
+  </section>
+
+  <section aria-label="Tool categories" class="mt-6">
+    <h2 class="text-lg font-semibold text-slate-900 mb-4">Browse by category</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {categories.map((category) => (
+        <CategoryCard
+          category={category}
+          toolCount={getToolsByCategory(category.slug).length}
+        />
+      ))}
+    </div>
+  </section>
+</BaseLayout>
