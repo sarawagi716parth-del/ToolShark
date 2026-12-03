@@ -1,11 +1,21 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import AgeCalculator from '../../components/tools/everyday/AgeCalculator';
+import DateDifferenceCalculator from '../../components/tools/everyday/DateDifferenceCalculator';
+import PaintCalculator from '../../components/tools/everyday/PaintCalculator';
+import SquareFootageCalculator from '../../components/tools/everyday/SquareFootageCalculator';
+import TileCalculator from '../../components/tools/everyday/TileCalculator';
 import CompoundInterestCalculator from '../../components/tools/finance/CompoundInterestCalculator';
 import EmiCalculator from '../../components/tools/finance/EmiCalculator';
 import MarginMarkupCalculator from '../../components/tools/finance/MarginMarkupCalculator';
 import MortgageCalculator from '../../components/tools/finance/MortgageCalculator';
 import RoiCalculator from '../../components/tools/finance/RoiCalculator';
 import SalaryToHourlyCalculator from '../../components/tools/finance/SalaryToHourlyCalculator';
+import BmiCalculator from '../../components/tools/health/BmiCalculator';
+import BmrCalculator from '../../components/tools/health/BmrCalculator';
+import BodyFatCalculator from '../../components/tools/health/BodyFatCalculator';
+import CalorieCalculator from '../../components/tools/health/CalorieCalculator';
+import DueDateCalculator from '../../components/tools/health/DueDateCalculator';
 import ConfidenceIntervalCalculator from '../../components/tools/math/ConfidenceIntervalCalculator';
 import GradeCalculator from '../../components/tools/math/GradeCalculator';
 import PValueCalculator from '../../components/tools/math/PValueCalculator';
@@ -114,6 +124,26 @@ const guide = toolGuides[tool.slug];
         {tool.slug === 'sig-fig-calculator' && <SigFigCalculator client:load />}
         {tool.slug === 'standard-deviation-calculator' && (
           <StandardDeviationCalculator client:load />
+        )}
+        {tool.slug === 'bmi-calculator' && <BmiCalculator client:load />}
+        {tool.slug === 'bmr-calculator' && <BmrCalculator client:load />}
+        {tool.slug === 'calorie-calculator' && <CalorieCalculator client:load />}
+        {tool.slug === 'body-fat-calculator' && <BodyFatCalculator client:load />}
+        {tool.slug === 'due-date-calculator' && <DueDateCalculator client:load />}
+        {tool.slug === 'age-calculator' && <AgeCalculator client:load />}
+        {tool.slug === 'date-difference-calculator' && (
+          <DateDifferenceCalculator client:load />
+        )}
+        {tool.slug === 'square-footage-calculator' && (
+          <SquareFootageCalculator client:load />
+        )}
+        {tool.slug === 'paint-calculator' && <PaintCalculator client:load />}
+        {tool.slug === 'tile-calculator' && <TileCalculator client:load />}
+
+        {isHealth && (
+          <p class="mt-6 rounded-md bg-amber-50 border border-amber-200 px-3.5 py-2 text-sm text-amber-900">
+            For information only, not medical advice.
+          </p>
         )}
 
         {guide && (

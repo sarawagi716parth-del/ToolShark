@@ -55,3 +55,9 @@ Newest at the bottom. Each entry: ID, date, decision, why, what it affects.
 - `roundTo` in `src/lib/shared/number.ts` splits `Math.abs(value).toExponential()` and shifts decimal exponents before `Math.round` so half-way values like `1.005` round cleanly half away from zero (`1.01`) without binary float noise.
 - `roundToSigFigs` in `src/lib/math/sig-fig-calculator.ts` formats decimal strings explicitly instead of `Number.prototype.toPrecision`, so values like `123456` rounded to 3 sig figs return `"123000"` rather than `"1.23e+5"`.
 - Affects `src/lib/shared/number.ts` and `src/lib/math/sig-fig-calculator.ts`.
+
+## D-013 (2026-12-04) Timezone-independent calendar dates and shared DateField
+- `src/lib/shared/dates.ts` represents dates as plain `{ year, month, day }` calendar objects (`CalendarDate`) and performs all day arithmetic (`addDays`, `daysBetween`, `dayOfWeek`) using UTC-only `Date` methods (`setUTCFullYear`, `getUTC*`), never parsing ISO strings into local time.
+- Functions needing "today" (`calculateDueDate`, `calculateAge`) accept `today`/`asOfDate` explicitly as parameters; UI components (`DueDateCalculator`, `AgeCalculator`) synchronize the current local calendar date inside `useEffect` after mount to avoid SSR/client hydration mismatches across dates/timezones.
+- Added `src/components/ui/DateField.tsx` for native `<input type="date">` inputs following `NumberField`'s label, help, and error pattern.
+- Affects `src/lib/shared/dates.ts`, `src/components/ui/DateField.tsx`, `src/lib/health/due-date-calculator.ts`, and `src/lib/everyday/*`.

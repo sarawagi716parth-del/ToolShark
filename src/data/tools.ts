@@ -184,7 +184,7 @@ export const tools: Tool[] = [
     category: 'health',
     name: 'BMI Calculator',
     description: 'Calculate your Body Mass Index in metric or imperial units along with its weight category.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['bmi', 'body mass index', 'weight', 'height', 'fitness'],
   },
   {
@@ -192,7 +192,7 @@ export const tools: Tool[] = [
     category: 'health',
     name: 'BMR Calculator',
     description: 'Estimate your Basal Metabolic Rate using the Mifflin-St Jeor equation.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['bmr', 'basal metabolic rate', 'metabolism', 'calories'],
   },
   {
@@ -200,7 +200,7 @@ export const tools: Tool[] = [
     category: 'health',
     name: 'Calorie Calculator',
     description: 'Estimate daily TDEE from activity level and view calorie targets for mild, normal, and fast weight loss.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['calorie', 'tdee', 'weight loss', 'diet', 'maintenance'],
   },
   {
@@ -208,7 +208,7 @@ export const tools: Tool[] = [
     category: 'health',
     name: 'Body Fat Calculator',
     description: 'Estimate body fat percentage using body measurements and the US Navy method.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['body fat', 'us navy', 'fitness', 'waist', 'composition'],
   },
   {
@@ -216,7 +216,7 @@ export const tools: Tool[] = [
     category: 'health',
     name: 'Due Date Calculator',
     description: "Estimate pregnancy due date and current gestational week from your last period using Naegele's rule.",
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['due date', 'pregnancy', 'gestational age', 'naegele', 'week'],
   },
 
@@ -226,7 +226,7 @@ export const tools: Tool[] = [
     category: 'everyday',
     name: 'Age Calculator',
     description: 'Find exact age in years, months, and days from a birth date to today or any chosen date.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['age', 'birthday', 'birth date', 'years', 'months', 'days'],
   },
   {
@@ -234,7 +234,7 @@ export const tools: Tool[] = [
     category: 'everyday',
     name: 'Date Difference Calculator',
     description: 'Count days, weeks, months, or Monday-to-Friday working days between two dates.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['date difference', 'days between', 'working days', 'business days', 'calendar'],
   },
   {
@@ -242,7 +242,7 @@ export const tools: Tool[] = [
     category: 'everyday',
     name: 'Square Footage Calculator',
     description: 'Calculate the area of rectangles, circles, and triangles in square feet and square metres.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['square footage', 'area', 'sq ft', 'sq m', 'room', 'dimensions'],
   },
   {
@@ -250,7 +250,7 @@ export const tools: Tool[] = [
     category: 'everyday',
     name: 'Paint Calculator',
     description: 'Estimate litres or gallons of paint needed based on wall dimensions, doors, windows, and coats.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['paint', 'wall', 'litres', 'gallons', 'diy', 'home'],
   },
   {
@@ -258,7 +258,7 @@ export const tools: Tool[] = [
     category: 'everyday',
     name: 'Tile Calculator',
     description: 'Determine how many tiles you need from floor area, tile dimensions, and wastage percentage.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['tile', 'flooring', 'wastage', 'diy', 'renovation'],
   },
 

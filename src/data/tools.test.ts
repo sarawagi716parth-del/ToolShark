@@ -43,13 +43,13 @@ describe('tools registry', () => {
     }
   });
 
-  it('marks the 12 finance and math tools as live and remaining 45 as coming-soon', () => {
+  it('marks the 22 finance, math, health, and everyday tools as live and remaining 35 as coming-soon', () => {
     const liveTools = tools.filter((t) => t.status === 'live');
     const comingSoonTools = tools.filter((t) => t.status === 'coming-soon');
-    expect(liveTools).toHaveLength(12);
-    expect(comingSoonTools).toHaveLength(45);
+    expect(liveTools).toHaveLength(22);
+    expect(comingSoonTools).toHaveLength(35);
     for (const tool of liveTools) {
-      expect(['finance', 'math']).toContain(tool.category);
+      expect(['finance', 'math', 'health', 'everyday']).toContain(tool.category);
     }
   });
 

@@ -76,4 +76,64 @@ export const toolGuides: Record<string, ToolGuide> = {
     formulaUsed:
       'Mean is the sum divided by n. Population variance divides the sum of squared deviations from the mean by n, while sample variance divides by n - 1; standard deviation is the square root of variance.',
   },
+  'bmi-calculator': {
+    howToUse:
+      'Switch between Metric (kg, cm) and Imperial (lb, ft/in), then enter your weight and height. Optionally check "Use Asian cut-offs" to compare against the lower Asian BMI thresholds. Your BMI, category, and healthy weight range update live.',
+    formulaUsed:
+      'BMI = weight (kg) / height (m)^2. Healthy weight range multiplies 18.5 to 24.9 (or 18.5 to 22.9 with Asian cut-offs) by height in metres squared.',
+  },
+  'bmr-calculator': {
+    howToUse:
+      'Select Metric or Imperial units, choose male or female, and enter your age, weight, and height. The calculator estimates the calories your body burns each day at complete rest.',
+    formulaUsed:
+      'Uses the Mifflin-St Jeor equation: BMR = 10 x weight (kg) + 6.25 x height (cm) - 5 x age + 5 for males, or - 161 for females.',
+  },
+  'calorie-calculator': {
+    howToUse:
+      'Choose your unit system, sex, age, weight, height, and weekly activity level. You immediately see your daily maintenance calories (TDEE) alongside calorie targets for mild, normal, and fast weight loss or weight gain.',
+    formulaUsed:
+      'Total Daily Energy Expenditure (TDEE) multiplies your Mifflin-St Jeor BMR by an activity factor (1.2 to 1.9), then subtracts or adds 250, 500, or 1000 kcal per day for weight goals.',
+  },
+  'body-fat-calculator': {
+    howToUse:
+      'Pick Metric or Imperial units, select male or female, and enter your height, neck, waist, and (for females) hip circumferences. Optionally add your body weight to see estimated fat mass and lean body mass.',
+    formulaUsed:
+      'Uses the US Navy circumference method with base-10 logarithms of height and waist-to-neck (or waist plus hip minus neck for females) measurements, then maps the percentage to ACE fitness categories.',
+  },
+  'due-date-calculator': {
+    howToUse:
+      'Enter the first day of your last menstrual period and your average menstrual cycle length (typically 28 days). Your estimated due date, current gestational week and day, trimester, and days remaining appear immediately.',
+    formulaUsed:
+      'Based on Naegele\'s rule adjusted for cycle length: Due Date = Last Period Date + 280 days + (cycle length - 28) days.',
+  },
+  'age-calculator': {
+    howToUse:
+      'Enter your date of birth and optionally change the "Age on date" (defaults to today). The calculator shows your exact age in years, months, and days, plus total months, weeks, days, and your next birthday countdown.',
+    formulaUsed:
+      'Counts whole calendar years, then whole calendar months, then remaining days. When a monthly anniversary day does not exist in a shorter month (such as 29 February in a non-leap year), it clamps to the last day of that month.',
+  },
+  'date-difference-calculator': {
+    howToUse:
+      'Pick a start date and an end date, and toggle whether to include the end date or count Monday-to-Friday working days only. If the end date comes before the start date, the dates are swapped automatically.',
+    formulaUsed:
+      'Computes exact UTC calendar day difference between the two dates, breaks the span into years, months, days, and weeks, and counts weekdays (Monday through Friday) when working-days mode is enabled.',
+  },
+  'square-footage-calculator': {
+    howToUse:
+      'Select a shape (rectangle, circle, or triangle), pick feet or metres, and enter its dimensions. Click "+ Add another area" to combine up to 10 separate sections into one total in both sq ft and sq m.',
+    formulaUsed:
+      'Rectangle area = length x width; Circle area = pi x radius^2; Triangle area = 0.5 x base x height. Converts between sq ft and sq m using 1 sq ft = 0.09290304 sq m.',
+  },
+  'paint-calculator': {
+    howToUse:
+      'Select Metric or Imperial units, enter your room length, width, and wall height, plus the number of doors, windows, coats, and paint coverage. Both exact paint needed and whole containers to buy update live.',
+    formulaUsed:
+      'Paintable wall area = 2 x (length + width) x height minus doors (1.9 m^2 or 21 sq ft each) and windows (1.5 m^2 or 15 sq ft each). Paint needed = wall area x coats / coverage.',
+  },
+  'tile-calculator': {
+    howToUse:
+      'Pick Metric or Imperial units, enter the floor dimensions and individual tile size, set a wastage percentage (10% by default), and optionally enter tiles per box. You see exact tiles needed rounded up plus box count.',
+    formulaUsed:
+      'Converts floor and tile dimensions to the same unit, divides floor area by tile area, multiplies by (1 + wastage % / 100), and rounds up to the next whole tile (and whole box when tiles per box is provided).',
+  },
 };
