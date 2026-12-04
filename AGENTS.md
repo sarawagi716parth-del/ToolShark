@@ -26,3 +26,4 @@ These rules apply to every task in this repo. Follow them even if a prompt forge
 5. Save a copy of the task prompt in `docs/prompts/` with the next number (e.g. `02-finance-math.md`) if it is not already there.
 6. Commit with a clear message, e.g. `feat(finance): add EMI and mortgage calculators`. One task, one commit (or a small number of logical commits).
 7. At the end, print a short summary: files changed, tests added, commands run and their results, known issues.
+8. Push the commit to GitHub (`git push`). A task is not finished until it is pushed.
