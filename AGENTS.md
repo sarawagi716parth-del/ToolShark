@@ -21,7 +21,7 @@ These rules apply to every task in this repo. Follow them even if a prompt forge
 ## Testing in the browser
 1. Never upload or download files through the browser subagent. Every check that needs a file is a Playwright test in `tests/e2e/`, run with `npm run test:e2e`.
 2. Use the browser subagent only to look at pages on `http://localhost:4321` or `http://localhost:4322`.
-3. Run commands only through these, so they match the user's allow list: `npm ci`, `npm run check`, `npm test`, `npm run test:e2e`, `npm run test:e2e:quick`, `npm run test:e2e:stress`, `npm run build`, `npm run dev`, `npm run serve`, `npx playwright install chromium`, `npx playwright install firefox webkit`, and `git status`, `git diff`, `git log`, `git add`, `git commit`, `git push`, `git tag`, `git push --follow-tags`. Ask before any other command (for example `npm install <package>`).
+3. Run commands only through these, so they match the user's allow list: `npm ci`, `npm run check`, `npm test`, `npm run test:e2e`, `npm run test:e2e:quick`, `npm run test:e2e:stress`, `npm run build`, `npm run dev`, `npm run serve`, `npm run start:lan`, `npx playwright install chromium`, `npx playwright install firefox webkit`, and `git status`, `git diff`, `git log`, `git add`, `git commit`, `git push`, `git tag`, `git push --follow-tags`. Ask before any other command (for example `npm install <package>`).
 4. Ask all your questions at the start of a task. After that, work through to the end without stopping for confirmation.
 5. End every task with a short **"Manual checks for you"** list containing only what automation can't check (for example a real iPhone photo or a real phone). If there's nothing, write "None".
 

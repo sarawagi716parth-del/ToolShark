@@ -1,9 +1,9 @@
 # Status
 
-Last updated: 2026-12-04 by Antigravity (Prompt 07)
+Last updated: 2026-12-04 by Antigravity (Prompt 08 — v1.0.0)
 
 ## Current phase
-v1, Prompt 07 (Developer & text tools + Cooking converter) complete. **44 of 44** tools `live` across all 7 categories (`0` remaining `coming-soon`); `54` built pages total. All unit tests (`61` files, `216` tests) and Playwright E2E tests (`39` specs across desktop `1280x800` and mobile `360x800`, verified in 3× repeat stress run) pass cleanly.
+v1.0.0 released. **44 of 44** tools `live` across all 7 categories (`0` remaining `coming-soon`); `54` built pages total. All checks (`224` files, `0` errors), unit tests (`62` files, `219` tests), cross-browser Playwright E2E tests (`84` tests across Desktop Chromium, Mobile Chromium `360×800`, Firefox, and WebKit), and 3× Chromium stress tests (`162` runs, `0` flaky) pass cleanly.
 
 ## Build prompts
 | # | Prompt | Status |
@@ -19,7 +19,7 @@ v1, Prompt 07 (Developer & text tools + Cooking converter) complete. **44 of 44*
 | 06a | Review fixes | Done |
 | 06b | Automated browser tests | Done |
 | 07 | Developer & text + cooking | Done |
-| 08 | v1 QA pass | Not started |
+| 08 | v1 QA pass & v1.0.0 release | Done |
 
 ## What was built (Prompt 04)
 - **Registry trim (Part A, `c78111c`):** Removed `converters` category and 13 cut tools; moved `color-converter` & `px-to-rem-converter` to `developer` and `cooking-converter` to `everyday` (`7` categories, `44` tools, `53` built pages).
@@ -151,6 +151,13 @@ v1, Prompt 07 (Developer & text tools + Cooking converter) complete. **44 of 44*
   - Added pure logic + Vitest unit suites for `json-formatter`, `csv-to-json`, `qr-code-generator`, `word-counter`, `text-diff-checker`, `password-generator`, `base64-encoder-decoder`, `color`, `px-to-rem-converter`, `cooking-converter`, `download.ts`, plus updated `thirdPartyNotices.test.ts` verifying `papaparse`, `qrcode`, and `diff` notices.
   - Added `developer.spec.ts` (all 9 developer tools incl. `jsqr` canvas pixel decoding & PNG binary Base64 round-trip) and `Cooking converter` US vs Metric cup check in `calculators.spec.ts`.
   - Updated `smoke.spec.ts` automatically picks up all `44` live tools at `1280×800` and `360×800` (`52` routes + `/licenses/`) with zero console/page errors, zero external requests, and zero horizontal scroll.
+- **Prompt 08 (v1.0.0 QA & release):**
+  - **Part A (fixes, `511a735`):** Added `MAX_JSON_DEPTH = 1000` (`JsonDepthError` + separate depth notice in `JsonFormatter`) and 1-decimal HSL output precision with 2,000-colour seeded round-trip Vitest verification.
+  - **Part B (`c12701c`):** Enabled Astro `security.csp` (`default-src 'self'`, `'wasm-unsafe-eval'`, no `'unsafe-eval'`, no `upgrade-insecure-requests`), added `X-Frame-Options: DENY` & `Permissions-Policy` to `astro.config.mjs` and `public/_headers`, externalized `BaseLayout` mobile-nav script, switched `HeicToJpg` to `heic-to/csp`, wrapped all 44 tool components in `ToolErrorBoundary` (`withToolErrorBoundary` + `ToolErrorBoundary.test.ts`), fixed WCAG 2.1 AA contrast (`bg-sky-700`, `SortableFileList`), `CopyButton` ARIA labels, and `FileDropzone` structure/materialization, added main-thread `<img>` fallback for WebKit `createImageBitmap(Blob)` worker issues, and added `a11y.spec.ts`, `links.spec.ts`, `cross-browser.spec.ts`, CSP checks in `smoke.spec.ts`, and `firefox`/`webkit` CI & Playwright projects.
+  - **Part C (`f0c5b41`):** Added `public/favicon.svg`, 32×32 `public/favicon.ico`, `public/robots.txt`, Open Graph tags in `BaseLayout.astro`, backlog item for future domain/sitemap, and `tests/e2e/build.spec.ts` verifying all `54` pages have unique titles/descriptions/OG tags and direct `<script src>` script weight `<= 350 KB` per tool page.
+  - **Part D (`4f98f85`):** Added `npm run start:lan` (verified `Local`/`Network` URL output) and documented LAN hosting, Windows Firewall, troubleshooting, scripts, tests, structure, and licences in `README.md`.
+  - **Part E (`v1.0.0`):** Bumped `package.json` to `1.0.0`, added `CHANGELOG.md`, reordered `docs/BACKLOG.md` into v1.1+ milestones, saved `docs/prompts/08-v1-qa-and-release.md`, and tagged `v1.0.0`.
+  - **Final automated checks:** `npm run check` (`224` files: `0` errors, `0` warnings, `0` hints); `npm test` (`62` files, `219` tests passed); `npm run build` (`54` pages built); `npm run test:e2e` (`84 passed`, `0` failed, `0` skipped, `0` `test.fail` across `desktop`, `mobile`, `firefox`, `webkit`); `npm run test:e2e:stress -- --project=desktop --project=mobile` (`162 passed`, `0` failed, `0` flaky).
 
 ## Live tools (44 of 44)
 - Finance (6): `emi-calculator`, `mortgage-calculator`, `compound-interest-calculator`, `salary-to-hourly`, `margin-markup-calculator`, `roi-calculator`
@@ -162,12 +169,12 @@ v1, Prompt 07 (Developer & text tools + Cooking converter) complete. **44 of 44*
 - PDF (7 of 7): `compress-pdf`, `merge-pdf`, `jpg-to-pdf`, `pdf-to-jpg`, `split-pdf`, `rotate-pdf`, `sign-pdf`
 
 ## Manual checks for you
-- Check GitHub Actions CI (`check-test-build` and `e2e`) on the pushed commit to confirm green on GitHub.
-- Test serving the built site over local Wi-Fi from a physical phone (`npm run serve`), and spot-check a real camera-captured iPhone `.heic` photo on `/image/heic-to-jpg/`.
-- Test-scan generated QR codes (Wi-Fi, Contact, and UPI payment) with a real phone camera app.
+- Start `npm run start:lan` on your Windows PC, approve Windows Firewall access for Private networks, open the printed `Network` URL from a phone on the same Wi-Fi, and verify one image tool, one PDF tool, and one calculator load and download cleanly.
+- Spot-check a real camera-captured iPhone `.heic` photo on `/image/heic-to-jpg/` and scan a generated QR code (Wi-Fi, Contact, or UPI) with a physical phone camera.
+- Check GitHub Actions CI (`check-test-build` and `e2e`) on the `v1.0.0` commit/tag push to confirm green on GitHub.
 
 ## Known issues
-- Physical phone testing over Wi-Fi (from Prompt 01) still needs manual verification on your device (a real iPhone hardware capture `.heic` can also be spot-checked on `/image/heic-to-jpg/`, alongside fixture `sample.heic` now verified in E2E).
+- Physical phone testing over Wi-Fi, real iPhone hardware `.heic` capture, and physical camera QR scanning cannot run automatically from the test harness (documented in "Manual checks for you" above). Note: headless Playwright WebKit on Windows (`WinCairo`) exhibits intermittent native disk-path `setInputFiles` / `Blob` handle drops, so WebKit E2E uploads use buffered `setInputFiles` and main-thread `<img>` decode fallback (`imageProcessor` / `workerClient`) is enabled for WebKit resilience.
 
 ## Review log
 - 2026-12-04, Claude reviewed prompts 01 and 02: check/test/build pass, 67 pages, headers correct on dev and preview, no external requests, distribution functions match SciPy (normal CDF error < 3e-8), browser smoke test of all 12 tools at 1280px and 360px clean. Issued fix prompt 02a (overflow showing 0, comma parsing, std dev separators, docs drift).
@@ -175,3 +182,4 @@ v1, Prompt 07 (Developer & text tools + Cooking converter) complete. **44 of 44*
 - 2026-12-04, Claude verified 04a: 124 tests pass, trailing motion-photo data now removed (5,034 B test trailer gone, output ends at EOI), smoothing, downscale steps and low-memory search present.
 - 2026-12-04, Claude reviewed prompts 05 and 06: 168 tests pass, 53 pages, 0 vulnerabilities, no AGPL; all 34 live pages smoke-tested at 1280px/360px with no errors or external requests. Signature placement verified exact and upright on rotation 0/90/180/270, a CropBox offset page and an unrestored-CTM page. JPG-to-PDF output has no EXIF/GPS and portrait photos are upright. PDF-to-JPG 12 pages at 150 DPI in 3.7 s. Compress: single-DCT scans 92% smaller (12 pages 33.8 MB to 2.7 MB, 40 pages 112.9 MB to 9 MB). Issued fix prompt 06a: EXIF rotation bug in compress, XMP metadata leak in rotate/sign/compress, compress memory growth (2.7 GB peak at 40 pages), filter-chain images skipped (0% on reportlab scans), colour-key halo, owner-locked PDF message, missing licence notices (incl. LGPL heic-to), two wording fixes.
 - 2026-12-04, Claude verified 06a: 181 tests pass, 54 pages, 0 vulnerabilities. EXIF-oriented JPEG in compress stays upright (/I1 400x300, render matches original). Colour-key and CMYK images untouched, SMask kept. Filter-chain scan now 67.5% smaller (was 0%). XMP author removed from merge/split/extract/rotate/sign/compress outputs. Owner-locked PDFs get the correct message and still convert in PDF to JPG. Licence page, notices (heic-to LGPL, pdf.js Apache) and GPL text served locally. Compress memory: 40-page scan peak 0.96 GB (was 2.70 GB), 12-page 0.74 GB (was 1.21 GB). All 34 live pages plus /licenses/ smoke-tested at 1280px and 360px with no errors or external requests.
+- 2026-12-04, Claude verified 07 — JSON parser agreed on 3,522/3,523 fuzz cases; password chi-square 99.0/200k; 2 prompt-08 fixes merged.
