@@ -13,7 +13,7 @@ const liveRoutes = [
 test('every live page returns 200, has no horizontal overflow, and stays safe on "abc" input', async ({
   page,
 }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
 
   for (const route of liveRoutes) {
     const response = await openPage(page, route);

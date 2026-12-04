@@ -22,6 +22,11 @@ const canonicalHref = Astro.site
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalHref} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
   </head>
   <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 overflow-x-hidden">
     <header class="bg-white border-b border-slate-200">

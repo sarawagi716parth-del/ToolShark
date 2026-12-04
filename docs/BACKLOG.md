@@ -11,6 +11,7 @@ Ideas and improvements that are NOT part of the current task. Anyone (human, Cla
 - Long-tail calculators from the strategy doc (freelance rate, payment fee, YouTube sponsorship, CGPA to percentage, sleep cycle, protein intake, working days excluding holidays)
 
 ## Ideas from builds
+- When the domain is known: set `site` in `astro.config.mjs`, make canonical URLs absolute, add `@astrojs/sitemap` and the `Sitemap:` line in `robots.txt`.
 - Canonical URLs are relative (`/finance/emi-calculator/`). Make them absolute once the production domain is known (set `site` in `astro.config.mjs`).
 - Compound interest calculator only accepts whole years. Consider a Years/Months toggle.
 - Add an interactive cropping UI with drag handles for the Image Resizer (v1 uses centre crop-to-fill).
