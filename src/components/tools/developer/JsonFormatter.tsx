@@ -24,7 +24,7 @@ export default function JsonFormatter() {
 
   const formatted = useMemo(() => {
     if (sizeError) {
-      return { empty: false, output: '', error: null };
+      return { empty: false, output: '', error: null, depthNotice: null };
     }
     return formatJsonText(input, { mode, indent, sortKeys });
   }, [input, mode, indent, sortKeys, sizeError]);
@@ -137,6 +137,14 @@ export default function JsonFormatter() {
             placeholder='Paste JSON here, e.g. {"hello":"world"}'
             error={errorMessage}
           />
+          {formatted.depthNotice && (
+            <p
+              role="status"
+              className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900"
+            >
+              {formatted.depthNotice}
+            </p>
+          )}
           {formatted.error && offendingLineText !== null && (
             <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-mono text-red-900 overflow-x-auto">
               <div className="font-sans font-semibold text-red-700 mb-1">

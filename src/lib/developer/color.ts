@@ -141,10 +141,14 @@ export function rgbToHsl(
     h *= 60;
   }
 
+  const hRounded = Math.round(h * 10) / 10;
+  const sRounded = Math.round(s * 1000) / 10;
+  const lRounded = Math.round(l * 1000) / 10;
+
   return {
-    h: Math.round(h) % 360,
-    s: Math.round(s * 100),
-    l: Math.round(l * 100),
+    h: hRounded >= 360 || Object.is(hRounded, -0) ? 0 : hRounded,
+    s: Object.is(sRounded, -0) ? 0 : sRounded,
+    l: Object.is(lRounded, -0) ? 0 : lRounded,
   };
 }
 

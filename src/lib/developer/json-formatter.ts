@@ -1,4 +1,5 @@
 import {
+  JsonDepthError,
   JsonParseError,
   parseJsonTree,
   type JsonNode,
@@ -12,6 +13,7 @@ export interface JsonFormatResult {
   empty: boolean;
   output: string;
   error: { message: string; line: number; column: number } | null;
+  depthNotice: string | null;
 }
 
 function getIndentUnit(indent: JsonIndentStyle): string {
@@ -92,15 +94,24 @@ export function formatJsonText(
   try {
     const ast = parseJsonTree(input);
     if (!ast) {
-      return { empty: true, output: '', error: null };
+      return { empty: true, output: '', error: null, depthNotice: null };
     }
     const unit = mode === 'minify' ? null : getIndentUnit(indent);
     return {
       empty: false,
       output: serializeNode(ast, unit, 0, sortKeys),
       error: null,
+      depthNotice: null,
     };
   } catch (err) {
+    if (err instanceof JsonDepthError) {
+      return {
+        empty: false,
+        output: '',
+        error: null,
+        depthNotice: err.message,
+      };
+    }
     if (err instanceof JsonParseError) {
       return {
         empty: false,
@@ -110,6 +121,7 @@ export function formatJsonText(
           line: err.line,
           column: err.column,
         },
+        depthNotice: null,
       };
     }
     return {
@@ -120,6 +132,7 @@ export function formatJsonText(
         line: 1,
         column: 1,
       },
+      depthNotice: null,
     };
   }
 }

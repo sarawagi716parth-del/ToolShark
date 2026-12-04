@@ -40,6 +40,28 @@ describe('color converter & OKLCH math', () => {
     expect(blue.onWhite.aaa).toBe(false);
   });
 
+  it('round-trips 2,000 random hex colours through HSL within 1 channel step', () => {
+    let seed = 0x12345678;
+    const nextRand = () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+
+    for (let i = 0; i < 2000; i += 1) {
+      const r = Math.floor(nextRand() * 256);
+      const g = Math.floor(nextRand() * 256);
+      const b = Math.floor(nextRand() * 256);
+      const hex = `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+      const converted = convertColor(hex);
+      const back = convertColor(converted.hslCss);
+      expect(Math.abs(back.rgba.r - r), `${hex} -> ${converted.hslCss}`).toBeLessThanOrEqual(1);
+      expect(Math.abs(back.rgba.g - g), `${hex} -> ${converted.hslCss}`).toBeLessThanOrEqual(1);
+      expect(Math.abs(back.rgba.b - b), `${hex} -> ${converted.hslCss}`).toBeLessThanOrEqual(1);
+    }
+  });
+
   it('rejects empty and invalid color strings cleanly', () => {
     expect(() => convertColor('')).toThrow();
     expect(() => convertColor('not-a-color')).toThrow();

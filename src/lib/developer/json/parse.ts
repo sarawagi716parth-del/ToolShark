@@ -12,6 +12,17 @@ export interface JsonObjectEntry {
   value: JsonNode;
 }
 
+export const MAX_JSON_DEPTH = 1000;
+
+export class JsonDepthError extends Error {
+  constructor(maxDepth = MAX_JSON_DEPTH) {
+    super(
+      `This JSON is nested more than ${maxDepth.toLocaleString()} levels deep, which is too deep to format in the browser.`
+    );
+    this.name = 'JsonDepthError';
+  }
+}
+
 export class JsonParseError extends Error {
   readonly line: number;
   readonly column: number;
@@ -235,15 +246,15 @@ function parseKeyword(
   return node;
 }
 
-function parseValue(scanner: Scanner): JsonNode {
+function parseValue(scanner: Scanner, depth: number): JsonNode {
   scanner.skipWhitespace();
   if (scanner.pos >= scanner.src.length) {
     scanner.fail('Unexpected end of JSON input');
   }
 
   const ch = scanner.peek();
-  if (ch === '{') return parseObject(scanner);
-  if (ch === '[') return parseArray(scanner);
+  if (ch === '{') return parseObject(scanner, depth + 1);
+  if (ch === '[') return parseArray(scanner, depth + 1);
   if (ch === '"') {
     const str = parseString(scanner);
     return { kind: 'string', raw: str.raw, value: str.value };
@@ -256,7 +267,10 @@ function parseValue(scanner: Scanner): JsonNode {
   scanner.fail(`Unexpected token "${ch}"`);
 }
 
-function parseArray(scanner: Scanner): JsonNode {
+function parseArray(scanner: Scanner, depth: number): JsonNode {
+  if (depth > MAX_JSON_DEPTH) {
+    throw new JsonDepthError(MAX_JSON_DEPTH);
+  }
   scanner.advance(); // '['
   const items: JsonNode[] = [];
   scanner.skipWhitespace();
@@ -267,7 +281,7 @@ function parseArray(scanner: Scanner): JsonNode {
   }
 
   while (true) {
-    items.push(parseValue(scanner));
+    items.push(parseValue(scanner, depth));
     scanner.skipWhitespace();
     const ch = scanner.peek();
     if (ch === ',') {
@@ -293,7 +307,10 @@ function parseArray(scanner: Scanner): JsonNode {
   }
 }
 
-function parseObject(scanner: Scanner): JsonNode {
+function parseObject(scanner: Scanner, depth: number): JsonNode {
+  if (depth > MAX_JSON_DEPTH) {
+    throw new JsonDepthError(MAX_JSON_DEPTH);
+  }
   scanner.advance(); // '{'
   const entries: JsonObjectEntry[] = [];
   scanner.skipWhitespace();
@@ -322,7 +339,7 @@ function parseObject(scanner: Scanner): JsonNode {
       );
     }
     scanner.advance();
-    const val = parseValue(scanner);
+    const val = parseValue(scanner, depth);
     entries.push({
       rawKey: keyTok.raw,
       key: keyTok.value,
@@ -366,7 +383,7 @@ export function parseJsonTree(input: string): JsonNode | null {
     return null;
   }
 
-  const root = parseValue(scanner);
+  const root = parseValue(scanner, 0);
   scanner.skipWhitespace();
   if (scanner.pos < scanner.src.length) {
     scanner.fail(`Unexpected trailing character "${scanner.peek()}"`);

@@ -70,6 +70,29 @@ describe('json-formatter', () => {
     const empty = formatJsonText('   \n  ');
     expect(empty.empty).toBe(true);
     expect(empty.error).toBeNull();
+    expect(empty.depthNotice).toBeNull();
     expect(empty.output).toBe('');
+  });
+
+  it('handles 1,000 nesting levels cleanly and flags 1,001 and 20,000 levels as too deep without invalid JSON label', () => {
+    const deep1000 = '['.repeat(1000) + ']'.repeat(1000);
+    const ok = formatJsonText(deep1000, { mode: 'minify' });
+    expect(ok.error).toBeNull();
+    expect(ok.depthNotice).toBeNull();
+    expect(ok.output).toBe(deep1000);
+
+    const deep1001 = '['.repeat(1001) + ']'.repeat(1001);
+    const over1000 = formatJsonText(deep1001);
+    expect(over1000.error).toBeNull();
+    expect(over1000.depthNotice).toBe(
+      'This JSON is nested more than 1,000 levels deep, which is too deep to format in the browser.'
+    );
+
+    const deep20000 = '['.repeat(20000) + ']'.repeat(20000);
+    const over20k = formatJsonText(deep20000);
+    expect(over20k.error).toBeNull();
+    expect(over20k.depthNotice).toBe(
+      'This JSON is nested more than 1,000 levels deep, which is too deep to format in the browser.'
+    );
   });
 });
