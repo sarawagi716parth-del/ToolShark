@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   computeAspectLockedHeight,
   computeAspectLockedWidth,
@@ -29,7 +30,7 @@ const FORMAT_OPTIONS = [
   { value: 'image/webp', label: 'WebP' },
 ];
 
-export default function ImageResizer() {
+function ImageResizer() {
   const [mode, setMode] = useState<ResizeMode>('pixels');
   const [widthInput, setWidthInput] = useState('600');
   const [heightInput, setHeightInput] = useState('600');
@@ -317,3 +318,5 @@ export default function ImageResizer() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(ImageResizer);

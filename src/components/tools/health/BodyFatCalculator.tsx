@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import { calculateBodyFat } from '../../../lib/health/body-fat-calculator';
 import { type BiologicalSex } from '../../../lib/health/bmr-calculator';
 import { formatNumber, parseNumber, roundTo } from '../../../lib/shared/number';
@@ -16,7 +17,7 @@ import SegmentedToggle from '../../ui/SegmentedToggle';
 
 type UnitSystem = 'metric' | 'imperial';
 
-export default function BodyFatCalculator() {
+function BodyFatCalculator() {
   const [unit, setUnit] = useState<UnitSystem>('metric');
   const [sex, setSex] = useState<BiologicalSex>('male');
   const [heightCmInput, setHeightCmInput] = useState('178');
@@ -297,3 +298,5 @@ export default function BodyFatCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(BodyFatCalculator);

@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   buildDataUrl,
   decodeBase64ToBytes,
@@ -16,7 +17,7 @@ import TextAreaField from '../../ui/TextAreaField';
 type Base64Mode = 'text' | 'file';
 type Base64Action = 'encode' | 'decode';
 
-export default function Base64EncoderDecoder() {
+function Base64EncoderDecoder() {
   const fileInputId = useId();
   const [mode, setMode] = useState<Base64Mode>('text');
   const [action, setAction] = useState<Base64Action>('encode');
@@ -159,7 +160,7 @@ export default function Base64EncoderDecoder() {
             <div>
               <label
                 htmlFor={fileInputId}
-                className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-700 cursor-pointer focus-within:outline-2 focus-within:outline-sky-600"
+                className="inline-flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-800 cursor-pointer focus-within:outline-2 focus-within:outline-sky-600"
               >
                 <span>Choose file to encode</span>
                 <input
@@ -222,7 +223,7 @@ export default function Base64EncoderDecoder() {
                       : 'toolshark-decoded.txt'
                   )
                 }
-                className="rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
+                className="rounded-md bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-800 disabled:opacity-50"
               >
                 Download .txt
               </button>
@@ -263,7 +264,7 @@ export default function Base64EncoderDecoder() {
               onClick={() =>
                 downloadText(encodedFileOutput, 'toolshark-file-base64.txt')
               }
-              className="rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
+              className="rounded-md bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-800 disabled:opacity-50"
             >
               Download .txt
             </button>
@@ -299,7 +300,7 @@ export default function Base64EncoderDecoder() {
                     decodedFileResult.detected!.mime
                   )
                 }
-                className="rounded-md bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-sky-600"
+                className="rounded-md bg-sky-700 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-sky-600"
               >
                 Download toolshark-decoded.{decodedFileResult.detected.ext}
               </button>
@@ -310,3 +311,5 @@ export default function Base64EncoderDecoder() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(Base64EncoderDecoder);

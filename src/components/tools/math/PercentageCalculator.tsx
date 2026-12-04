@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   calculatePercentageChange,
   calculatePercentOf,
@@ -8,7 +9,7 @@ import { formatNumber, parseNumber } from '../../../lib/shared/number';
 import NumberField from '../../ui/NumberField';
 import ResultPanel from '../../ui/ResultPanel';
 
-export default function PercentageCalculator() {
+function PercentageCalculator() {
   // Mode 1: What is X% of Y?
   const [m1PctInput, setM1PctInput] = useState('15');
   const [m1TotalInput, setM1TotalInput] = useState('200');
@@ -191,3 +192,5 @@ export default function PercentageCalculator() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(PercentageCalculator);

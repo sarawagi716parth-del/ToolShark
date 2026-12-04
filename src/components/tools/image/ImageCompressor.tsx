@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import { runImageJob } from '../../../lib/image/workerClient';
 import { outputFilename } from '../../../lib/shared/files';
 import { parseNumber } from '../../../lib/shared/number';
@@ -17,7 +18,7 @@ function formatSiKbAndBytes(bytes: number): string {
   return `${kb} KB (${bytes.toLocaleString()} bytes)`;
 }
 
-export default function ImageCompressor() {
+function ImageCompressor() {
   const [preset, setPreset] = useState<string>('50');
   const [customInput, setCustomInput] = useState('75');
   const [outputMime, setOutputMime] = useState<OutputFmt>('image/jpeg');
@@ -116,7 +117,7 @@ export default function ImageCompressor() {
                   onClick={() => setPreset(String(kb))}
                   className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${
                     active
-                      ? 'border-sky-600 bg-sky-600 text-white'
+                      ? 'border-sky-700 bg-sky-700 text-white'
                       : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
@@ -129,7 +130,7 @@ export default function ImageCompressor() {
               onClick={() => setPreset('custom')}
               className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${
                 preset === 'custom'
-                  ? 'border-sky-600 bg-sky-600 text-white'
+                  ? 'border-sky-700 bg-sky-700 text-white'
                   : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
               }`}
             >
@@ -193,3 +194,5 @@ export default function ImageCompressor() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(ImageCompressor);

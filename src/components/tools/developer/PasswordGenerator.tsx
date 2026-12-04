@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   buildCharacterSets,
   evaluatePasswordStrength,
@@ -8,7 +9,7 @@ import { downloadText } from '../../../lib/shared/download';
 import CopyButton from '../../ui/CopyButton';
 import NumberField from '../../ui/NumberField';
 
-export default function PasswordGenerator() {
+function PasswordGenerator() {
   const sliderId = useId();
   const [lengthInput, setLengthInput] = useState('16');
   const [countInput, setCountInput] = useState('1');
@@ -205,7 +206,7 @@ export default function PasswordGenerator() {
             <button
               type="button"
               onClick={regenerate}
-              className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
             >
               Generate new
             </button>
@@ -264,3 +265,5 @@ export default function PasswordGenerator() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(PasswordGenerator);

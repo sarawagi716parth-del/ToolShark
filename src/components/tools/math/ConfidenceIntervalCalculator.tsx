@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   calculateConfidenceInterval,
   type ConfidenceLevel,
@@ -9,7 +10,7 @@ import NumberField from '../../ui/NumberField';
 import ResultPanel from '../../ui/ResultPanel';
 import SegmentedToggle from '../../ui/SegmentedToggle';
 
-export default function ConfidenceIntervalCalculator() {
+function ConfidenceIntervalCalculator() {
   const [meanInput, setMeanInput] = useState('100');
   const [sdInput, setSdInput] = useState('15');
   const [nInput, setNInput] = useState('25');
@@ -128,3 +129,5 @@ export default function ConfidenceIntervalCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(ConfidenceIntervalCalculator);

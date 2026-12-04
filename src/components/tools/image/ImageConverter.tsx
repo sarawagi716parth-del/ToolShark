@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import { type OutputImageMime } from '../../../lib/image/imageProcessor';
 import { runImageJob } from '../../../lib/image/workerClient';
 import { outputFilename } from '../../../lib/shared/files';
@@ -40,7 +41,7 @@ function isGifFile(file: File): boolean {
   );
 }
 
-export default function ImageConverter() {
+function ImageConverter() {
   const [outputMime, setOutputMime] = useState<OutputImageMime>('image/webp');
   const [quality, setQuality] = useState(0.9);
   const qualityId = useId();
@@ -188,3 +189,5 @@ export default function ImageConverter() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(ImageConverter);

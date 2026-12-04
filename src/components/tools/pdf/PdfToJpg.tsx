@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   PDF_LARGE_WARNING_MB,
   validatePdfFileSizes,
@@ -35,7 +36,7 @@ function getFileStem(name: string): string {
   return dot > 0 ? clean.slice(0, dot) : clean;
 }
 
-export default function PdfToJpg() {
+function PdfToJpg() {
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState(0);
   const [format, setFormat] = useState<OutputImageFormat>('jpg');
@@ -55,6 +56,7 @@ export default function PdfToJpg() {
   const resultsRef = useRef<RenderedPageResult[]>([]);
   resultsRef.current = results;
   const runIdRef = useRef(0);
+  const rangeEditedRef = useRef(false);
 
   const rangeId = useId();
   const qualityId = useId();
@@ -82,6 +84,7 @@ export default function PdfToJpg() {
     if (!selected) return;
 
     runIdRef.current += 1;
+    rangeEditedRef.current = false;
     clearResults();
     setError(null);
     setPageCount(0);
@@ -103,7 +106,9 @@ export default function PdfToJpg() {
       await doc.loadingTask.destroy();
 
       setPageCount(numPages);
-      setRangeInput(`1-${numPages}`);
+      if (!rangeEditedRef.current) {
+        setRangeInput(`1-${numPages}`);
+      }
     } catch (err) {
       setFile(null);
       setError(
@@ -334,6 +339,7 @@ export default function PdfToJpg() {
               type="text"
               value={rangeInput}
               onChange={(e) => {
+                rangeEditedRef.current = true;
                 setRangeInput(e.target.value);
                 setError(null);
               }}
@@ -376,7 +382,7 @@ export default function PdfToJpg() {
               type="button"
               disabled={loadingPdf || rendering || pageCount === 0 || (rangeCheck !== null && 'error' in rangeCheck)}
               onClick={handleRender}
-              className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
             >
               {rendering ? progressText ?? 'Rendering...' : 'Convert to images'}
             </button>
@@ -439,7 +445,7 @@ export default function PdfToJpg() {
               type="button"
               disabled={zipping || rendering}
               onClick={handleDownloadAllZip}
-              className="rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              className="rounded-lg bg-sky-700 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
             >
               {zipping
                 ? 'Creating ZIP...'
@@ -488,3 +494,5 @@ export default function PdfToJpg() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(PdfToJpg);

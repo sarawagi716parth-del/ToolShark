@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   calculateTiles,
   type TileUnit,
@@ -9,7 +10,7 @@ import NumberField from '../../ui/NumberField';
 import ResultPanel from '../../ui/ResultPanel';
 import SegmentedToggle from '../../ui/SegmentedToggle';
 
-export default function TileCalculator() {
+function TileCalculator() {
   const [unit, setUnit] = useState<TileUnit>('metric');
   const [floorLengthInput, setFloorLengthInput] = useState('4');
   const [floorWidthInput, setFloorWidthInput] = useState('5');
@@ -212,3 +213,5 @@ export default function TileCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(TileCalculator);

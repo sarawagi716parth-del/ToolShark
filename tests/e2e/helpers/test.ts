@@ -7,6 +7,7 @@ export const test = base.extend({
     const consoleErrors: string[] = [];
     const pageErrors: string[] = [];
     const externalRequests: string[] = [];
+    const failedRequests: string[] = [];
 
     page.on('console', (msg) => {
       if (msg.type() === 'error') {
@@ -18,18 +19,41 @@ export const test = base.extend({
       pageErrors.push(err instanceof Error ? err.message : String(err));
     });
 
-    await page.context().route('**/*', async (route) => {
-      const request = route.request();
+    page.on('requestfailed', (request) => {
+      failedRequests.push(
+        `${request.method()} ${request.url()} (${request.failure()?.errorText ?? 'failed'})`
+      );
+    });
+
+    page.on('response', (response) => {
+      if (response.status() >= 400) {
+        failedRequests.push(
+          `HTTP ${response.status()} ${response.request().method()} ${response.url()}`
+        );
+      }
+    });
+
+    page.on('request', (request) => {
       const url = request.url();
       if (
         url.startsWith('blob:') ||
         url.startsWith('data:') ||
         url.startsWith('about:')
       ) {
-        await route.continue();
         return;
       }
+      try {
+        const parsed = new URL(url);
+        if (parsed.origin === ALLOWED_ORIGIN) return;
+      } catch {
+        // Record malformed or unexpected scheme below.
+      }
+      externalRequests.push(`${request.method()} ${url}`);
+    });
 
+    await page.context().route(/^https?:/i, async (route) => {
+      const request = route.request();
+      const url = request.url();
       let parsed: URL | null = null;
       try {
         parsed = new URL(url);
@@ -42,7 +66,6 @@ export const test = base.extend({
         return;
       }
 
-      externalRequests.push(`${request.method()} ${url}`);
       await route.abort('blockedbyclient');
     });
 
@@ -62,6 +85,11 @@ export const test = base.extend({
     if (externalRequests.length > 0) {
       problems.push(
         `Blocked external requests (${externalRequests.length}):\n- ${externalRequests.join('\n- ')}`
+      );
+    }
+    if (failedRequests.length > 0) {
+      problems.push(
+        `Failed requests (${failedRequests.length}):\n- ${failedRequests.join('\n- ')}`
       );
     }
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   computeTextDiff,
   type DiffGranularity,
@@ -10,7 +11,7 @@ import TextAreaField from '../../ui/TextAreaField';
 
 type DiffView = 'side-by-side' | 'inline';
 
-export default function TextDiffChecker() {
+function TextDiffChecker() {
   const [original, setOriginal] = useState('a\nb\nc');
   const [changed, setChanged] = useState('a\nB\nc');
   const [granularity, setGranularity] = useState<DiffGranularity>('lines');
@@ -155,7 +156,7 @@ export default function TextDiffChecker() {
                 type="button"
                 disabled={!downloadableDiff}
                 onClick={() => downloadText(downloadableDiff, 'toolshark-diff.txt')}
-                className="rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
+                className="rounded-md bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-800 disabled:opacity-50"
               >
                 Download diff
               </button>
@@ -222,3 +223,5 @@ export default function TextDiffChecker() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(TextDiffChecker);

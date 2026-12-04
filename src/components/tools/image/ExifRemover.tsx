@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   type ExifSummary,
   readExifSummary,
@@ -32,7 +33,7 @@ function isPng(file: File): boolean {
   return mime === 'image/png' || name.endsWith('.png');
 }
 
-export default function ExifRemover() {
+function ExifRemover() {
   const { items, addFiles, updateItem, removeItem, clearAll } = useFileQueue();
   const [reports, setReports] = useState<Record<string, ExifInspectRecord>>({});
 
@@ -246,3 +247,5 @@ export default function ExifRemover() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(ExifRemover);

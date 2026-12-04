@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   formatJsonText,
   type JsonIndentStyle,
@@ -12,7 +13,7 @@ import TextAreaField from '../../ui/TextAreaField';
 
 const SAMPLE_JSON = '{"tool":"ToolShark","features":["private","offline"]}';
 
-export default function JsonFormatter() {
+function JsonFormatter() {
   const fileInputId = useId();
   const [input, setInput] = useState(SAMPLE_JSON);
   const [mode, setMode] = useState<JsonMode>('format');
@@ -189,7 +190,7 @@ export default function JsonFormatter() {
                       'application/json'
                     )
                   }
-                  className="rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                  className="rounded-md bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
                 >
                   Download JSON
                 </button>
@@ -201,3 +202,5 @@ export default function JsonFormatter() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(JsonFormatter);

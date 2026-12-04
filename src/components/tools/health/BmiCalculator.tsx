@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import { calculateBmi } from '../../../lib/health/bmi-calculator';
 import { formatNumber, parseNumber, roundTo } from '../../../lib/shared/number';
 import {
@@ -14,7 +15,7 @@ import SegmentedToggle from '../../ui/SegmentedToggle';
 
 type UnitSystem = 'metric' | 'imperial';
 
-export default function BmiCalculator() {
+function BmiCalculator() {
   const [unit, setUnit] = useState<UnitSystem>('metric');
   const [weightInput, setWeightInput] = useState('70');
   const [heightCmInput, setHeightCmInput] = useState('175');
@@ -216,3 +217,5 @@ export default function BmiCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(BmiCalculator);

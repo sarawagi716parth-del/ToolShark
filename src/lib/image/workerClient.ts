@@ -71,6 +71,14 @@ function dispatchToWorker(
           height: msg.height,
           note: msg.note,
         });
+      } else if (
+        typeof Image !== 'undefined' &&
+        /createImageBitmap|Blob/i.test(msg.error)
+      ) {
+        // Fallback to main thread decoding (e.g. WebKit Worker Blob/createImageBitmap bug).
+        processImageOp(op, onProgress).then(resolve, () => {
+          reject(new Error(msg.error));
+        });
       } else {
         reject(new Error(msg.error));
       }

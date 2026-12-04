@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import { outputFilename } from '../../../lib/shared/files';
 import FileDropzone from '../../ui/FileDropzone';
 import FileQueue from '../../ui/FileQueue';
@@ -7,7 +8,7 @@ import { useFileQueue } from '../../ui/useFileQueue';
 
 type HeicOutputMime = 'image/jpeg' | 'image/png';
 
-export default function HeicToJpg() {
+function HeicToJpg() {
   const [outputMime, setOutputMime] = useState<HeicOutputMime>('image/jpeg');
   const [quality, setQuality] = useState(0.9);
   const qualityId = useId();
@@ -19,9 +20,9 @@ export default function HeicToJpg() {
     q: number
   ) => {
     const ext = mime === 'image/png' ? 'png' : 'jpg';
-    let heicLib: Awaited<typeof import('heic-to')>;
+    let heicLib: Awaited<typeof import('heic-to/csp')>;
     try {
-      heicLib = await import('heic-to');
+      heicLib = await import('heic-to/csp');
     } catch {
       for (const entry of entries) {
         updateItem(entry.id, {
@@ -145,3 +146,5 @@ export default function HeicToJpg() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(HeicToJpg);

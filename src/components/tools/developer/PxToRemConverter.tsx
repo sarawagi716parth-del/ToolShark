@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   buildCommonCssScale,
   formatCssUnit,
@@ -12,7 +13,7 @@ import { parseNumber, roundTo } from '../../../lib/shared/number';
 import CopyButton from '../../ui/CopyButton';
 import NumberField from '../../ui/NumberField';
 
-export default function PxToRemConverter() {
+function PxToRemConverter() {
   const [baseInput, setBaseInput] = useState('16');
   const [viewportInput, setViewportInput] = useState('1440');
   const [pxInput, setPxInput] = useState('24');
@@ -186,7 +187,7 @@ export default function PxToRemConverter() {
                 onClick={() =>
                   downloadText(cssVariables, 'toolshark-type-scale.css', 'text/css')
                 }
-                className="rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700"
+                className="rounded-md bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-800"
               >
                 Download CSS
               </button>
@@ -228,3 +229,5 @@ export default function PxToRemConverter() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(PxToRemConverter);

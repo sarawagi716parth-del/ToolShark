@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   countSignificantFigures,
   roundToSigFigs,
@@ -11,7 +12,7 @@ import SegmentedToggle from '../../ui/SegmentedToggle';
 
 type SigFigMode = 'count' | 'round';
 
-export default function SigFigCalculator() {
+function SigFigCalculator() {
   const [mode, setMode] = useState<SigFigMode>('count');
   const [textInput, setTextInput] = useState('0.00450');
   const [roundNumInput, setRoundNumInput] = useState('123456');
@@ -138,3 +139,5 @@ export default function SigFigCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(SigFigCalculator);

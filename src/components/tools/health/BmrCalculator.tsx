@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   calculateBmr,
   type BiologicalSex,
@@ -17,7 +18,7 @@ import SegmentedToggle from '../../ui/SegmentedToggle';
 
 type UnitSystem = 'metric' | 'imperial';
 
-export default function BmrCalculator() {
+function BmrCalculator() {
   const [unit, setUnit] = useState<UnitSystem>('metric');
   const [sex, setSex] = useState<BiologicalSex>('male');
   const [ageInput, setAgeInput] = useState('30');
@@ -210,3 +211,5 @@ export default function BmrCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(BmrCalculator);

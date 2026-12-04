@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import { type EmiYearRow } from '../../../lib/finance/emi-calculator';
 import {
   calculateMortgage,
@@ -13,7 +14,7 @@ import ResultPanel from '../../ui/ResultPanel';
 import SegmentedToggle from '../../ui/SegmentedToggle';
 import CurrencySelect, { useCurrency } from './CurrencySelect';
 
-export default function MortgageCalculator() {
+function MortgageCalculator() {
   const [currency, setCurrency] = useCurrency();
   const [priceInput, setPriceInput] = useState('300,000');
   const [downInput, setDownInput] = useState('20');
@@ -208,3 +209,5 @@ export default function MortgageCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(MortgageCalculator);

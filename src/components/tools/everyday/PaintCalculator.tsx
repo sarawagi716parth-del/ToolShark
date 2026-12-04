@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   calculatePaint,
   type PaintUnit,
@@ -9,7 +10,7 @@ import NumberField from '../../ui/NumberField';
 import ResultPanel from '../../ui/ResultPanel';
 import SegmentedToggle from '../../ui/SegmentedToggle';
 
-export default function PaintCalculator() {
+function PaintCalculator() {
   const [unit, setUnit] = useState<PaintUnit>('metric');
   const [lengthInput, setLengthInput] = useState('4');
   const [widthInput, setWidthInput] = useState('5');
@@ -218,3 +219,5 @@ export default function PaintCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(PaintCalculator);

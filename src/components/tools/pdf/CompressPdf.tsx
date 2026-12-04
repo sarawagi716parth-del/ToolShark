@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import type {
   CompressionLevel,
   CompressionMode,
@@ -28,7 +29,7 @@ const PRESET_TARGETS = [
   { kb: 1000, label: '1 MB' },
 ] as const;
 
-export default function CompressPdf() {
+function CompressPdf() {
   const [file, setFile] = useState<File | null>(null);
   const [mode, setMode] = useState<CompressionMode>('level');
   const [level, setLevel] = useState<CompressionLevel>('recommended');
@@ -221,7 +222,7 @@ export default function CompressPdf() {
               type="button"
               disabled={processing || Boolean(targetError)}
               onClick={handleCompress}
-              className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
             >
               {processing ? 'Compressing...' : 'Compress PDF'}
             </button>
@@ -287,7 +288,7 @@ export default function CompressPdf() {
             <button
               type="button"
               onClick={() => triggerBlobDownload(resultBlob, downloadName)}
-              className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 self-start sm:self-center"
+              className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 self-start sm:self-center"
             >
               Download {downloadName}
             </button>
@@ -306,3 +307,5 @@ export default function CompressPdf() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(CompressPdf);

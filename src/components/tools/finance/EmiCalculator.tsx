@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   calculateEmi,
   resolveTenureMonths,
@@ -18,7 +19,7 @@ import ResultPanel from '../../ui/ResultPanel';
 import SegmentedToggle from '../../ui/SegmentedToggle';
 import CurrencySelect, { useCurrency } from './CurrencySelect';
 
-export default function EmiCalculator() {
+function EmiCalculator() {
   const [currency, setCurrency] = useCurrency();
   const [amountInput, setAmountInput] = useState('1,000,000');
   const [rateInput, setRateInput] = useState('10');
@@ -198,3 +199,5 @@ export default function EmiCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(EmiCalculator);

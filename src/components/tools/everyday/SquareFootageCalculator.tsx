@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   type AreaShape,
   type AreaShapeInput,
@@ -26,7 +27,7 @@ const SHAPE_OPTIONS = [
   { value: 'triangle', label: 'Triangle' },
 ];
 
-export default function SquareFootageCalculator() {
+function SquareFootageCalculator() {
   const [rows, setRows] = useState<ShapeRowState[]>([
     { id: 1, shape: 'rectangle', unit: 'ft', primary: '12', secondary: '10' },
   ]);
@@ -223,3 +224,5 @@ export default function SquareFootageCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(SquareFootageCalculator);

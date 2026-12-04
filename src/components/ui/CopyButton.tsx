@@ -45,15 +45,24 @@ export default function CopyButton({
     }
   };
 
+  const displayText = copied ? 'Copied' : buttonText;
+  const computedAriaLabel = label
+    ? copied
+      ? `Copied ${label}`
+      : buttonText === 'Copy'
+        ? `Copy ${label}`
+        : `${buttonText}: ${label}`
+    : undefined;
+
   return (
     <button
       type="button"
       onClick={handleCopy}
       disabled={disabled}
-      aria-label={label ? `Copy ${label}` : undefined}
+      aria-label={computedAriaLabel}
       className={`shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${className}`}
     >
-      {copied ? 'Copied' : buttonText}
+      {displayText}
     </button>
   );
 }

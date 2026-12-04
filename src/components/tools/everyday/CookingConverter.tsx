@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   COOKING_INGREDIENTS,
   convertCookingAmount,
@@ -22,7 +23,7 @@ const UNIT_OPTIONS: Array<{ value: CookingUnit; label: string }> = [
   { value: 'oz', label: 'Ounces (oz)' },
 ];
 
-export default function CookingConverter() {
+function CookingConverter() {
   const [amountInput, setAmountInput] = useState('1');
   const [unit, setUnit] = useState<CookingUnit>('cups');
   const [ingredientId, setIngredientId] = useState('all-purpose-flour');
@@ -140,7 +141,7 @@ export default function CookingConverter() {
                 onClick={() =>
                   downloadText(downloadSummary, 'toolshark-cooking-conversion.txt')
                 }
-                className="rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-sky-600"
+                className="rounded-md bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-sky-600"
               >
                 Download conversion
               </button>
@@ -155,3 +156,5 @@ export default function CookingConverter() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(CookingConverter);

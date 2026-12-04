@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import type {
   PdfMarginPreset,
   PdfOrientationMode,
@@ -15,7 +16,7 @@ import SortableFileList, { type SortableFileEntry } from '../../ui/SortableFileL
 
 const MAX_IMAGES = 100;
 
-export default function JpgToPdf() {
+function JpgToPdf() {
   const [items, setItems] = useState<SortableFileEntry[]>([]);
   const itemsRef = useRef<SortableFileEntry[]>([]);
   itemsRef.current = items;
@@ -212,7 +213,7 @@ export default function JpgToPdf() {
             type="button"
             disabled={processing}
             onClick={handleBuildPdf}
-            className="rounded-lg bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-sky-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            className="rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-sky-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
           >
             {processing ? statusText ?? 'Creating PDF...' : 'Create PDF'}
           </button>
@@ -234,7 +235,7 @@ export default function JpgToPdf() {
           <button
             type="button"
             onClick={() => triggerBlobDownload(resultBlob, 'toolshark-images.pdf')}
-            className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 self-start sm:self-center"
+            className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 self-start sm:self-center"
           >
             Download toolshark-images.pdf
           </button>
@@ -243,3 +244,5 @@ export default function JpgToPdf() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(JpgToPdf);

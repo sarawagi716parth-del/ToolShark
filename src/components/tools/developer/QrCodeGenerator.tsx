@@ -1,4 +1,5 @@
 import QRCode from 'qrcode';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   buildContactQrPayload,
@@ -17,7 +18,7 @@ import TextAreaField from '../../ui/TextAreaField';
 
 type QrTab = 'text' | 'wifi' | 'contact' | 'upi';
 
-export default function QrCodeGenerator() {
+function QrCodeGenerator() {
   const ssidId = useId();
   const wifiPassId = useId();
   const firstId = useId();
@@ -507,7 +508,7 @@ export default function QrCodeGenerator() {
               type="button"
               disabled={!payload || validSize === null || Boolean(renderError)}
               onClick={handleDownloadPng}
-              className="rounded-md bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              className="rounded-md bg-sky-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
             >
               Download PNG
             </button>
@@ -531,3 +532,5 @@ export default function QrCodeGenerator() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(QrCodeGenerator);

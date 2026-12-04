@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   csvToJson,
   jsonToCsv,
@@ -12,7 +13,7 @@ import TextAreaField from '../../ui/TextAreaField';
 
 type Direction = 'csv-to-json' | 'json-to-csv';
 
-export default function CsvToJson() {
+function CsvToJson() {
   const fileInputId = useId();
   const [direction, setDirection] = useState<Direction>('csv-to-json');
   const [input, setInput] = useState('name,age\nAsha,30\nRavi,25');
@@ -243,7 +244,7 @@ export default function CsvToJson() {
                       'text/csv;charset=utf-8'
                     )
               }
-              className="rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              className="rounded-md bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
             >
               {direction === 'csv-to-json' ? 'Download JSON' : 'Download CSV'}
             </button>
@@ -253,3 +254,5 @@ export default function CsvToJson() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(CsvToJson);

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   calculateSalaryBreakdown,
   type PayPeriod,
@@ -19,7 +20,7 @@ const PERIOD_OPTIONS = [
   { value: 'hourly', label: 'Hourly' },
 ];
 
-export default function SalaryToHourlyCalculator() {
+function SalaryToHourlyCalculator() {
   const [currency, setCurrency] = useCurrency();
   const [amountInput, setAmountInput] = useState('52,000');
   const [period, setPeriod] = useState<PayPeriod>('yearly');
@@ -168,3 +169,5 @@ export default function SalaryToHourlyCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(SalaryToHourlyCalculator);

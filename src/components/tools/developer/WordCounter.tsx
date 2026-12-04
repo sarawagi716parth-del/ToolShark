@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import { analyzeWordCount } from '../../../lib/developer/word-counter';
 import { checkSizeLimit, downloadText } from '../../../lib/shared/download';
 import CopyButton from '../../ui/CopyButton';
 import TextAreaField from '../../ui/TextAreaField';
 
-export default function WordCounter() {
+function WordCounter() {
   const [text, setText] = useState('Hello world. How are you?');
   const sizeError = useMemo(() => checkSizeLimit(text), [text]);
   const stats = useMemo(
@@ -96,7 +97,7 @@ export default function WordCounter() {
           onClick={() =>
             downloadText(summaryReport, 'toolshark-word-count.txt')
           }
-          className="rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+          className="rounded-md bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
         >
           Download summary
         </button>
@@ -111,3 +112,5 @@ export default function WordCounter() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(WordCounter);

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import { calculateDateDifference } from '../../../lib/everyday/date-difference-calculator';
 import { parseIsoDate } from '../../../lib/shared/dates';
 import { formatNumber } from '../../../lib/shared/number';
@@ -6,7 +7,7 @@ import CalculatorShell from '../../ui/CalculatorShell';
 import DateField from '../../ui/DateField';
 import ResultPanel from '../../ui/ResultPanel';
 
-export default function DateDifferenceCalculator() {
+function DateDifferenceCalculator() {
   const [startInput, setStartInput] = useState('2026-01-01');
   const [endInput, setEndInput] = useState('2026-12-31');
   const [includeEndDate, setIncludeEndDate] = useState(false);
@@ -121,3 +122,5 @@ export default function DateDifferenceCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(DateDifferenceCalculator);

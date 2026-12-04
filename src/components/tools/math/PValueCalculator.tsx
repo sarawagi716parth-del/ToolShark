@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   calculatePValue,
   type PValueTail,
@@ -10,7 +11,7 @@ import NumberField from '../../ui/NumberField';
 import ResultPanel from '../../ui/ResultPanel';
 import SegmentedToggle from '../../ui/SegmentedToggle';
 
-export default function PValueCalculator() {
+function PValueCalculator() {
   const [testType, setTestType] = useState<PValueTestType>('z');
   const [scoreInput, setScoreInput] = useState('1.96');
   const [dfInput, setDfInput] = useState('10');
@@ -117,3 +118,5 @@ export default function PValueCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(PValueCalculator);

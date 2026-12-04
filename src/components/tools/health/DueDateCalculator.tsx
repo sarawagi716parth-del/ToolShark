@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import { calculateDueDate } from '../../../lib/health/due-date-calculator';
 import { addDays, parseIsoDate, toIsoDate } from '../../../lib/shared/dates';
 import { parseNumber } from '../../../lib/shared/number';
@@ -7,7 +8,7 @@ import DateField from '../../ui/DateField';
 import NumberField from '../../ui/NumberField';
 import ResultPanel from '../../ui/ResultPanel';
 
-export default function DueDateCalculator() {
+function DueDateCalculator() {
   const [todayIso, setTodayIso] = useState('2026-06-01');
   const [lmpInput, setLmpInput] = useState('2026-01-01');
   const [cycleInput, setCycleInput] = useState('28');
@@ -107,3 +108,5 @@ export default function DueDateCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(DueDateCalculator);

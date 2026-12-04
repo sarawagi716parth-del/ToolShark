@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   calculateStatistics,
   parseNumberList,
@@ -7,7 +8,7 @@ import { formatNumber } from '../../../lib/shared/number';
 import CalculatorShell from '../../ui/CalculatorShell';
 import ResultPanel from '../../ui/ResultPanel';
 
-export default function StandardDeviationCalculator() {
+function StandardDeviationCalculator() {
   const [rawInput, setRawInput] = useState('2, 4, 4, 4, 5, 5, 7, 9');
   const textareaId = useId();
 
@@ -157,3 +158,5 @@ export default function StandardDeviationCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(StandardDeviationCalculator);

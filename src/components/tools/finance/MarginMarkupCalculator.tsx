@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   calculateMarginMarkup,
   type MarginMarkupMode,
@@ -22,7 +23,7 @@ const MODE_OPTIONS = [
   { value: 'price-margin', label: 'Selling Price + Margin %' },
 ];
 
-export default function MarginMarkupCalculator() {
+function MarginMarkupCalculator() {
   const [currency, setCurrency] = useCurrency();
   const [mode, setMode] = useState<MarginMarkupMode>('cost-price');
   const [firstInput, setFirstInput] = useState('50');
@@ -148,3 +149,5 @@ export default function MarginMarkupCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(MarginMarkupCalculator);

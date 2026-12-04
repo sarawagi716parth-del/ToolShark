@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import { convertColor } from '../../../lib/developer/color';
 import { downloadText } from '../../../lib/shared/download';
 import CopyButton from '../../ui/CopyButton';
@@ -17,7 +18,7 @@ function PassBadge({ label, pass }: { label: string; pass: boolean }) {
   );
 }
 
-export default function ColorConverter() {
+function ColorConverter() {
   const inputId = useId();
   const pickerId = useId();
   const [colorInput, setColorInput] = useState('#3366cc');
@@ -102,6 +103,7 @@ export default function ColorConverter() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
             <div
+              role="img"
               aria-label="Colour swatch preview"
               style={{ backgroundColor: swatchCss }}
               className="h-40 w-full rounded-lg border border-slate-200 shadow-inner"
@@ -176,7 +178,7 @@ export default function ColorConverter() {
                 onClick={() =>
                   downloadText(cssSnippet, 'toolshark-color.css', 'text/css')
                 }
-                className="rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-sky-600"
+                className="rounded-md bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-sky-600"
               >
                 Download CSS
               </button>
@@ -187,3 +189,5 @@ export default function ColorConverter() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(ColorConverter);

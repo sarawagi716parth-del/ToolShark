@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   PDF_LARGE_WARNING_MB,
   validatePdfFileSizes,
@@ -35,7 +36,7 @@ interface SplitOutputFile {
   pageCount: number;
 }
 
-export default function SplitPdf() {
+function SplitPdf() {
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState(0);
   const [mode, setMode] = useState<SplitMode>('extract');
@@ -338,7 +339,7 @@ export default function SplitPdf() {
               type="button"
               disabled={processing || pageCount === 0 || Boolean(liveError)}
               onClick={handleSplit}
-              className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
             >
               {processing ? 'Splitting PDF...' : 'Split PDF'}
             </button>
@@ -375,7 +376,7 @@ export default function SplitPdf() {
               type="button"
               disabled={zipping}
               onClick={handleDownloadAll}
-              className="rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              className="rounded-lg bg-sky-700 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
             >
               {zipping
                 ? 'Creating ZIP...'
@@ -426,3 +427,5 @@ export default function SplitPdf() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(SplitPdf);

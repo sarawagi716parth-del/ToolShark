@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   calculateRequiredFinalGrade,
   calculateTestGrade,
@@ -11,7 +12,7 @@ import SegmentedToggle from '../../ui/SegmentedToggle';
 
 type GradeMode = 'test' | 'final';
 
-export default function GradeCalculator() {
+function GradeCalculator() {
   const [mode, setMode] = useState<GradeMode>('test');
 
   // Mode 1: Test grade
@@ -184,3 +185,5 @@ export default function GradeCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(GradeCalculator);

@@ -94,7 +94,7 @@ export default function SortableFileList({
               <div className="flex items-center gap-3 min-w-0">
                 <span
                   aria-hidden="true"
-                  className="text-xs font-mono font-semibold text-slate-400 select-none w-5 text-center shrink-0"
+                  className="text-xs font-mono font-semibold text-slate-600 select-none w-5 text-center shrink-0"
                 >
                   {index + 1}.
                 </span>
@@ -106,7 +106,7 @@ export default function SortableFileList({
                     className="h-12 w-12 shrink-0 rounded-md border border-slate-200 object-cover bg-slate-100"
                   />
                 ) : (
-                  <div className="h-12 w-12 shrink-0 rounded-md border border-slate-200 bg-slate-100 flex items-center justify-center text-[11px] font-semibold text-slate-500">
+                  <div className="h-12 w-12 shrink-0 rounded-md border border-slate-200 bg-slate-100 flex items-center justify-center text-[11px] font-semibold text-slate-700">
                     PDF
                   </div>
                 )}
@@ -117,7 +117,7 @@ export default function SortableFileList({
                   </p>
                   <p className="text-xs text-slate-600">
                     {formatBytes(item.file.size)}
-                    {item.metaText && <span className="ml-2 text-slate-500">{item.metaText}</span>}
+                    {item.metaText && <span className="ml-2 text-slate-600">{item.metaText}</span>}
                   </p>
                   {item.error && (
                     <p role="alert" className="text-xs font-medium text-red-600">

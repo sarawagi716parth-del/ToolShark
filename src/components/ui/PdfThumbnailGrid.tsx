@@ -298,7 +298,7 @@ export default function PdfThumbnailGrid({
                 )}
               </span>
               {selected && (
-                <span className="rounded bg-sky-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                <span className="rounded bg-sky-700 px-1.5 py-0.5 text-[10px] font-semibold text-white">
                   Selected
                 </span>
               )}

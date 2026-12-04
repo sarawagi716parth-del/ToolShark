@@ -28,6 +28,18 @@ export async function readFixture(name: string): Promise<Uint8Array> {
   return new Uint8Array(await fs.readFile(fixture(name)));
 }
 
+function guessMimeType(name: string): string {
+  const lower = name.toLowerCase();
+  if (lower.endsWith('.pdf')) return 'application/pdf';
+  if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.webp')) return 'image/webp';
+  if (lower.endsWith('.heic') || lower.endsWith('.heif')) return 'image/heic';
+  if (lower.endsWith('.csv')) return 'text/csv';
+  if (lower.endsWith('.json')) return 'application/json';
+  return 'application/octet-stream';
+}
+
 export async function upload(
   page: Page,
   names: string | string[],
@@ -41,8 +53,19 @@ export async function upload(
       )
   );
   const list = Array.isArray(names) ? names : [names];
-  const filePaths = list.map((name) => fixture(name));
   const target = locator ?? page.locator('input[type="file"]').first();
+  if (page.context().browser()?.browserType().name() === 'webkit') {
+    const buffers = await Promise.all(
+      list.map(async (name) => ({
+        name: path.basename(name),
+        mimeType: guessMimeType(name),
+        buffer: await fs.readFile(fixture(name)),
+      }))
+    );
+    await target.setInputFiles(buffers);
+    return;
+  }
+  const filePaths = list.map((name) => fixture(name));
   await target.setInputFiles(filePaths);
 }
 

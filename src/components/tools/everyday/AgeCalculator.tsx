@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import { calculateAge } from '../../../lib/everyday/age-calculator';
 import { parseIsoDate, toIsoDate } from '../../../lib/shared/dates';
 import { formatNumber } from '../../../lib/shared/number';
@@ -6,7 +7,7 @@ import CalculatorShell from '../../ui/CalculatorShell';
 import DateField from '../../ui/DateField';
 import ResultPanel from '../../ui/ResultPanel';
 
-export default function AgeCalculator() {
+function AgeCalculator() {
   const [birthInput, setBirthInput] = useState('1995-08-15');
   const [asOfInput, setAsOfInput] = useState('2026-12-04');
 
@@ -100,3 +101,5 @@ export default function AgeCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(AgeCalculator);

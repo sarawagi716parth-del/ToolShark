@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   calculateCompoundInterest,
   type CompoundingFrequency,
@@ -21,7 +22,7 @@ const FREQUENCY_OPTIONS = [
   { value: 'daily', label: 'Daily (365x/year)' },
 ];
 
-export default function CompoundInterestCalculator() {
+function CompoundInterestCalculator() {
   const [currency, setCurrency] = useCurrency();
   const [principalInput, setPrincipalInput] = useState('10,000');
   const [rateInput, setRateInput] = useState('8');
@@ -203,3 +204,5 @@ export default function CompoundInterestCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(CompoundInterestCalculator);

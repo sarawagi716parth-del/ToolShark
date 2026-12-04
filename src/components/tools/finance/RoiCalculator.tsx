@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   calculateRoi,
   type RoiPeriodUnit,
@@ -15,7 +16,7 @@ import ResultPanel from '../../ui/ResultPanel';
 import SegmentedToggle from '../../ui/SegmentedToggle';
 import CurrencySelect, { useCurrency } from './CurrencySelect';
 
-export default function RoiCalculator() {
+function RoiCalculator() {
   const [currency, setCurrency] = useCurrency();
   const [investedInput, setInvestedInput] = useState('1,000');
   const [returnedInput, setReturnedInput] = useState('1,500');
@@ -137,3 +138,5 @@ export default function RoiCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(RoiCalculator);

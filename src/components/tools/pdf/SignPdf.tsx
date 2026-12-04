@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   PDF_LARGE_WARNING_MB,
   validatePdfFileSizes,
@@ -61,7 +62,7 @@ interface InteractionDrag {
   origH: number;
 }
 
-export default function SignPdf() {
+function SignPdf() {
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
@@ -481,7 +482,7 @@ export default function SignPdf() {
                   type="button"
                   disabled={!activeSignature}
                   onClick={handlePlaceSignature}
-                  className="rounded-lg bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                  className="rounded-lg bg-sky-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
                 >
                   Place signature
                 </button>
@@ -695,7 +696,7 @@ export default function SignPdf() {
             type="button"
             disabled={processing || placements.length === 0}
             onClick={handleSaveSigned}
-            className="rounded-lg bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-sky-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            className="rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-sky-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
           >
             {processing ? 'Saving signed PDF...' : 'Save signed PDF'}
           </button>
@@ -721,7 +722,7 @@ export default function SignPdf() {
           <button
             type="button"
             onClick={() => triggerBlobDownload(resultBlob, downloadName)}
-            className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 self-start sm:self-center"
+            className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 self-start sm:self-center"
           >
             Download {downloadName}
           </button>
@@ -730,3 +731,5 @@ export default function SignPdf() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(SignPdf);

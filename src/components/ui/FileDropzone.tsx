@@ -28,6 +28,23 @@ function matchesAccept(file: File, acceptRules: string[]): boolean {
   return false;
 }
 
+async function materializeFile(file: File): Promise<File> {
+  // Copy smaller files into memory immediately so later reads and blob: previews
+  // cannot hit detached native File handles in browsers like WebKit.
+  if (file.size > 10 * 1024 * 1024) {
+    return file;
+  }
+  try {
+    const buffer = await file.arrayBuffer();
+    return new File([buffer], file.name, {
+      type: file.type,
+      lastModified: file.lastModified,
+    });
+  } catch {
+    return file;
+  }
+}
+
 export default function FileDropzone({
   accept,
   multiple = true,
@@ -87,7 +104,9 @@ export default function FileDropzone({
     setWarnings(nextWarnings);
 
     if (accepted.length > 0) {
-      onFilesRef.current(accepted);
+      Promise.all(accepted.map(materializeFile)).then((materialized) => {
+        onFilesRef.current(materialized);
+      });
     }
   };
 
@@ -104,15 +123,36 @@ export default function FileDropzone({
   });
 
   const openPicker = () => {
-    inputRef.current?.click();
+    if (inputRef.current) {
+      inputRef.current.value = '';
+      inputRef.current.click();
+    }
   };
 
   return (
     <div className="space-y-3">
+      <input
+        ref={inputRef}
+        id={inputId}
+        type="file"
+        accept={accept}
+        multiple={multiple}
+        tabIndex={-1}
+        aria-label="Choose files"
+        className="sr-only"
+        onClick={(e) => {
+          e.stopPropagation();
+          e.currentTarget.value = '';
+        }}
+        onChange={(e) => {
+          if (e.target.files) {
+            handleIncomingFiles(e.target.files);
+          }
+        }}
+      />
       <div
         role="button"
         tabIndex={0}
-        aria-label="Drop files here, paste from clipboard, or press Enter to choose files"
         onClick={openPicker}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -141,26 +181,11 @@ export default function FileDropzone({
             : 'border-slate-300 bg-white hover:border-sky-400 hover:bg-sky-50/40'
         }`}
       >
-        <input
-          ref={inputRef}
-          id={inputId}
-          type="file"
-          accept={accept}
-          multiple={multiple}
-          className="sr-only"
-          onClick={(e) => e.stopPropagation()}
-          onChange={(e) => {
-            if (e.target.files) {
-              handleIncomingFiles(e.target.files);
-              e.target.value = '';
-            }
-          }}
-        />
         <p className="text-base font-semibold text-slate-900">
           Drop files here, paste (Ctrl+V), or
         </p>
         <div className="mt-3">
-          <span className="inline-flex items-center justify-center rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white shadow-xs">
+          <span className="inline-flex items-center justify-center rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white shadow-xs">
             Choose files
           </span>
         </div>

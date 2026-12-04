@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   loadPdfDocument,
   PDF_LARGE_WARNING_MB,
@@ -16,7 +17,7 @@ interface MergeItem extends SortableFileEntry {
   pageCount: number | null;
 }
 
-export default function MergePdf() {
+function MergePdf() {
   const [items, setItems] = useState<MergeItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
@@ -171,7 +172,7 @@ export default function MergePdf() {
             type="button"
             disabled={processing || items.length < 2 || hasInvalidItem}
             onClick={handleMerge}
-            className="rounded-lg bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-sky-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            className="rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-sky-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
           >
             {processing ? 'Merging PDFs...' : 'Merge PDFs'}
           </button>
@@ -200,7 +201,7 @@ export default function MergePdf() {
           <button
             type="button"
             onClick={() => triggerBlobDownload(resultBlob, 'toolshark-merged.pdf')}
-            className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 self-start sm:self-center"
+            className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 self-start sm:self-center"
           >
             Download toolshark-merged.pdf
           </button>
@@ -209,3 +210,5 @@ export default function MergePdf() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(MergePdf);

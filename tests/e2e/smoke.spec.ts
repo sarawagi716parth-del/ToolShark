@@ -84,3 +84,21 @@ test('home footer links to /licenses/ and serves valid open-source notices', asy
   const gplRes = await page.request.get('/licenses/GPL-3.0.txt');
   expect(gplRes.status()).toBe(200);
 });
+
+test('Content Security Policy meta tag enforces local-only privacy directives', async ({
+  page,
+}) => {
+  for (const route of ['/', '/pdf/compress-pdf/']) {
+    await openPage(page, route);
+    const cspContent = await page
+      .locator('meta[http-equiv="content-security-policy"]')
+      .getAttribute('content');
+
+    expect(cspContent, `CSP meta missing on ${route}`).toBeTruthy();
+    expect(cspContent).toContain("default-src 'self'");
+    expect(cspContent).toContain("connect-src 'self' blob: data:");
+    expect(cspContent).toContain("object-src 'none'");
+    expect(cspContent).not.toContain('upgrade-insecure-requests');
+    expect(cspContent).not.toContain("'unsafe-eval'");
+  }
+});

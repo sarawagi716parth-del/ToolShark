@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import { type BiologicalSex } from '../../../lib/health/bmr-calculator';
 import {
   ACTIVITY_LEVELS,
@@ -25,7 +26,7 @@ const ACTIVITY_OPTIONS = ACTIVITY_LEVELS.map((lvl) => ({
   label: `${lvl.label} — ${lvl.description}`,
 }));
 
-export default function CalorieCalculator() {
+function CalorieCalculator() {
   const [unit, setUnit] = useState<UnitSystem>('metric');
   const [sex, setSex] = useState<BiologicalSex>('male');
   const [ageInput, setAgeInput] = useState('30');
@@ -266,3 +267,5 @@ export default function CalorieCalculator() {
     />
   );
 }
+
+export default withToolErrorBoundary(CalorieCalculator);

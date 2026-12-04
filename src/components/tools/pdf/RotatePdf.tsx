@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { withToolErrorBoundary } from '../../ui/ToolErrorBoundary';
 import {
   PDF_LARGE_WARNING_MB,
   validatePdfFileSizes,
@@ -15,7 +16,7 @@ import FileDropzone from '../../ui/FileDropzone';
 import PdfErrorAlert from '../../ui/PdfErrorAlert';
 import PdfThumbnailGrid from '../../ui/PdfThumbnailGrid';
 
-export default function RotatePdf() {
+function RotatePdf() {
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState(0);
   const [rotations, setRotations] = useState<Record<number, number>>({});
@@ -129,7 +130,7 @@ export default function RotatePdf() {
                 type="button"
                 disabled={processing || pageCount === 0}
                 onClick={handleSave}
-                className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
               >
                 {processing ? 'Saving PDF...' : 'Apply & save PDF'}
               </button>
@@ -224,7 +225,7 @@ export default function RotatePdf() {
           <button
             type="button"
             onClick={() => triggerBlobDownload(resultBlob, downloadName)}
-            className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 self-start sm:self-center"
+            className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 self-start sm:self-center"
           >
             Download {downloadName}
           </button>
@@ -270,3 +271,5 @@ export default function RotatePdf() {
     </div>
   );
 }
+
+export default withToolErrorBoundary(RotatePdf);

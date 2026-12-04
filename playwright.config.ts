@@ -44,5 +44,21 @@ export default defineConfig({
         deviceScaleFactor: 3,
       },
     },
+    {
+      name: 'firefox',
+      testMatch: ['**/smoke.spec.ts', '**/calculators.spec.ts', '**/cross-browser.spec.ts'],
+      use: {
+        ...devices['Desktop Firefox'],
+        viewport: { width: 1280, height: 800 },
+      },
+    },
+    {
+      name: 'webkit',
+      testMatch: ['**/smoke.spec.ts', '**/calculators.spec.ts', '**/cross-browser.spec.ts'],
+      use: {
+        ...devices['Desktop Safari'],
+        viewport: { width: 1280, height: 800 },
+      },
+    },
   ],
 });

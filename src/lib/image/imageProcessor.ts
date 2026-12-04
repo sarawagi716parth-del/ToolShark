@@ -122,17 +122,24 @@ async function canvasToBlob(
 
 async function decodeImageSource(blob: Blob): Promise<DecodedSource> {
   if (typeof createImageBitmap === 'function') {
-    const bitmap = await createImageBitmap(blob, {
-      imageOrientation: 'from-image',
-    });
-    return {
-      width: bitmap.width,
-      height: bitmap.height,
-      drawTo: (ctx, sx, sy, sw, sh, dx, dy, dw, dh) => {
-        ctx.drawImage(bitmap, sx, sy, sw, sh, dx, dy, dw, dh);
-      },
-      close: () => bitmap.close(),
-    };
+    try {
+      const bitmap = await createImageBitmap(blob, {
+        imageOrientation: 'from-image',
+      });
+      return {
+        width: bitmap.width,
+        height: bitmap.height,
+        drawTo: (ctx, sx, sy, sw, sh, dx, dy, dw, dh) => {
+          ctx.drawImage(bitmap, sx, sy, sw, sh, dx, dy, dw, dh);
+        },
+        close: () => bitmap.close(),
+      };
+    } catch (err) {
+      if (typeof Image === 'undefined' || typeof URL === 'undefined') {
+        throw err;
+      }
+      // Fall through to HTMLImageElement decoding if createImageBitmap fails on main thread.
+    }
   }
 
   if (typeof Image !== 'undefined' && typeof URL !== 'undefined') {
