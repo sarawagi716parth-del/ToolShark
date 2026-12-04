@@ -1,7 +1,8 @@
+import { openPage } from './helpers/files';
 import { expect, test } from './helpers/test';
 
 test('EMI calculator computes monthly EMI', async ({ page }) => {
-  await page.goto('/finance/emi-calculator/');
+  await openPage(page, '/finance/emi-calculator/');
 
   await page.getByLabel('Loan amount').fill('1,000,000');
   await page.getByLabel('Annual interest rate').fill('10');
@@ -11,7 +12,7 @@ test('EMI calculator computes monthly EMI', async ({ page }) => {
 });
 
 test('BMI calculator computes metric BMI', async ({ page }) => {
-  await page.goto('/health/bmi-calculator/');
+  await openPage(page, '/health/bmi-calculator/');
 
   await page.getByLabel('Weight', { exact: true }).fill('70');
   await page.getByLabel('Height', { exact: true }).fill('175');
@@ -20,7 +21,7 @@ test('BMI calculator computes metric BMI', async ({ page }) => {
 });
 
 test('Age calculator computes exact age between dates', async ({ page }) => {
-  await page.goto('/everyday/age-calculator/');
+  await openPage(page, '/everyday/age-calculator/');
 
   const birthField = page.getByLabel('Date of birth');
   const asOfField = page.getByLabel('Age on date');
@@ -34,7 +35,7 @@ test('Age calculator computes exact age between dates', async ({ page }) => {
 });
 
 test('Percentage calculator computes X% of Y', async ({ page }) => {
-  await page.goto('/math/percentage-calculator/');
+  await openPage(page, '/math/percentage-calculator/');
 
   await page.getByLabel('Percentage (X)').fill('15');
   await page.getByLabel('Of value (Y)').fill('200');

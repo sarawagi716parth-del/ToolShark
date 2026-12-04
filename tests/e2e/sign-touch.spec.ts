@@ -1,9 +1,10 @@
+import { openPage } from './helpers/files';
 import { expect, test } from './helpers/test';
 
 test('mobile signature pad supports touch drawing without scrolling the page', async ({
   page,
 }) => {
-  await page.goto('/pdf/sign-pdf/');
+  await openPage(page, '/pdf/sign-pdf/');
 
   const pad = page.getByLabel('Draw your signature here');
   await pad.scrollIntoViewIfNeeded();

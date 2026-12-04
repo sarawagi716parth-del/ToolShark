@@ -20,7 +20,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'npm run serve -- --port 4322',
+    command: 'npm run serve -- --port 4322 --ignore-lock',
     url: 'http://localhost:4322',
     reuseExistingServer: !isCI,
     timeout: 120_000,

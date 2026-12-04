@@ -1,4 +1,5 @@
 import { categories, tools } from '../../src/data/tools';
+import { openPage } from './helpers/files';
 import { expect, test } from './helpers/test';
 
 const liveRoutes = [
@@ -15,7 +16,7 @@ test('every live page returns 200, has no horizontal overflow, and stays safe on
   test.setTimeout(180_000);
 
   for (const route of liveRoutes) {
-    const response = await page.goto(route);
+    const response = await openPage(page, route);
     expect(response?.status(), `status on ${route}`).toBe(200);
 
     const overflowBefore = await page.evaluate(
@@ -54,7 +55,7 @@ test('every live page returns 200, has no horizontal overflow, and stays safe on
 test('home footer links to /licenses/ and serves valid open-source notices', async ({
   page,
 }) => {
-  await page.goto('/');
+  await openPage(page, '/');
 
   const footerLink = page
     .getByRole('contentinfo')

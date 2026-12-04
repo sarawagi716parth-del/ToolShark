@@ -1,4 +1,4 @@
-import { download, readFixture, upload } from './helpers/files';
+import { download, openPage, readFixture, upload } from './helpers/files';
 import { hasExifApp1, jpegSize } from './helpers/images';
 import {
   containsText,
@@ -14,7 +14,7 @@ import { unzip } from './helpers/zip';
 test('Merge PDF combines page sizes in order and strips secret metadata', async ({
   page,
 }) => {
-  await page.goto('/pdf/merge-pdf/');
+  await openPage(page, '/pdf/merge-pdf/');
 
   await upload(page, ['text.pdf', 'signtest.pdf']);
   await page.getByRole('button', { name: 'Merge PDFs' }).click();
@@ -37,7 +37,7 @@ test('Merge PDF combines page sizes in order and strips secret metadata', async 
 });
 
 test('Split PDF exports every page into a 5-PDF ZIP', async ({ page }) => {
-  await page.goto('/pdf/split-pdf/', { waitUntil: 'networkidle' });
+  await openPage(page, '/pdf/split-pdf/');
 
   await upload(page, 'text.pdf');
   const splitMode = page.getByLabel('Split mode');
@@ -61,7 +61,7 @@ test('Split PDF exports every page into a 5-PDF ZIP', async ({ page }) => {
 test('Rotate PDF rotates all pages to 90 degrees and strips secret metadata', async ({
   page,
 }) => {
-  await page.goto('/pdf/rotate-pdf/');
+  await openPage(page, '/pdf/rotate-pdf/');
 
   await upload(page, 'text.pdf');
 
@@ -81,7 +81,7 @@ test('Rotate PDF rotates all pages to 90 degrees and strips secret metadata', as
 test('JPG to PDF keeps EXIF-6 photo upright portrait and strips EXIF', async ({
   page,
 }) => {
-  await page.goto('/pdf/jpg-to-pdf/', { waitUntil: 'networkidle' });
+  await openPage(page, '/pdf/jpg-to-pdf/');
 
   await upload(page, 'photo-exif6-gps.jpg');
   const createBtn = page.getByRole('button', { name: 'Create PDF' });
@@ -106,7 +106,7 @@ test('JPG to PDF keeps EXIF-6 photo upright portrait and strips EXIF', async ({
 test('PDF to JPG converts 5 pages at 150 DPI to 1240x1754 JPEGs', async ({
   page,
 }) => {
-  await page.goto('/pdf/pdf-to-jpg/');
+  await openPage(page, '/pdf/pdf-to-jpg/');
 
   await upload(page, 'text.pdf');
   const convertBtn = page.getByRole('button', { name: 'Convert to images' });
@@ -129,7 +129,7 @@ test('Compress PDF preserves CMYK, SMask, colour-key skip, and upright EXIF-6 on
   const inputBytes = await readFixture('special-small.pdf');
   const beforeImages = await imageXObjects(inputBytes);
 
-  await page.goto('/pdf/compress-pdf/');
+  await openPage(page, '/pdf/compress-pdf/');
   await upload(page, 'special-small.pdf');
   await page.getByRole('button', { name: 'Compress PDF' }).click();
 
@@ -168,7 +168,7 @@ test('Compress PDF shrinks scan-a85-chain.pdf >50% and normalizes filter to /DCT
 }) => {
   const inputBytes = await readFixture('scan-a85-chain.pdf');
 
-  await page.goto('/pdf/compress-pdf/');
+  await openPage(page, '/pdf/compress-pdf/');
   await upload(page, 'scan-a85-chain.pdf');
   await page.getByRole('button', { name: 'Compress PDF' }).click();
 
@@ -187,7 +187,7 @@ test('Compress PDF shrinks scan-a85-chain.pdf >50% and normalizes filter to /DCT
 test('Compress PDF target mode hits Under 500 KB on scan-a85-chain.pdf', async ({
   page,
 }) => {
-  await page.goto('/pdf/compress-pdf/');
+  await openPage(page, '/pdf/compress-pdf/');
 
   await page.getByRole('radio', { name: 'Target size' }).click();
   await page.getByRole('button', { name: 'Under 500 KB' }).click();
@@ -204,7 +204,7 @@ test('Compress PDF does not enlarge text.pdf and strips secret metadata', async 
 }) => {
   const inputBytes = await readFixture('text.pdf');
 
-  await page.goto('/pdf/compress-pdf/');
+  await openPage(page, '/pdf/compress-pdf/');
   await upload(page, 'text.pdf');
   await page.getByRole('button', { name: 'Compress PDF' }).click();
 
@@ -217,7 +217,7 @@ test('Compress PDF does not enlarge text.pdf and strips secret metadata', async 
 test('Encrypted PDF with user password shows password-protected error in Merge', async ({
   page,
 }) => {
-  await page.goto('/pdf/merge-pdf/');
+  await openPage(page, '/pdf/merge-pdf/');
   await upload(page, 'enc_user.pdf');
 
   await expect(page.getByRole('alert')).toContainText('password-protected');
@@ -226,7 +226,7 @@ test('Encrypted PDF with user password shows password-protected error in Merge',
 test('Encrypted owner-locked PDF shows locked message with link to PDF to JPG in Merge', async ({
   page,
 }) => {
-  await page.goto('/pdf/merge-pdf/');
+  await openPage(page, '/pdf/merge-pdf/');
   await upload(page, 'enc_owner.pdf');
 
   const alert = page.getByRole('alert');
@@ -237,7 +237,7 @@ test('Encrypted owner-locked PDF shows locked message with link to PDF to JPG in
 test('Encrypted owner-locked PDF converts to 5 images in PDF to JPG', async ({
   page,
 }) => {
-  await page.goto('/pdf/pdf-to-jpg/');
+  await openPage(page, '/pdf/pdf-to-jpg/');
   await upload(page, 'enc_owner.pdf');
 
   const convertBtn = page.getByRole('button', { name: 'Convert to images' });
@@ -257,7 +257,7 @@ test('Sign PDF embeds drawn signature on page 1 and strips secret metadata', asy
     (img) => img.page === 1
   ).length;
 
-  await page.goto('/pdf/sign-pdf/');
+  await openPage(page, '/pdf/sign-pdf/');
 
   const pad = page.getByLabel('Draw your signature here');
   await pad.scrollIntoViewIfNeeded();

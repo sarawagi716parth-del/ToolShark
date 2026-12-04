@@ -1,4 +1,4 @@
-import { download, upload } from './helpers/files';
+import { download, openPage, upload } from './helpers/files';
 import { endsAtEoi, hasExifApp1, jpegSize } from './helpers/images';
 import { containsText } from './helpers/pdf';
 import { expect, test } from './helpers/test';
@@ -6,7 +6,7 @@ import { expect, test } from './helpers/test';
 test('Image compressor compresses photo-gps.jpg under 50 KB without EXIF', async ({
   page,
 }) => {
-  await page.goto('/image/image-compressor/');
+  await openPage(page, '/image/image-compressor/');
 
   await page.getByRole('button', { name: '50 KB', exact: true }).click();
   await upload(page, 'photo-gps.jpg');
@@ -24,7 +24,7 @@ test('Image compressor compresses photo-gps.jpg under 50 KB without EXIF', async
 test('Image resizer applies Exam form photo preset and 50 KB limit', async ({
   page,
 }) => {
-  await page.goto('/image/image-resizer/');
+  await openPage(page, '/image/image-resizer/');
 
   await page.getByRole('radio', { name: 'Presets' }).click();
   await page
@@ -42,7 +42,7 @@ test('Image resizer applies Exam form photo preset and 50 KB limit', async ({
 test('EXIF remover strips trailing motion-photo data and shows extra data note', async ({
   page,
 }) => {
-  await page.goto('/image/exif-remover/');
+  await openPage(page, '/image/exif-remover/');
 
   await upload(page, 'motion-photo.jpg');
 
@@ -56,7 +56,7 @@ test('EXIF remover strips trailing motion-photo data and shows extra data note',
 test('EXIF remover keeps orientation-6 photo upright without EXIF', async ({
   page,
 }) => {
-  await page.goto('/image/exif-remover/');
+  await openPage(page, '/image/exif-remover/');
 
   await upload(page, 'photo-exif6-gps.jpg');
 
@@ -66,7 +66,7 @@ test('EXIF remover keeps orientation-6 photo upright without EXIF', async ({
 });
 
 test('HEIC to JPG converts sample.heic to 640x480 JPEG', async ({ page }) => {
-  await page.goto('/image/heic-to-jpg/');
+  await openPage(page, '/image/heic-to-jpg/');
 
   await upload(page, 'sample.heic');
 
@@ -78,7 +78,7 @@ test('HEIC to JPG converts sample.heic to 640x480 JPEG', async ({ page }) => {
 test('Image converter converts transparent PNG to 400x400 JPEG', async ({
   page,
 }) => {
-  await page.goto('/image/image-converter/');
+  await openPage(page, '/image/image-converter/');
 
   await page.getByLabel('Output format').selectOption('image/jpeg');
   await upload(page, 'logo-alpha.png');

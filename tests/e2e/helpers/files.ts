@@ -4,7 +4,7 @@ import { promises as fsMod } from 'node:fs';
 import pathMod from 'node:path';
 // @ts-expect-error -- Playwright runs in Node; repo omits @types/node intentionally
 import { fileURLToPath as fileURLToPathMod } from 'node:url';
-import type { Locator, Page } from '@playwright/test';
+import type { Locator, Page, Response } from '@playwright/test';
 
 const fs = fsMod as {
   readFile(filePath: string): Promise<Uint8Array>;
@@ -24,6 +24,17 @@ const FIXTURES_DIR = path.resolve(
 
 export function fixture(name: string): string {
   return path.join(FIXTURES_DIR, name);
+}
+
+export async function openPage(
+  page: Page,
+  urlPath: string
+): Promise<Response | null> {
+  const response = await page.goto(urlPath);
+  await page.waitForFunction(
+    () => document.querySelectorAll('astro-island[ssr]').length === 0
+  );
+  return response;
 }
 
 export async function readFixture(name: string): Promise<Uint8Array> {
