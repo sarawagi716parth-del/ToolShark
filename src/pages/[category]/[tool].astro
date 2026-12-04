@@ -27,6 +27,11 @@ import PValueCalculator from '../../components/tools/math/PValueCalculator';
 import PercentageCalculator from '../../components/tools/math/PercentageCalculator';
 import SigFigCalculator from '../../components/tools/math/SigFigCalculator';
 import StandardDeviationCalculator from '../../components/tools/math/StandardDeviationCalculator';
+import JpgToPdf from '../../components/tools/pdf/JpgToPdf';
+import MergePdf from '../../components/tools/pdf/MergePdf';
+import PdfToJpg from '../../components/tools/pdf/PdfToJpg';
+import RotatePdf from '../../components/tools/pdf/RotatePdf';
+import SplitPdf from '../../components/tools/pdf/SplitPdf';
 import { toolGuides } from '../../data/toolGuides';
 import {
   getCategory,
@@ -149,6 +154,11 @@ const guide = toolGuides[tool.slug];
         {tool.slug === 'heic-to-jpg' && <HeicToJpg client:load />}
         {tool.slug === 'image-converter' && <ImageConverter client:load />}
         {tool.slug === 'exif-remover' && <ExifRemover client:load />}
+        {tool.slug === 'merge-pdf' && <MergePdf client:load />}
+        {tool.slug === 'jpg-to-pdf' && <JpgToPdf client:load />}
+        {tool.slug === 'pdf-to-jpg' && <PdfToJpg client:load />}
+        {tool.slug === 'split-pdf' && <SplitPdf client:load />}
+        {tool.slug === 'rotate-pdf' && <RotatePdf client:load />}
 
         {isHealth && (
           <p class="mt-6 rounded-md bg-amber-50 border border-amber-200 px-3.5 py-2 text-sm text-amber-900">

@@ -125,3 +125,17 @@ export async function makeZip(files: ZipInputFile[]): Promise<Blob> {
   copy.set(zipped);
   return new Blob([copy], { type: 'application/zip' });
 }
+
+/**
+ * Triggers a browser download for an in-memory Blob and revokes its temporary URL.
+ */
+export function triggerBlobDownload(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+}

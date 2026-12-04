@@ -393,7 +393,7 @@ export const tools: Tool[] = [
     category: 'pdf',
     name: 'Merge PDF',
     description: 'Combine multiple PDF documents into one file and drag to reorder them.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['pdf', 'merge', 'combine', 'join', 'documents'],
   },
   {
@@ -401,7 +401,7 @@ export const tools: Tool[] = [
     category: 'pdf',
     name: 'JPG to PDF',
     description: 'Convert images into a PDF document with A4, Letter, or fit-to-image page sizing.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['jpg', 'png', 'pdf', 'images to pdf', 'a4', 'letter'],
   },
   {
@@ -409,7 +409,7 @@ export const tools: Tool[] = [
     category: 'pdf',
     name: 'PDF to JPG / PNG',
     description: 'Render each PDF page to JPG or PNG images at your chosen DPI and download single or ZIP.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['pdf', 'jpg', 'png', 'render', 'export', 'pages'],
   },
   {
@@ -417,7 +417,7 @@ export const tools: Tool[] = [
     category: 'pdf',
     name: 'Split PDF',
     description: 'Extract specific PDF page ranges into one combined file or separate PDFs.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['pdf', 'split', 'extract', 'pages', 'range'],
   },
   {
@@ -425,7 +425,7 @@ export const tools: Tool[] = [
     category: 'pdf',
     name: 'Rotate PDF',
     description: 'Rotate all or selected PDF pages by 90, 180, or 270 degrees with page thumbnails.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['pdf', 'rotate', 'orientation', 'pages'],
   },
   {

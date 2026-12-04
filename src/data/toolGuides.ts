@@ -183,4 +183,49 @@ export const toolGuides: Record<string, ToolGuide> = {
       'JPEGs rotated via EXIF orientation are re-encoded upright so they stay oriented correctly after EXIF removal.',
     ],
   },
+  'merge-pdf': {
+    howToUse:
+      'Add two or more PDF files (up to 50 files), drag cards or use the Up and Down buttons to set the exact order, then click Merge PDFs and download toolshark-merged.pdf.',
+    goodToKnow: [
+      'Bookmarks and fillable form fields from the original files may not be kept.',
+      'All processing runs locally in a background Web Worker in your browser; nothing is uploaded.',
+      'Password-protected PDFs must have their password removed before merging.',
+    ],
+  },
+  'jpg-to-pdf': {
+    howToUse:
+      'Add JPG, PNG, or WebP images (up to 100), reorder them by drag-and-drop or Up/Down buttons, choose page size, orientation, and margins, then click Create PDF to download toolshark-images.pdf.',
+    goodToKnow: [
+      'Portrait phone photos with EXIF rotation tags are automatically oriented upright while stripping camera and GPS metadata.',
+      'Normal orientation JPEGs and PNGs have metadata stripped without re-encoding pixels.',
+      'With Auto orientation, wide images use landscape pages and tall images use portrait pages.',
+    ],
+  },
+  'pdf-to-jpg': {
+    howToUse:
+      'Drop one PDF file, select JPG or PNG output, pick 72, 150, or 300 DPI, and optionally enter specific page numbers or ranges (like 1-3, 5, 8-). Click Convert to images and download single pages or a ZIP.',
+    goodToKnow: [
+      'Transparent PDF backgrounds are filled with solid white so JPG exports never turn black.',
+      'Very large pages that exceed 16 million pixels at high DPI are automatically scaled to fit safely on phones.',
+      'Pages render one at a time locally in your browser without sending files over the network.',
+    ],
+  },
+  'split-pdf': {
+    howToUse:
+      'Upload a PDF to view page thumbnails, then choose whether to extract selected pages into one PDF, split by comma-separated ranges, split every N pages, or export every page as its own file.',
+    goodToKnow: [
+      'In extract mode, clicking thumbnails stays synchronized with the range input box (supports ranges like 1-3, 5, 8-, all, odd, even).',
+      'Large PDFs render thumbnails lazily as you scroll so memory stays low.',
+      'Author, Subject, and Keywords metadata are stripped from output PDFs while keeping single-file titles.',
+    ],
+  },
+  'rotate-pdf': {
+    howToUse:
+      'Upload a PDF, rotate individual pages with their Rotate left / Rotate right buttons, or click thumbnails to select pages and rotate them in bulk. Click Apply & save PDF to download the rotated file.',
+    goodToKnow: [
+      'Page rotations add to existing page orientation losslessly using PDF page rotation metadata — page content is never re-rendered.',
+      'Thumbnails update immediately to preview the rotated orientation before saving.',
+      'Everything happens locally in your browser; up to 200 MB per PDF.',
+    ],
+  },
 };
