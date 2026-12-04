@@ -20,6 +20,7 @@ export default defineConfig({
         "default-src 'self'",
         "worker-src 'self' blob:",
         "img-src 'self' blob: data:",
+        "media-src 'self' blob:",
         "font-src 'self'",
         "connect-src 'self' blob: data:",
         "object-src 'none'",

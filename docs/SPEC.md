@@ -75,11 +75,11 @@ toolshark/
 
 ## 6. URL map
 
-- `/` home: hero line, search box that filters tools by name, grid of 7 category cards
+- `/` home: hero line, search box that filters tools by name, grid of 8 category cards
 - `/<category>/` category page: list of that category's tools as cards
 - `/<category>/<tool>/` tool page: tool UI, short "how to use" text, list of related tools from the same category
 
-Category slugs: `finance`, `math`, `health`, `everyday`, `developer`, `image`, `pdf`
+Category slugs: `finance`, `math`, `health`, `everyday`, `developer`, `image`, `pdf`, `video`
 
 ## 7. Security headers
 
@@ -178,7 +178,17 @@ All PDF tools: drag and drop, page thumbnails where useful, processing in a work
 | `rotate-pdf` | Rotate all or selected pages, with thumbnails | `pdf-lib` + `pdfjs-dist` |
 | `sign-pdf` | Draw, type or upload a signature, place it on a page, download | `pdf-lib` + `pdfjs-dist` |
 
-Total: 6 + 6 + 5 + 6 + 9 + 5 + 7 = **44 tool pages**. If this list and `src/data/tools.ts` ever disagree, fix the registry to match this list and note it in STATUS.md.
+### 8.8 Video & Audio (`video`), 6 tools (v1.1)
+| Slug | Does | Library |
+|---|---|---|
+| `video-compressor` | Shrink MP4, MOV, MKV, or WebM to target MB presets or quality tiers | `mediabunny` + lazy `@mediabunny/mp3-encoder` |
+| `video-to-mp3` | Extract MP3 audio (or lossless AAC M4A copy) from video | `mediabunny` + `@mediabunny/mp3-encoder` |
+| `video-converter` | Convert MOV, MKV, WebM, AVI, or MP4 to MP4 or WebM (Fast copy or Compatible) | `mediabunny` + `@mediabunny/mp3-encoder` |
+| `video-trimmer` | Trim video or audio to start/end timestamps in Fast or Exact mode | `mediabunny` + `@mediabunny/mp3-encoder` |
+| `video-to-gif` | Turn up to 15 s of video into an animated looping GIF | `mediabunny` `CanvasSink` + `gifenc` |
+| `audio-converter` | Convert WAV, FLAC, M4A, AAC, MP3, OGG, or video tracks to MP3, WAV, OGG, or M4A | `mediabunny` + `@mediabunny/mp3-encoder` |
+
+Total: 6 + 6 + 5 + 6 + 9 + 5 + 7 + 6 = **50 tool pages** (`61` static pages total including home, 8 categories, 50 tools, and `/licenses/`). If this list and `src/data/tools.ts` ever disagree, fix the registry to match this list and note it in STATUS.md.
 
 ## 9. Shared UX rules
 
@@ -217,6 +227,7 @@ Total: 6 + 6 + 5 + 6 + 9 + 5 + 7 = **44 tool pages**. If this list and `src/data
 | 05 | PDF part 1 | merge, jpg-to-pdf, pdf-to-jpg, split, rotate |
 | 06 | PDF part 2 | compress-pdf (research + build), sign-pdf |
 | 07 | Developer & text + cooking | Done (all 44 v1 tools live) |
-| 08 | v1 QA pass | Full test on desktop and phone over Wi-Fi, fix list |
+| 08 | v1 QA pass | Full test on desktop and phone over Wi-Fi, v1.0.0 released |
+| 09 | Video & Audio (v1.1) | 6 Mediabunny + gifenc tools across WebCodecs & lazy LAME MP3 encoder (50 tools total) |
 
 After each prompt: push to GitHub, Claude reviews (clone, build, test, read the diff), then gives a fix prompt if needed before the next build prompt.

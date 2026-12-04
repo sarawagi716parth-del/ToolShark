@@ -5,6 +5,7 @@ export interface FileDropzoneProps {
   multiple?: boolean;
   maxFiles?: number;
   maxFileSizeMB?: number;
+  largeFileWarningText?: string;
   currentCount?: number;
   helpText?: string;
   onFiles: (files: File[]) => void;
@@ -50,6 +51,7 @@ export default function FileDropzone({
   multiple = true,
   maxFiles = 20,
   maxFileSizeMB = 50,
+  largeFileWarningText = 'Large file, this may be slow on phones.',
   currentCount = 0,
   helpText,
   onFiles,
@@ -93,9 +95,7 @@ export default function FileDropzone({
         continue;
       }
       if (file.size > maxFileSizeMB * 1024 * 1024) {
-        nextWarnings.push(
-          `"${file.name}": Large file, this may be slow on phones.`
-        );
+        nextWarnings.push(`"${file.name}": ${largeFileWarningText}`);
       }
       accepted.push(file);
     }

@@ -32,9 +32,16 @@ describe('generate-third-party-notices', () => {
       'papaparse',
       'qrcode',
       'diff',
+      'mediabunny',
+      '@mediabunny/mp3-encoder',
+      'gifenc',
     ]) {
       expect(names.has(required), `missing ${required}`).toBe(true);
     }
+
+    const mp3Encoder = entries.find((e) => e.name === '@mediabunny/mp3-encoder');
+    expect(mp3Encoder?.licenseText).toContain('GNU LIBRARY GENERAL PUBLIC LICENSE');
+    expect(mp3Encoder?.licenseText).toContain('LAME');
 
     for (const excluded of BUILD_ONLY_DEPENDENCIES) {
       expect(names.has(excluded), `should exclude ${excluded}`).toBe(false);

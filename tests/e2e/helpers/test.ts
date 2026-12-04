@@ -20,8 +20,16 @@ export const test = base.extend({
     });
 
     page.on('requestfailed', (request) => {
+      const errorText = request.failure()?.errorText ?? 'failed';
+      if (
+        request.url().startsWith('blob:') &&
+        request.resourceType() === 'media' &&
+        errorText === 'net::ERR_ABORTED'
+      ) {
+        return;
+      }
       failedRequests.push(
-        `${request.method()} ${request.url()} (${request.failure()?.errorText ?? 'failed'})`
+        `${request.method()} ${request.url()} (${errorText})`
       );
     });
 

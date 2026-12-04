@@ -80,6 +80,10 @@ test('home footer links to /licenses/ and serves valid open-source notices', asy
   expect(noticesText).toContain('GNU LESSER GENERAL PUBLIC LICENSE');
   expect(noticesText).toContain('pdfjs-dist');
   expect(noticesText).toContain('Apache License');
+  expect(noticesText).toContain('mediabunny');
+  expect(noticesText).toContain('@mediabunny/mp3-encoder');
+  expect(noticesText).toContain('gifenc');
+  expect(noticesText).toContain('GNU LIBRARY GENERAL PUBLIC LICENSE');
 
   const gplRes = await page.request.get('/licenses/GPL-3.0.txt');
   expect(gplRes.status()).toBe(200);
@@ -88,7 +92,7 @@ test('home footer links to /licenses/ and serves valid open-source notices', asy
 test('Content Security Policy meta tag enforces local-only privacy directives', async ({
   page,
 }) => {
-  for (const route of ['/', '/pdf/compress-pdf/']) {
+  for (const route of ['/', '/pdf/compress-pdf/', '/video/video-trimmer/']) {
     await openPage(page, route);
     const cspContent = await page
       .locator('meta[http-equiv="content-security-policy"]')
@@ -97,6 +101,7 @@ test('Content Security Policy meta tag enforces local-only privacy directives', 
     expect(cspContent, `CSP meta missing on ${route}`).toBeTruthy();
     expect(cspContent).toContain("default-src 'self'");
     expect(cspContent).toContain("connect-src 'self' blob: data:");
+    expect(cspContent).toContain("media-src 'self' blob:");
     expect(cspContent).toContain("object-src 'none'");
     expect(cspContent).not.toContain('upgrade-insecure-requests');
     expect(cspContent).not.toContain("'unsafe-eval'");

@@ -8,10 +8,10 @@ import {
 } from './tools';
 
 describe('tools registry', () => {
-  it('has exactly 7 categories with unique slugs and non-empty fields', () => {
-    expect(categories).toHaveLength(7);
+  it('has exactly 8 categories with unique slugs and non-empty fields', () => {
+    expect(categories).toHaveLength(8);
     const slugs = new Set(categories.map((c) => c.slug));
-    expect(slugs.size).toBe(7);
+    expect(slugs.size).toBe(8);
     expect(getCategory('converters')).toBeUndefined();
     for (const cat of categories) {
       expect(cat.name.trim().length).toBeGreaterThan(0);
@@ -20,8 +20,8 @@ describe('tools registry', () => {
     }
   });
 
-  it('has exactly 44 tools', () => {
-    expect(tools).toHaveLength(44);
+  it('has exactly 50 tools', () => {
+    expect(tools).toHaveLength(50);
   });
 
   it('references valid categories for every tool', () => {
@@ -44,10 +44,10 @@ describe('tools registry', () => {
     }
   });
 
-  it('marks all 44 v1 tools across all 7 categories as live', () => {
+  it('marks all 50 tools across all 8 categories as live', () => {
     const liveTools = tools.filter((t) => t.status === 'live');
     const comingSoonTools = tools.filter((t) => t.status === 'coming-soon');
-    expect(liveTools).toHaveLength(44);
+    expect(liveTools).toHaveLength(50);
     expect(comingSoonTools).toHaveLength(0);
   });
 
@@ -62,6 +62,7 @@ describe('tools registry', () => {
     expect(getToolsByCategory('developer')).toHaveLength(9);
     expect(getToolsByCategory('image')).toHaveLength(5);
     expect(getToolsByCategory('pdf')).toHaveLength(7);
+    expect(getToolsByCategory('video')).toHaveLength(6);
     expect(getToolsByCategory('converters')).toHaveLength(0);
 
     expect(getTool('finance', 'emi-calculator')?.name).toBe('EMI Calculator');
@@ -73,5 +74,7 @@ describe('tools registry', () => {
       'Cooking Converter'
     );
     expect(getTool('pdf', 'merge-pdf')?.name).toBe('Merge PDF');
+    expect(getTool('video', 'video-compressor')?.name).toBe('Video Compressor');
+    expect(getTool('video', 'audio-converter')?.name).toBe('Audio Converter');
   });
 });

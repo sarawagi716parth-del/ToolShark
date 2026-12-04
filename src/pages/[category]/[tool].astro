@@ -44,6 +44,12 @@ import PdfToJpg from '../../components/tools/pdf/PdfToJpg';
 import RotatePdf from '../../components/tools/pdf/RotatePdf';
 import SignPdf from '../../components/tools/pdf/SignPdf';
 import SplitPdf from '../../components/tools/pdf/SplitPdf';
+import AudioConverter from '../../components/tools/video/AudioConverter';
+import VideoCompressor from '../../components/tools/video/VideoCompressor';
+import VideoConverter from '../../components/tools/video/VideoConverter';
+import VideoToGif from '../../components/tools/video/VideoToGif';
+import VideoToMp3 from '../../components/tools/video/VideoToMp3';
+import VideoTrimmer from '../../components/tools/video/VideoTrimmer';
 import { toolGuides } from '../../data/toolGuides';
 import {
   getCategory,
@@ -185,6 +191,12 @@ const guide = toolGuides[tool.slug];
         {tool.slug === 'split-pdf' && <SplitPdf client:load />}
         {tool.slug === 'rotate-pdf' && <RotatePdf client:load />}
         {tool.slug === 'sign-pdf' && <SignPdf client:load />}
+        {tool.slug === 'video-compressor' && <VideoCompressor client:load />}
+        {tool.slug === 'video-to-mp3' && <VideoToMp3 client:load />}
+        {tool.slug === 'video-converter' && <VideoConverter client:load />}
+        {tool.slug === 'video-trimmer' && <VideoTrimmer client:load />}
+        {tool.slug === 'video-to-gif' && <VideoToGif client:load />}
+        {tool.slug === 'audio-converter' && <AudioConverter client:load />}
 
         {isHealth && (
           <p class="mt-6 rounded-md bg-amber-50 border border-amber-200 px-3.5 py-2 text-sm text-amber-900">

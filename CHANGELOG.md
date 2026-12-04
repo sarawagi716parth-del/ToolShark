@@ -2,6 +2,18 @@
 
 All notable changes to ToolShark are documented in this file.
 
+## 1.1.0 (unreleased)
+
+### Added
+- **Video & Audio (`video`, 6 tools — 50 total live tools across 8 categories / 61 static pages):**
+  - `video-compressor`: Target MB presets (Discord 10 MB, WhatsApp 16 MB, Email 25 MB, custom target) and Quality tiers (`High`, `Medium`, `Low`) using browser WebCodecs (`H.264`/`avc`), target bitrate retry, already-under skip optimization, and lossless audio fallback (`AAC` / copy / lazy LAME `MP3`).
+  - `video-to-mp3`: Extract MP3 audio (`128`, `192`, `320 kbps`) via lazy LGPL-2.0 LAME WASM (`@mediabunny/mp3-encoder`) or zero-loss M4A stream copy when source audio is AAC.
+  - `video-converter`: Convert MOV, MKV, WebM, AVI, or MP4 to MP4 or WebM with Fast remux (zero re-encoding when compatible) or Most compatible transcoding.
+  - `video-trimmer`: Interactive `<video>`/`<audio>` `blob:` preview with `mm:ss.s` timestamp controls, `"Set start here"` / `"Set end here"` buttons, Fast keyframe trim, and Exact frame-accurate trim.
+  - `video-to-gif`: Frame-accurate `CanvasSink` + `gifenc` looping animated GIF89a export (5/10/15 fps, 240/320/480 px width, proportional even dimensions).
+  - `audio-converter`: Convert WAV, FLAC, M4A, AAC, MP3, OGG, or video tracks to MP3, WAV (`16-bit PCM`), OGG (`Opus`), or capability-gated M4A (`AAC`).
+- **CSP & Attribution:** Added `media-src 'self' blob:` to Astro CSP directives, extended `scripts/generate-third-party-notices.mjs` to include nested library licence directories (`licenses/lame/`), and documented Mediabunny (MPL-2.0) and LAME (LGPL-2.0) attributions on `/licenses/`.
+
 ## 1.0.0 (2026-12-04)
 
 Initial public release of ToolShark — **44 privacy-first, 100% client-side tools** across **7 categories** (`54` static pages total).

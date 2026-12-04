@@ -31,7 +31,7 @@ const canonicalHref = Astro.site
   <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 overflow-x-hidden">
     <header class="bg-white border-b border-slate-200">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <div class="flex items-center justify-between h-16 gap-4">
+        <div class="flex items-center justify-between min-h-16 py-2 gap-4">
           <a
             href="/"
             class="text-xl font-bold tracking-tight text-sky-700 hover:text-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 rounded"
@@ -48,7 +48,7 @@ const canonicalHref = Astro.site
                   href={href}
                   aria-current={isActive ? 'page' : undefined}
                   class:list={[
-                    'px-2.5 py-1.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600',
+                    'px-2 xl:px-2.5 py-1.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600',
                     isActive
                       ? 'bg-sky-50 text-sky-700'
                       : 'text-slate-600 hover:text-sky-700 hover:bg-slate-100',

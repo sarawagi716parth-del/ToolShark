@@ -80,6 +80,50 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </ul>
     </section>
 
+    <section aria-labelledby="lame-heading" class="rounded-xl border border-slate-200 bg-white p-5 space-y-3 shadow-xs">
+      <h2 id="lame-heading" class="text-lg font-semibold text-slate-900">
+        MP3 encoding (Mediabunny &amp; LAME — MPL-2.0 / LGPL-2.0)
+      </h2>
+      <p class="text-sm text-slate-700 leading-relaxed">
+        Audio and video tools that export MP3 files load{' '}
+        <code class="rounded bg-slate-100 px-1 py-0.5 text-xs">@mediabunny/mp3-encoder</code>{' '}
+        lazily on demand. That extension embeds an unmodified WebAssembly build
+        of <strong>LAME</strong>, licensed under the GNU Library General Public
+        License (LGPL-2.0), inside a separate MPL-2.0 module on top of{' '}
+        <code class="rounded bg-slate-100 px-1 py-0.5 text-xs">mediabunny</code>.
+      </p>
+      <ul class="list-disc pl-5 text-sm text-slate-700 space-y-1">
+        <li>
+          <a
+            href="/third-party-notices.txt"
+            class="text-sky-700 underline hover:text-sky-900"
+          >
+            View Mediabunny MPL-2.0 and LAME LGPL notices in third-party-notices.txt
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://github.com/Vanilagy/mediabunny/tree/v1.66.5"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-sky-700 underline hover:text-sky-900"
+          >
+            Mediabunny &amp; @mediabunny/mp3-encoder v1.66.5 source repository (GitHub)
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://lame.sourceforge.io/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-sky-700 underline hover:text-sky-900"
+          >
+            LAME MP3 encoder project website
+          </a>
+        </li>
+      </ul>
+    </section>
+
     <section aria-labelledby="fonts-heading" class="rounded-xl border border-slate-200 bg-white p-5 space-y-3 shadow-xs">
       <h2 id="fonts-heading" class="text-lg font-semibold text-slate-900">
         Signature handwriting fonts (SIL Open Font License 1.1)

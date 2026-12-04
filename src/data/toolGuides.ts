@@ -331,4 +331,56 @@ export const toolGuides: Record<string, ToolGuide> = {
       'Output values round up to 4 decimal places with trailing zeros trimmed (for example 1.5rem instead of 1.5000rem).',
     ],
   },
+  'video-compressor': {
+    howToUse:
+      'Drop an MP4, MOV, MKV, WebM, AVI, or M4V video, pick a quick target (Discord 10 MB, WhatsApp 16 MB, Email 25 MB, or a custom MB limit) or Quality preset, then click Compress video.',
+    goodToKnow: [
+      'Everything runs on your device using your browser’s hardware encoders (WebCodecs); your video is never uploaded.',
+      '1 MB equals 1,000,000 bytes so compressed files match Discord, WhatsApp, and email attachment limits.',
+      'If your video is already under the chosen target size, ToolShark leaves it untouched instead of re-encoding it.',
+    ],
+  },
+  'video-to-mp3': {
+    howToUse:
+      'Choose a video file, select MP3 quality (128, 192, or 320 kbps) — or M4A lossless copy when the source audio is AAC — and click Extract.',
+    goodToKnow: [
+      'Everything runs on your device; your video is never uploaded.',
+      'When your file already uses AAC sound, M4A extraction copies the audio track directly with zero quality loss.',
+    ],
+  },
+  'video-converter': {
+    howToUse:
+      'Drop a video, pick MP4 or WebM output, and choose Fast (keep quality) or Most compatible, then convert locally.',
+    goodToKnow: [
+      'Everything runs on your device; your video is never uploaded.',
+      'Fast mode remuxes compatible streams (such as H.264 MOV into MP4) without re-encoding, so quality stays identical.',
+      'Most compatible converts video to H.264 for MP4 or VP9 + Opus for WebM so clips play smoothly across devices.',
+    ],
+  },
+  'video-trimmer': {
+    howToUse:
+      'Load a video or audio file, preview it in the player, type Start and End timestamps (or click Set start here / Set end here), choose Fast or Exact mode, and trim.',
+    goodToKnow: [
+      'Everything runs on your device; your file is never uploaded.',
+      'Fast mode copies existing compressed data with zero quality loss, cutting cleanly on the nearest keyframe.',
+      'Exact mode re-encodes the clip so the cut matches your exact frame and timestamp.',
+    ],
+  },
+  'video-to-gif': {
+    howToUse:
+      'Drop a video, set the start time, length (up to 15 seconds), frame rate (5, 10, or 15 fps), and output width (240, 320, or 480 px), then create an animated looping GIF.',
+    goodToKnow: [
+      'Everything runs on your device; your video is never uploaded.',
+      'GIF files are uncompressed compared to modern MP4 video — keeping length short and width at 320 px keeps file sizes small.',
+    ],
+  },
+  'audio-converter': {
+    howToUse:
+      'Drop an audio file (WAV, FLAC, M4A, AAC, MP3, OGG) or video, choose MP3, WAV, OGG, or M4A plus bitrate, and convert locally.',
+    goodToKnow: [
+      'Everything runs on your device; your audio is never uploaded.',
+      'WAV exports uncompressed 16-bit PCM audio; MP3 and OGG compress audio at your chosen bitrate.',
+      'M4A output uses your browser’s AAC encoder and is automatically disabled on browsers without AAC encoding support.',
+    ],
+  },
 };

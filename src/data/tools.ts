@@ -5,7 +5,8 @@ export type CategorySlug =
   | 'everyday'
   | 'developer'
   | 'image'
-  | 'pdf';
+  | 'pdf'
+  | 'video';
 
 export interface Category {
   slug: CategorySlug;
@@ -67,6 +68,12 @@ export const categories: Category[] = [
     name: 'PDF',
     description: 'Compress, merge, split, rotate, convert, and sign PDF documents privately in your browser.',
     icon: '📄',
+  },
+  {
+    slug: 'video',
+    name: 'Video & Audio',
+    description: 'Compress video, extract MP3 audio, convert MP4 or WebM, trim clips, make GIFs, and convert audio locally.',
+    icon: '🎬',
   },
 ];
 
@@ -435,6 +442,56 @@ export const tools: Tool[] = [
     description: 'Draw, type, or upload a signature and place it onto any page of a PDF document.',
     status: 'live',
     keywords: ['pdf', 'sign', 'signature', 'document'],
+  },
+
+  // Video & Audio (6)
+  {
+    slug: 'video-compressor',
+    category: 'video',
+    name: 'Video Compressor',
+    description: 'Shrink MP4, MOV, MKV, or WebM videos to fit Discord, WhatsApp, email, or a custom MB limit.',
+    status: 'live',
+    keywords: ['video', 'compress', 'shrink', 'discord', 'whatsapp', 'mp4', 'size'],
+  },
+  {
+    slug: 'video-to-mp3',
+    category: 'video',
+    name: 'Video to MP3',
+    description: 'Extract audio from any video file as MP3 or lossless copied M4A directly in your browser.',
+    status: 'live',
+    keywords: ['video to mp3', 'extract audio', 'mp3', 'm4a', 'soundtrack'],
+  },
+  {
+    slug: 'video-converter',
+    category: 'video',
+    name: 'Video Converter',
+    description: 'Convert MOV, MKV, WebM, AVI, or MP4 between MP4 and WebM with fast stream copy or compatibility mode.',
+    status: 'live',
+    keywords: ['video converter', 'mov to mp4', 'mkv to mp4', 'webm to mp4', 'convert video'],
+  },
+  {
+    slug: 'video-trimmer',
+    category: 'video',
+    name: 'Video Trimmer',
+    description: 'Cut video or audio clips to your start and end timestamps with zero upload and fast or exact trimming.',
+    status: 'live',
+    keywords: ['video trimmer', 'trim video', 'cut clip', 'trim audio', 'split'],
+  },
+  {
+    slug: 'video-to-gif',
+    category: 'video',
+    name: 'Video to GIF',
+    description: 'Turn short video moments up to 15 seconds into looping animated GIFs at your chosen size and frame rate.',
+    status: 'live',
+    keywords: ['video to gif', 'gif maker', 'animated gif', 'mp4 to gif', 'webm to gif'],
+  },
+  {
+    slug: 'audio-converter',
+    category: 'video',
+    name: 'Audio Converter',
+    description: 'Convert WAV, FLAC, M4A, OGG, MP3, or video soundtracks to MP3, WAV, OGG, or M4A privately.',
+    status: 'live',
+    keywords: ['audio converter', 'flac to mp3', 'm4a to mp3', 'wav converter', 'ogg'],
   },
 ];
 

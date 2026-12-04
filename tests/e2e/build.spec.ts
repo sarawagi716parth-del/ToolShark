@@ -36,7 +36,7 @@ function matchTagContent(html: string, regex: RegExp): string | null {
 
 test('built pages have unique titles, descriptions, OG tags, icons, and robots.txt', async () => {
   const htmlFiles = await collectHtmlFiles(DIST_DIR);
-  expect(htmlFiles.length).toBe(54);
+  expect(htmlFiles.length).toBe(61);
 
   const titles = new Map<string, string>();
   const descriptions = new Map<string, string>();

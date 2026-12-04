@@ -42,6 +42,26 @@ function resolvePackageDir(pkgName, fromDir, rootDir) {
   return null;
 }
 
+function collectNestedLicenseFiles(dir, pkgDir) {
+  const results = [];
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (dir !== pkgDir || /^licen[cs]es?$/i.test(entry.name)) {
+        results.push(...collectNestedLicenseFiles(full, pkgDir));
+      }
+    } else if (entry.isFile() && dir !== pkgDir) {
+      const content = fs.readFileSync(full, 'utf8').trim();
+      if (content) {
+        const rel = path.relative(pkgDir, full).replaceAll('\\', '/');
+        results.push(`--- Additional notice (${rel}) ---\n\n${content}`);
+      }
+    }
+  }
+  return results.sort((a, b) => a.localeCompare(b));
+}
+
 function findMatchingFile(dir, pattern) {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
   const matches = entries
@@ -92,6 +112,12 @@ export function collectThirdPartyNotices(
       );
     }
 
+    const nestedLicenses = collectNestedLicenseFiles(pkgDir, pkgDir);
+    const fullLicenseText =
+      nestedLicenses.length > 0
+        ? `${licenseText}\n\n${nestedLicenses.join('\n\n')}`
+        : licenseText;
+
     const noticeFile = findMatchingFile(pkgDir, /^notice/i);
     const noticeText = noticeFile ? fs.readFileSync(noticeFile, 'utf8').trim() : '';
 
@@ -103,7 +129,7 @@ export function collectThirdPartyNotices(
           ? pkgJson.license
           : pkgJson.license?.type ?? 'See license text',
       repository: normalizeRepoUrl(pkgJson.repository),
-      licenseText,
+      licenseText: fullLicenseText,
       noticeText,
     });
 

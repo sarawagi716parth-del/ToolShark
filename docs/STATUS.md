@@ -1,9 +1,9 @@
 # Status
 
-Last updated: 2026-12-04 by Antigravity (Prompt 08 — v1.0.0)
+Last updated: 2026-12-05 by Antigravity (Prompt 09 — Video & Audio, v1.1)
 
 ## Current phase
-v1.0.0 released. **44 of 44** tools `live` across all 7 categories (`0` remaining `coming-soon`); `54` built pages total. All checks (`224` files, `0` errors), unit tests (`62` files, `219` tests), cross-browser Playwright E2E tests (`84` tests across Desktop Chromium, Mobile Chromium `360×800`, Firefox, and WebKit), and 3× Chromium stress tests (`162` runs, `0` flaky) pass cleanly.
+v1.1 in development (`main`). **50 of 50** tools `live` across **8 categories** (`0` remaining `coming-soon`); `61` built pages total. All type checks (`254` files, `0` errors, `0` warnings), unit tests (`67` files, `246` tests), static build (`61` pages), cross-browser Playwright E2E tests (`93` tests across Desktop Chromium, Mobile Chromium `360×800`, Firefox, and WebKit), and 3× Video & Audio stress tests (`27` runs, `0` flaky) pass cleanly.
 
 ## Build prompts
 | # | Prompt | Status |
@@ -20,6 +20,7 @@ v1.0.0 released. **44 of 44** tools `live` across all 7 categories (`0` remainin
 | 06b | Automated browser tests | Done |
 | 07 | Developer & text + cooking | Done |
 | 08 | v1 QA pass & v1.0.0 release | Done |
+| 09 | Video & Audio (v1.1) | Done (`50` live tools across `8` categories) |
 
 ## What was built (Prompt 04)
 - **Registry trim (Part A, `c78111c`):** Removed `converters` category and 13 cut tools; moved `color-converter` & `px-to-rem-converter` to `developer` and `cooking-converter` to `everyday` (`7` categories, `44` tools, `53` built pages).
@@ -159,7 +160,14 @@ v1.0.0 released. **44 of 44** tools `live` across all 7 categories (`0` remainin
   - **Part E (`v1.0.0`):** Bumped `package.json` to `1.0.0`, added `CHANGELOG.md`, reordered `docs/BACKLOG.md` into v1.1+ milestones, saved `docs/prompts/08-v1-qa-and-release.md`, and tagged `v1.0.0`.
   - **Final automated checks:** `npm run check` (`224` files: `0` errors, `0` warnings, `0` hints); `npm test` (`62` files, `219` tests passed); `npm run build` (`54` pages built); `npm run test:e2e` (`84 passed`, `0` failed, `0` skipped, `0` `test.fail` across `desktop`, `mobile`, `firefox`, `webkit`); `npm run test:e2e:stress -- --project=desktop --project=mobile` (`162 passed`, `0` failed, `0` flaky).
 
-## Live tools (44 of 44)
+- **Prompt 09 (Video & Audio category — v1.1):**
+  - **Engine & Dependencies:** Added `mediabunny@1.66.5` (MPL-2.0, hardware WebCodecs), lazy `@mediabunny/mp3-encoder@1.66.5` (MPL-2.0 wrapper + LGPL-2.0 LAME WASM), and `gifenc@1.0.3` (MIT); avoided GPL `ffmpeg.wasm`. Recorded choices in `docs/DECISIONS.md` (`D-022`).
+  - **Pure logic & worker (`src/lib/media/` & `src/workers/media.worker.ts`):** Added `time.ts`, `naming.ts`, `audioPlan.ts` (AAC -> compatible copy -> lazy LAME MP3 audio plan + `validateConversionResult` no-silent-drop guard), `compressPlan.ts`, `capabilities.ts`, `probe.ts`, `convert.ts` (including `inferReEncodedFlags` and `CanvasSink` + `gifenc` GIF generation), `mediaProcessor.ts`, sequential transferable `mediaWorkerClient.ts` with `AbortController` cancel & fallback, and `27` new Vitest tests (`5` new `.test.ts` files).
+  - **CSP & Licences:** Added `media-src 'self' blob:` to `astro.config.mjs` CSP directives, extended `scripts/generate-third-party-notices.mjs` to collect nested `licenses/` subdirectories (`@mediabunny/mp3-encoder/licenses/lame/{LICENSE,COPYING}`), added LAME + Mediabunny disclosure section to `src/pages/licenses.astro`, and verified in `thirdPartyNotices.test.ts` and `smoke.spec.ts`.
+  - **6 live Video & Audio tools (`src/components/tools/video/` & `src/components/ui/Media*.tsx`):** `video-compressor`, `video-to-mp3`, `video-converter`, `video-trimmer`, `video-to-gif`, and `audio-converter` wired into `src/data/tools.ts`, `src/data/toolGuides.ts`, and `src/pages/[category]/[tool].astro` (`8` categories, `50` live tools, `61` static pages).
+  - **Final automated checks:** `npm run check` (`254` files: `0` errors, `0` warnings, `4` deprecation hints); `npm test` (`67` files, `246` tests passed); `npm run build` (`61` pages built); `npm run test:e2e` (`93 passed`, `0` failed, `0` skipped across `desktop`, `mobile`, `firefox`, `webkit`, including `9` Chromium tests in `tests/e2e/video.spec.ts` + `tests/e2e/helpers/media.ts`, `links.spec.ts`, `a11y.spec.ts`, `build.spec.ts`, `smoke.spec.ts`); `npm run test:e2e:stress -- tests/e2e/video.spec.ts` (`27 passed`, `0` failed, `0` flaky). Visual check at `1280×800`, `1024×768`, and `360×740` confirmed clean single-row 8-category desktop nav, `/video/` grid, `/video/video-compressor/` mobile wrap with zero overflow, and `/licenses/` LAME disclosure (`0` console/network errors).
+
+## Live tools (50 of 50)
 - Finance (6): `emi-calculator`, `mortgage-calculator`, `compound-interest-calculator`, `salary-to-hourly`, `margin-markup-calculator`, `roi-calculator`
 - Math & Statistics (6): `percentage-calculator`, `grade-calculator`, `p-value-calculator`, `confidence-interval-calculator`, `sig-fig-calculator`, `standard-deviation-calculator`
 - Health & Fitness (5): `bmi-calculator`, `bmr-calculator`, `calorie-calculator`, `body-fat-calculator`, `due-date-calculator`
@@ -167,11 +175,13 @@ v1.0.0 released. **44 of 44** tools `live` across all 7 categories (`0` remainin
 - Developer & Text (9 of 9): `json-formatter`, `csv-to-json`, `qr-code-generator`, `word-counter`, `text-diff-checker`, `password-generator`, `base64-encoder-decoder`, `color-converter`, `px-to-rem-converter`
 - Image (5): `image-compressor`, `image-resizer`, `heic-to-jpg`, `image-converter`, `exif-remover`
 - PDF (7 of 7): `compress-pdf`, `merge-pdf`, `jpg-to-pdf`, `pdf-to-jpg`, `split-pdf`, `rotate-pdf`, `sign-pdf`
+- Video & Audio (6 of 6): `video-compressor`, `video-to-mp3`, `video-converter`, `video-trimmer`, `video-to-gif`, `audio-converter`
 
 ## Manual checks for you
-- Start `npm run start:lan` on your Windows PC, approve Windows Firewall access for Private networks, open the printed `Network` URL from a phone on the same Wi-Fi, and verify one image tool, one PDF tool, and one calculator load and download cleanly.
-- Spot-check a real camera-captured iPhone `.heic` photo on `/image/heic-to-jpg/` and scan a generated QR code (Wi-Fi, Contact, or UPI) with a physical phone camera.
-- Check GitHub Actions CI (`check-test-build` and `e2e`) on the `v1.0.0` commit/tag push to confirm green on GitHub.
+- Compress or convert a real portrait phone video (such as a 30-second iPhone or Android clip) on `/video/video-compressor/` or `/video/video-converter/`, and check audio sync and upright rotation in VLC or your OS media player.
+- Test `/video/` on an iPhone Safari and an Android Chrome browser over `npm run start:lan` to confirm WebCodecs capability detection and mobile memory handling.
+- Open `/video/audio-converter/` and verify whether **M4A (AAC)** is enabled (Chrome on Windows/macOS) or shows the disabled MP3 hint cleanly.
+- Check GitHub Actions CI (`check-test-build` and `e2e`) after this push to confirm green on GitHub.
 
 ## Known issues
 - Physical phone testing over Wi-Fi, real iPhone hardware `.heic` capture, and physical camera QR scanning cannot run automatically from the test harness (documented in "Manual checks for you" above). Note: headless Playwright WebKit on Windows (`WinCairo`) exhibits intermittent native disk-path `setInputFiles` / `Blob` handle drops, so WebKit E2E uploads use buffered `setInputFiles` and main-thread `<img>` decode fallback (`imageProcessor` / `workerClient`) is enabled for WebKit resilience.
