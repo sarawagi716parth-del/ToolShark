@@ -153,3 +153,48 @@ export function computeFitInsideRect(
 
   return { sx: 0, sy: 0, sw: srcW, sh: srcH, dx, dy, dw, dh };
 }
+
+export interface DownscaleStep {
+  width: number;
+  height: number;
+}
+
+/**
+ * Computes progressive 50% downscaling steps whenever an image is shrunk
+ * to less than half its source dimensions, ending at exact dstW x dstH.
+ */
+export function computeDownscaleSteps(
+  srcW: number,
+  srcH: number,
+  dstW: number,
+  dstH: number
+): DownscaleStep[] {
+  if (srcW <= 0 || srcH <= 0 || dstW <= 0 || dstH <= 0) {
+    throw new Error('Image dimensions must be greater than 0.');
+  }
+
+  const steps: DownscaleStep[] = [];
+  let currW = Math.round(srcW);
+  let currH = Math.round(srcH);
+  const targetW = Math.round(dstW);
+  const targetH = Math.round(dstH);
+
+  while (true) {
+    const nextW = Math.round(currW / 2);
+    const nextH = Math.round(currH / 2);
+    if (
+      nextW >= targetW &&
+      nextH >= targetH &&
+      (nextW > targetW || nextH > targetH)
+    ) {
+      steps.push({ width: nextW, height: nextH });
+      currW = nextW;
+      currH = nextH;
+    } else {
+      break;
+    }
+  }
+
+  steps.push({ width: targetW, height: targetH });
+  return steps;
+}

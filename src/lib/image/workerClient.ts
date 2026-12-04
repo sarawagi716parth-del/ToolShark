@@ -78,9 +78,16 @@ function dispatchToWorker(
 
     const handleError = () => {
       cleanup();
+      worker.terminate();
       sharedWorker = null;
       // Fallback to main thread if worker execution fails.
-      processImageOp(op, onProgress).then(resolve, reject);
+      processImageOp(op, onProgress).then(resolve, () => {
+        reject(
+          new Error(
+            "This image is too large for your device's memory. Try a smaller image or close other tabs."
+          )
+        );
+      });
     };
 
     worker.addEventListener('message', handleMessage);

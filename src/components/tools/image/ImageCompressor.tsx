@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { runImageJob } from '../../../lib/image/workerClient';
-import { renameWithExtension } from '../../../lib/shared/files';
+import { outputFilename } from '../../../lib/shared/files';
 import { parseNumber } from '../../../lib/shared/number';
 import FileDropzone from '../../ui/FileDropzone';
 import FileQueue from '../../ui/FileQueue';
@@ -57,7 +57,7 @@ export default function ImageCompressor() {
         updateItem(entry.id, {
           status: 'done',
           resultBlob: res.blob,
-          outputName: renameWithExtension(entry.file.name, ext),
+          outputName: outputFilename(entry.file.name, `${kb}kb`, ext),
           dimensions: `${res.width} x ${res.height} px`,
           resultSizeLabel: formatSiKbAndBytes(res.blob.size),
           note: res.note,

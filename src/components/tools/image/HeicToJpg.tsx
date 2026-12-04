@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { renameWithExtension } from '../../../lib/shared/files';
+import { outputFilename } from '../../../lib/shared/files';
 import FileDropzone from '../../ui/FileDropzone';
 import FileQueue from '../../ui/FileQueue';
 import SelectField from '../../ui/SelectField';
@@ -51,7 +51,7 @@ export default function HeicToJpg() {
         updateItem(entry.id, {
           status: 'done',
           resultBlob: blob,
-          outputName: renameWithExtension(entry.file.name, ext),
+          outputName: outputFilename(entry.file.name, '', ext),
         });
       } catch (err) {
         updateItem(entry.id, {

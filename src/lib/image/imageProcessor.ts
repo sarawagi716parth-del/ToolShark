@@ -1,9 +1,12 @@
 import {
   computeCropToFillRect,
+  computeDownscaleSteps,
   computeFitInsideRect,
   computePercentageDimensions,
+  type DrawRect,
   type ResizeFitMode,
 } from './resizeMath';
+import { stripJpegMetadata, stripPngMetadata } from './stripMetadata';
 import { findTargetSizeParams, isAlreadyUnderTarget } from './targetSize';
 
 export type OutputImageMime = 'image/jpeg' | 'image/png' | 'image/webp';
@@ -44,11 +47,14 @@ export interface ImageProcessResult {
   note?: string;
 }
 
+type AnyCanvas = OffscreenCanvas | HTMLCanvasElement;
+type AnyContext = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
+
 interface DecodedSource {
   width: number;
   height: number;
   drawTo: (
-    ctx: OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D,
+    ctx: AnyContext,
     sx: number,
     sy: number,
     sw: number,
@@ -59,6 +65,59 @@ interface DecodedSource {
     dh: number
   ) => void;
   close: () => void;
+}
+
+function createWorkingCanvas(width: number, height: number): {
+  canvas: AnyCanvas;
+  ctx: AnyContext;
+} {
+  if (typeof OffscreenCanvas !== 'undefined') {
+    const canvas = new OffscreenCanvas(width, height);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Could not initialize 2D canvas context.');
+    return { canvas, ctx };
+  }
+  if (typeof document !== 'undefined') {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Could not initialize 2D canvas context.');
+    return { canvas, ctx };
+  }
+  throw new Error('Canvas API is unavailable.');
+}
+
+function configureHighQualitySmoothing(ctx: AnyContext) {
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+}
+
+function releaseWorkingCanvas(canvas: AnyCanvas) {
+  canvas.width = 0;
+  canvas.height = 0;
+}
+
+async function canvasToBlob(
+  canvas: AnyCanvas,
+  outputMime: OutputImageMime,
+  quality: number | undefined
+): Promise<Blob> {
+  const q = outputMime === 'image/png' ? undefined : quality;
+  if (typeof OffscreenCanvas !== 'undefined' && canvas instanceof OffscreenCanvas) {
+    return canvas.convertToBlob({ type: outputMime, quality: q });
+  }
+  const htmlCanvas = canvas as HTMLCanvasElement;
+  return new Promise<Blob>((resolve, reject) => {
+    htmlCanvas.toBlob(
+      (b) => {
+        if (b) resolve(b);
+        else reject(new Error('Failed to encode image.'));
+      },
+      outputMime,
+      q
+    );
+  });
 }
 
 async function decodeImageSource(blob: Blob): Promise<DecodedSource> {
@@ -101,53 +160,107 @@ async function decodeImageSource(blob: Blob): Promise<DecodedSource> {
   throw new Error('Browser does not support decoding images.');
 }
 
-async function renderCanvasBlob(
-  width: number,
-  height: number,
+async function renderRectToBlob(
+  source: DecodedSource,
+  canvasWidth: number,
+  canvasHeight: number,
+  rect: DrawRect,
   outputMime: OutputImageMime,
   quality: number | undefined,
-  fillWhite: boolean,
-  draw: (ctx: OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D) => void
+  fillWhite: boolean
 ): Promise<Blob> {
-  if (typeof OffscreenCanvas !== 'undefined') {
-    const canvas = new OffscreenCanvas(width, height);
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Could not initialize 2D canvas context.');
-    if (fillWhite) {
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, width, height);
-    }
-    draw(ctx);
-    return canvas.convertToBlob({
-      type: outputMime,
-      quality: outputMime === 'image/png' ? undefined : quality,
-    });
+  const steps = computeDownscaleSteps(rect.sw, rect.sh, rect.dw, rect.dh);
+
+  const { canvas: finalCanvas, ctx: finalCtx } = createWorkingCanvas(
+    canvasWidth,
+    canvasHeight
+  );
+  configureHighQualitySmoothing(finalCtx);
+  if (fillWhite) {
+    finalCtx.fillStyle = '#ffffff';
+    finalCtx.fillRect(0, 0, canvasWidth, canvasHeight);
   }
 
-  if (typeof document !== 'undefined') {
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Could not initialize 2D canvas context.');
-    if (fillWhite) {
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, width, height);
+  if (steps.length === 1) {
+    source.drawTo(
+      finalCtx,
+      rect.sx,
+      rect.sy,
+      rect.sw,
+      rect.sh,
+      rect.dx,
+      rect.dy,
+      rect.dw,
+      rect.dh
+    );
+    try {
+      return await canvasToBlob(finalCanvas, outputMime, quality);
+    } finally {
+      releaseWorkingCanvas(finalCanvas);
     }
-    draw(ctx);
-    return new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(
-        (b) => {
-          if (b) resolve(b);
-          else reject(new Error('Failed to encode image.'));
-        },
-        outputMime,
-        outputMime === 'image/png' ? undefined : quality
+  }
+
+  let prevCanvas: AnyCanvas | null = null;
+  try {
+    // Draw intermediate halving steps (exclude final step which renders into finalCanvas).
+    for (let i = 0; i < steps.length - 1; i++) {
+      const step = steps[i];
+      const { canvas: stepCanvas, ctx: stepCtx } = createWorkingCanvas(
+        step.width,
+        step.height
       );
-    });
-  }
+      configureHighQualitySmoothing(stepCtx);
 
-  throw new Error('Canvas API is unavailable.');
+      if (i === 0) {
+        source.drawTo(
+          stepCtx,
+          rect.sx,
+          rect.sy,
+          rect.sw,
+          rect.sh,
+          0,
+          0,
+          step.width,
+          step.height
+        );
+      } else if (prevCanvas) {
+        stepCtx.drawImage(
+          prevCanvas,
+          0,
+          0,
+          prevCanvas.width,
+          prevCanvas.height,
+          0,
+          0,
+          step.width,
+          step.height
+        );
+        releaseWorkingCanvas(prevCanvas);
+      }
+      prevCanvas = stepCanvas;
+    }
+
+    if (prevCanvas) {
+      finalCtx.drawImage(
+        prevCanvas,
+        0,
+        0,
+        prevCanvas.width,
+        prevCanvas.height,
+        rect.dx,
+        rect.dy,
+        rect.dw,
+        rect.dh
+      );
+      releaseWorkingCanvas(prevCanvas);
+      prevCanvas = null;
+    }
+
+    return await canvasToBlob(finalCanvas, outputMime, quality);
+  } finally {
+    if (prevCanvas) releaseWorkingCanvas(prevCanvas);
+    releaseWorkingCanvas(finalCanvas);
+  }
 }
 
 export async function processImageOp(
@@ -161,31 +274,30 @@ export async function processImageOp(
     if (request.op === 'encode') {
       const quality = request.quality ?? 0.9;
       const fillWhite = request.outputMime === 'image/jpeg';
-      const blob = await renderCanvasBlob(
+      const blob = await renderRectToBlob(
+        source,
         source.width,
         source.height,
+        {
+          sx: 0,
+          sy: 0,
+          sw: source.width,
+          sh: source.height,
+          dx: 0,
+          dy: 0,
+          dw: source.width,
+          dh: source.height,
+        },
         request.outputMime,
         quality,
-        fillWhite,
-        (ctx) =>
-          source.drawTo(
-            ctx,
-            0,
-            0,
-            source.width,
-            source.height,
-            0,
-            0,
-            source.width,
-            source.height
-          )
+        fillWhite
       );
       onProgress?.(100);
       return { blob, width: source.width, height: source.height };
     }
 
     if (request.op === 'compressToTarget') {
-      const origMime = request.fileType || request.file.type || '';
+      const origMime = (request.fileType || request.file.type || '').toLowerCase();
       if (
         isAlreadyUnderTarget(
           request.file.size,
@@ -194,39 +306,96 @@ export async function processImageOp(
           request.targetKB
         )
       ) {
-        onProgress?.(100);
-        return {
-          blob: request.file,
-          width: source.width,
-          height: source.height,
-          note: `Already under ${request.targetKB} KB`,
-        };
+        let cleanedBlob: Blob | null = null;
+        if (origMime === 'image/jpeg') {
+          const bytes = new Uint8Array(await request.file.arrayBuffer());
+          const stripped = stripJpegMetadata(bytes).bytes;
+          const copy = new Uint8Array(stripped.byteLength);
+          copy.set(stripped);
+          cleanedBlob = new Blob([copy], { type: 'image/jpeg' });
+        } else if (origMime === 'image/png') {
+          const bytes = new Uint8Array(await request.file.arrayBuffer());
+          const stripped = stripPngMetadata(bytes);
+          const copy = new Uint8Array(stripped.byteLength);
+          copy.set(stripped);
+          cleanedBlob = new Blob([copy], { type: 'image/png' });
+        } else {
+          // Re-encode WebP at high quality to ensure metadata is stripped.
+          const candidate = await renderRectToBlob(
+            source,
+            source.width,
+            source.height,
+            {
+              sx: 0,
+              sy: 0,
+              sw: source.width,
+              sh: source.height,
+              dx: 0,
+              dy: 0,
+              dw: source.width,
+              dh: source.height,
+            },
+            request.outputMime,
+            0.95,
+            false
+          );
+          if (candidate.size <= request.targetKB * 1000) {
+            cleanedBlob = candidate;
+          }
+        }
+
+        if (cleanedBlob && cleanedBlob.size <= request.targetKB * 1000) {
+          onProgress?.(100);
+          return {
+            blob: cleanedBlob,
+            width: source.width,
+            height: source.height,
+            note: `Already under ${request.targetKB} KB (metadata removed)`,
+          };
+        }
       }
 
       const fillWhite = request.outputMime === 'image/jpeg';
-      let bestBlob: Blob | null = null;
-      let bestKey = '';
-      let bestWidth = source.width;
-      let bestHeight = source.height;
-      const cache = new Map<string, { blob: Blob; w: number; h: number }>();
+      const targetBytes = Math.floor(request.targetKB * 1000);
+      let bestMatch: {
+        blob: Blob;
+        w: number;
+        h: number;
+        scale: number;
+        quality: number;
+      } | null = null;
 
       const encodeAt = async (quality: number, scale: number) => {
-        const key = `${quality.toFixed(6)}|${scale.toFixed(6)}`;
-        const cached = cache.get(key);
-        if (cached) return cached.blob.size;
-
         const w = Math.max(1, Math.round(source.width * scale));
         const h = Math.max(1, Math.round(source.height * scale));
-        const blob = await renderCanvasBlob(
+        const blob = await renderRectToBlob(
+          source,
           w,
           h,
+          {
+            sx: 0,
+            sy: 0,
+            sw: source.width,
+            sh: source.height,
+            dx: 0,
+            dy: 0,
+            dw: w,
+            dh: h,
+          },
           request.outputMime,
           quality,
-          fillWhite,
-          (ctx) =>
-            source.drawTo(ctx, 0, 0, source.width, source.height, 0, 0, w, h)
+          fillWhite
         );
-        cache.set(key, { blob, w, h });
+        if (blob.size <= targetBytes) {
+          const isBetter =
+            bestMatch === null ||
+            scale > bestMatch.scale + 1e-9 ||
+            (Math.abs(scale - bestMatch.scale) <= 1e-9 &&
+              quality > bestMatch.quality);
+          if (isBetter) {
+            bestMatch = { blob, w, h, scale, quality };
+          }
+        }
         return blob.size;
       };
 
@@ -237,38 +406,41 @@ export async function processImageOp(
         encode: encodeAt,
       });
 
-      bestKey = `${winner.quality.toFixed(6)}|${winner.scale.toFixed(6)}`;
-      const hit = cache.get(bestKey);
-      if (hit) {
-        bestBlob = hit.blob;
-        bestWidth = hit.w;
-        bestHeight = hit.h;
-      } else {
-        bestWidth = Math.max(1, Math.round(source.width * winner.scale));
-        bestHeight = Math.max(1, Math.round(source.height * winner.scale));
-        bestBlob = await renderCanvasBlob(
-          bestWidth,
-          bestHeight,
+      const resolved = bestMatch as {
+        blob: Blob;
+        w: number;
+        h: number;
+        scale: number;
+        quality: number;
+      } | null;
+
+      if (!resolved) {
+        const fallbackW = Math.max(1, Math.round(source.width * winner.scale));
+        const fallbackH = Math.max(1, Math.round(source.height * winner.scale));
+        const blob = await renderRectToBlob(
+          source,
+          fallbackW,
+          fallbackH,
+          {
+            sx: 0,
+            sy: 0,
+            sw: source.width,
+            sh: source.height,
+            dx: 0,
+            dy: 0,
+            dw: fallbackW,
+            dh: fallbackH,
+          },
           request.outputMime,
           winner.quality,
-          fillWhite,
-          (ctx) =>
-            source.drawTo(
-              ctx,
-              0,
-              0,
-              source.width,
-              source.height,
-              0,
-              0,
-              bestWidth,
-              bestHeight
-            )
+          fillWhite
         );
+        onProgress?.(100);
+        return { blob, width: fallbackW, height: fallbackH };
       }
 
       onProgress?.(100);
-      return { blob: bestBlob, width: bestWidth, height: bestHeight };
+      return { blob: resolved.blob, width: resolved.w, height: resolved.h };
     }
 
     // op === 'resize'
@@ -296,36 +468,29 @@ export async function processImageOp(
       request.outputMime === 'image/jpeg' || request.fitMode === 'fit';
 
     if (!request.maxTargetKB) {
-      const blob = await renderCanvasBlob(
+      const blob = await renderRectToBlob(
+        source,
         targetW,
         targetH,
+        baseRect,
         request.outputMime,
         request.quality ?? 0.92,
-        fillWhite,
-        (ctx) =>
-          source.drawTo(
-            ctx,
-            baseRect.sx,
-            baseRect.sy,
-            baseRect.sw,
-            baseRect.sh,
-            baseRect.dx,
-            baseRect.dy,
-            baseRect.dw,
-            baseRect.dh
-          )
+        fillWhite
       );
       onProgress?.(100);
       return { blob, width: targetW, height: targetH };
     }
 
-    // With maxTargetKB set, reuse findTargetSizeParams on the resized geometry.
-    const cache = new Map<string, { blob: Blob; w: number; h: number }>();
-    const encodeResized = async (quality: number, scale: number) => {
-      const key = `${quality.toFixed(6)}|${scale.toFixed(6)}`;
-      const cached = cache.get(key);
-      if (cached) return cached.blob.size;
+    const targetBytes = Math.floor(request.maxTargetKB * 1000);
+    let bestMatch: {
+      blob: Blob;
+      w: number;
+      h: number;
+      scale: number;
+      quality: number;
+    } | null = null;
 
+    const encodeResized = async (quality: number, scale: number) => {
       const w = Math.max(1, Math.round(targetW * scale));
       const h = Math.max(1, Math.round(targetH * scale));
       const rect =
@@ -333,26 +498,25 @@ export async function processImageOp(
           ? computeCropToFillRect(source.width, source.height, w, h)
           : computeFitInsideRect(source.width, source.height, w, h);
 
-      const blob = await renderCanvasBlob(
+      const blob = await renderRectToBlob(
+        source,
         w,
         h,
+        rect,
         request.outputMime,
         quality,
-        fillWhite,
-        (ctx) =>
-          source.drawTo(
-            ctx,
-            rect.sx,
-            rect.sy,
-            rect.sw,
-            rect.sh,
-            rect.dx,
-            rect.dy,
-            rect.dw,
-            rect.dh
-          )
+        fillWhite
       );
-      cache.set(key, { blob, w, h });
+      if (blob.size <= targetBytes) {
+        const isBetter =
+          bestMatch === null ||
+          scale > bestMatch.scale + 1e-9 ||
+          (Math.abs(scale - bestMatch.scale) <= 1e-9 &&
+            quality > bestMatch.quality);
+        if (isBetter) {
+          bestMatch = { blob, w, h, scale, quality };
+        }
+      }
       return blob.size;
     };
 
@@ -363,18 +527,26 @@ export async function processImageOp(
       encode: encodeResized,
     });
 
-    const hit = cache.get(`${winner.quality.toFixed(6)}|${winner.scale.toFixed(6)}`);
-    if (!hit) {
+    const resolved = bestMatch as {
+      blob: Blob;
+      w: number;
+      h: number;
+      scale: number;
+      quality: number;
+    } | null;
+
+    if (!resolved) {
       throw new Error('Failed to retrieve resized output.');
     }
+
     onProgress?.(100);
     return {
-      blob: hit.blob,
-      width: hit.w,
-      height: hit.h,
+      blob: resolved.blob,
+      width: resolved.w,
+      height: resolved.h,
       note:
         winner.scale < 1
-          ? `Scaled down to ${hit.w}x${hit.h} px to fit under ${request.maxTargetKB} KB`
+          ? `Scaled down to ${resolved.w}x${resolved.h} px to fit under ${request.maxTargetKB} KB`
           : undefined,
     };
   } finally {

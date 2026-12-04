@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatBytes,
   makeZip,
+  outputFilename,
   percentSaved,
   renameWithExtension,
 } from './files';
@@ -29,6 +30,15 @@ describe('shared file helpers', () => {
     expect(renameWithExtension('my.photo.png', 'webp')).toBe('my.photo.webp');
     expect(renameWithExtension('photo', 'jpg')).toBe('photo.jpg');
     expect(renameWithExtension('photo.png', '.jpg')).toBe('photo.jpg');
+  });
+
+  it('builds clear output filenames with suffix and optional extension', () => {
+    expect(outputFilename('photo.jpg', '50kb', 'jpg')).toBe('photo-50kb.jpg');
+    expect(outputFilename('photo.jpg', '200x230', 'jpg')).toBe('photo-200x230.jpg');
+    expect(outputFilename('photo.jpg', 'clean')).toBe('photo-clean.jpg');
+    expect(outputFilename('photo.HEIC', '', 'jpg')).toBe('photo.jpg');
+    expect(outputFilename('my.photo.jpg', 'converted', 'jpg')).toBe('my.photo-converted.jpg');
+    expect(outputFilename('photo', 'clean')).toBe('photo-clean');
   });
 
   it('creates a valid ZIP and deduplicates duplicate names with -2, -3', async () => {

@@ -3,6 +3,7 @@ import {
   computeAspectLockedHeight,
   computeAspectLockedWidth,
   computeCropToFillRect,
+  computeDownscaleSteps,
   computeFitInsideRect,
   computePercentageDimensions,
 } from './resizeMath';
@@ -63,10 +64,29 @@ describe('resizeMath', () => {
     });
   });
 
+  it('computes progressive halving downscale steps', () => {
+    expect(computeDownscaleSteps(4000, 3000, 200, 150)).toEqual([
+      { width: 2000, height: 1500 },
+      { width: 1000, height: 750 },
+      { width: 500, height: 375 },
+      { width: 250, height: 188 },
+      { width: 200, height: 150 },
+    ]);
+
+    // When target is >= half of source, draws in a single step
+    expect(computeDownscaleSteps(1000, 800, 600, 480)).toEqual([
+      { width: 600, height: 480 },
+    ]);
+    expect(computeDownscaleSteps(1000, 800, 500, 400)).toEqual([
+      { width: 500, height: 400 },
+    ]);
+  });
+
   it('rejects non-positive inputs', () => {
     expect(() => computeAspectLockedHeight(0, 100, 50)).toThrow();
     expect(() => computePercentageDimensions(100, 100, 0)).toThrow();
     expect(() => computeCropToFillRect(100, 100, 0, 100)).toThrow();
     expect(() => computeFitInsideRect(100, 100, -1, 100)).toThrow();
+    expect(() => computeDownscaleSteps(0, 100, 50, 50)).toThrow();
   });
 });

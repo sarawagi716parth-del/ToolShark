@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { type OutputImageMime } from '../../../lib/image/imageProcessor';
 import { runImageJob } from '../../../lib/image/workerClient';
-import { renameWithExtension } from '../../../lib/shared/files';
+import { outputFilename } from '../../../lib/shared/files';
 import FileDropzone from '../../ui/FileDropzone';
 import FileQueue from '../../ui/FileQueue';
 import SelectField from '../../ui/SelectField';
@@ -76,10 +76,16 @@ export default function ImageConverter() {
           outputMime: mime,
           quality: mime === 'image/png' ? undefined : q,
         });
+        const lastDot = entry.file.name.lastIndexOf('.');
+        const origExt =
+          lastDot > 0 ? entry.file.name.slice(lastDot + 1).toLowerCase() : '';
+        const normalizedOrigExt = origExt === 'jpeg' ? 'jpg' : origExt;
+        const suffix = normalizedOrigExt === ext ? 'converted' : '';
+
         updateItem(entry.id, {
           status: 'done',
           resultBlob: res.blob,
-          outputName: renameWithExtension(entry.file.name, ext),
+          outputName: outputFilename(entry.file.name, suffix, ext),
           dimensions: `${res.width} x ${res.height} px`,
           note: isGifFile(entry.file)
             ? 'Converted first frame of GIF.'

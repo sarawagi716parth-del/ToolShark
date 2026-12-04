@@ -8,6 +8,7 @@ import {
   stripPngMetadata,
 } from '../../../lib/image/stripMetadata';
 import { runImageJob } from '../../../lib/image/workerClient';
+import { formatBytes, outputFilename } from '../../../lib/shared/files';
 import FileDropzone from '../../ui/FileDropzone';
 import FileQueue from '../../ui/FileQueue';
 import { useFileQueue } from '../../ui/useFileQueue';
@@ -15,6 +16,7 @@ import { useFileQueue } from '../../ui/useFileQueue';
 interface ExifInspectRecord {
   filename: string;
   before: ExifSummary;
+  trailingBytesRemoved: number;
   afterClean: boolean;
 }
 
@@ -42,9 +44,14 @@ export default function ExifRemover() {
       try {
         const before = await readExifSummary(entry.file);
         let cleanBlob: Blob;
-        let note: string | undefined;
+        let note: string;
+        let trailingBytesRemoved = 0;
 
         if (isJpeg(entry.file)) {
+          const bytes = new Uint8Array(await entry.file.arrayBuffer());
+          const stripped = stripJpegMetadata(bytes);
+          trailingBytesRemoved = stripped.trailingBytesRemoved;
+
           if (before.orientation !== null && before.orientation !== 1) {
             const reencoded = await runImageJob({
               op: 'encode',
@@ -56,12 +63,14 @@ export default function ExifRemover() {
             cleanBlob = reencoded.blob;
             note = `Photo had EXIF orientation ${before.orientation}; re-encoded upright so it will not appear rotated.`;
           } else {
-            const bytes = new Uint8Array(await entry.file.arrayBuffer());
-            const stripped = stripJpegMetadata(bytes);
-            const copy = new Uint8Array(stripped.byteLength);
-            copy.set(stripped);
+            const copy = new Uint8Array(stripped.bytes.byteLength);
+            copy.set(stripped.bytes);
             cleanBlob = new Blob([copy], { type: 'image/jpeg' });
             note = 'Losslessly stripped EXIF/XMP/IPTC/COM without re-encoding pixels.';
+          }
+
+          if (trailingBytesRemoved > 0) {
+            note += ` Also removed ${formatBytes(trailingBytesRemoved)} of extra data hidden after the image (for example a motion photo video or extra pictures).`;
           }
         } else if (isPng(entry.file)) {
           const bytes = new Uint8Array(await entry.file.arrayBuffer());
@@ -90,6 +99,7 @@ export default function ExifRemover() {
           [entry.id]: {
             filename: entry.file.name,
             before,
+            trailingBytesRemoved,
             afterClean,
           },
         }));
@@ -97,7 +107,7 @@ export default function ExifRemover() {
         updateItem(entry.id, {
           status: 'done',
           resultBlob: cleanBlob,
-          outputName: entry.file.name,
+          outputName: outputFilename(entry.file.name, 'clean'),
           note: `${note} ${
             afterClean ? 'Verified output: No metadata found.' : 'Warning: some tags could not be removed.'
           }`,
@@ -152,6 +162,7 @@ export default function ExifRemover() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {reportList.map(({ id, report }) => {
               const b = report.before;
+              const hasAnyBefore = b.hasMetadata || report.trailingBytesRemoved > 0;
               return (
                 <div
                   key={id}
@@ -183,7 +194,7 @@ export default function ExifRemover() {
                     </p>
                   )}
 
-                  {!b.hasMetadata ? (
+                  {!hasAnyBefore ? (
                     <p className="text-xs text-slate-600">
                       No metadata found in original file.
                     </p>
@@ -209,6 +220,14 @@ export default function ExifRemover() {
                       <dd className="text-slate-900 font-medium">
                         {b.otherTagCount}
                       </dd>
+                      {report.trailingBytesRemoved > 0 && (
+                        <>
+                          <dt className="text-slate-500">Extra embedded data</dt>
+                          <dd className="text-red-700 font-semibold">
+                            {formatBytes(report.trailingBytesRemoved)}
+                          </dd>
+                        </>
+                      )}
                     </dl>
                   )}
                 </div>

@@ -7,7 +7,7 @@ import {
 } from '../../../lib/image/resizeMath';
 import { type OutputImageMime } from '../../../lib/image/imageProcessor';
 import { runImageJob } from '../../../lib/image/workerClient';
-import { renameWithExtension } from '../../../lib/shared/files';
+import { outputFilename } from '../../../lib/shared/files';
 import { parseNumber } from '../../../lib/shared/number';
 import FileDropzone from '../../ui/FileDropzone';
 import FileQueue from '../../ui/FileQueue';
@@ -145,7 +145,7 @@ export default function ImageResizer() {
         updateItem(entry.id, {
           status: 'done',
           resultBlob: res.blob,
-          outputName: renameWithExtension(entry.file.name, ext),
+          outputName: outputFilename(entry.file.name, `${res.width}x${res.height}`, ext),
           dimensions: `${res.width} x ${res.height} px`,
           resultSizeLabel: `${(res.blob.size / 1000).toFixed(1)} KB (${res.blob.size.toLocaleString()} bytes)`,
           note: res.note,

@@ -51,6 +51,25 @@ export function renameWithExtension(filename: string, newExt: string): string {
   return `${filename}.${cleanExt}`;
 }
 
+/**
+ * Formats an output filename with an optional -suffix and optional replacement extension.
+ */
+export function outputFilename(
+  original: string,
+  suffix: string,
+  newExt?: string
+): string {
+  const lastSlash = Math.max(original.lastIndexOf('/'), original.lastIndexOf('\\'));
+  const lastDot = original.lastIndexOf('.');
+  const hasExt = lastDot > lastSlash + 1;
+  const stem = hasExt ? original.slice(0, lastDot) : original;
+  const origExt = hasExt ? original.slice(lastDot + 1) : '';
+  const resolvedExt = newExt ? newExt.trim().replace(/^\.+/, '') : origExt;
+  const cleanSuffix = suffix.trim().replace(/^-+/, '');
+  const taggedStem = cleanSuffix ? `${stem}-${cleanSuffix}` : stem;
+  return resolvedExt ? `${taggedStem}.${resolvedExt}` : taggedStem;
+}
+
 function deduplicateFilename(name: string, used: Set<string>): string {
   if (!used.has(name)) {
     used.add(name);
