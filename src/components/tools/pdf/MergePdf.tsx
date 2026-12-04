@@ -5,9 +5,11 @@ import {
   validatePdfFileSizes,
 } from '../../../lib/pdf/loadPdf';
 import { MAX_MERGE_FILES } from '../../../lib/pdf/merge';
+import { resolvePdfErrorMessage } from '../../../lib/pdf/pdfLockMessage';
 import { runPdfJob } from '../../../lib/pdf/pdfWorkerClient';
 import { formatBytes, triggerBlobDownload } from '../../../lib/shared/files';
 import FileDropzone from '../../ui/FileDropzone';
+import PdfErrorAlert from '../../ui/PdfErrorAlert';
 import SortableFileList, { type SortableFileEntry } from '../../ui/SortableFileList';
 
 interface MergeItem extends SortableFileEntry {
@@ -64,8 +66,11 @@ export default function MergePdf() {
           )
         );
       } catch (err) {
-        const msg =
-          err instanceof Error ? err.message : "This file doesn't look like a valid PDF.";
+        const msg = await resolvePdfErrorMessage(
+          err,
+          entry.file,
+          "This file doesn't look like a valid PDF."
+        );
         setItems((prev) =>
           prev.map((item) =>
             item.id === entry.id
@@ -158,14 +163,7 @@ export default function MergePdf() {
         onClearAll={handleClearAll}
       />
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
-        >
-          {error}
-        </div>
-      )}
+      {error && <PdfErrorAlert message={error} />}
 
       {items.length > 0 && (
         <div className="flex flex-wrap items-center gap-3">

@@ -3,6 +3,7 @@ import {
   PDF_LARGE_WARNING_MB,
   validatePdfFileSizes,
 } from '../../../lib/pdf/loadPdf';
+import { resolvePdfErrorMessage } from '../../../lib/pdf/pdfLockMessage';
 import { runPdfJob } from '../../../lib/pdf/pdfWorkerClient';
 import { normalizeRotation } from '../../../lib/pdf/rotate';
 import {
@@ -11,6 +12,7 @@ import {
   triggerBlobDownload,
 } from '../../../lib/shared/files';
 import FileDropzone from '../../ui/FileDropzone';
+import PdfErrorAlert from '../../ui/PdfErrorAlert';
 import PdfThumbnailGrid from '../../ui/PdfThumbnailGrid';
 
 export default function RotatePdf() {
@@ -88,7 +90,9 @@ export default function RotatePdf() {
       if (res.op !== 'rotate') throw new Error('Unexpected worker response.');
       setResultBlob(new Blob([res.data], { type: 'application/pdf' }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save rotated PDF.');
+      setError(
+        await resolvePdfErrorMessage(err, file, 'Failed to save rotated PDF.')
+      );
     } finally {
       setProcessing(false);
     }
@@ -204,14 +208,7 @@ export default function RotatePdf() {
         </div>
       )}
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
-        >
-          {error}
-        </div>
-      )}
+      {error && <PdfErrorAlert message={error} />}
 
       {resultBlob && (
         <section

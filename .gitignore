@@ -5,6 +5,10 @@ node_modules/
 dist/
 .astro/
 public/pdfjs/
+public/third-party-notices.txt
+
+# Manual QA fixtures
+qa-fixtures/
 
 # Environment variables
 .env

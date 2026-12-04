@@ -8,6 +8,7 @@ import {
   PDF_LARGE_WARNING_MB,
   validatePdfFileSizes,
 } from '../../../lib/pdf/loadPdf';
+import { resolvePdfErrorMessage } from '../../../lib/pdf/pdfLockMessage';
 import { runPdfJob } from '../../../lib/pdf/pdfWorkerClient';
 import {
   formatBytes,
@@ -17,6 +18,7 @@ import {
 } from '../../../lib/shared/files';
 import FileDropzone from '../../ui/FileDropzone';
 import NumberField from '../../ui/NumberField';
+import PdfErrorAlert from '../../ui/PdfErrorAlert';
 import SegmentedToggle from '../../ui/SegmentedToggle';
 
 const PRESET_TARGETS = [
@@ -92,7 +94,9 @@ export default function CompressPdf() {
       setResultBlob(new Blob([res.data], { type: 'application/pdf' }));
       setStats(res.result);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to compress PDF.');
+      setError(
+        await resolvePdfErrorMessage(err, file, 'Failed to compress PDF.')
+      );
     } finally {
       setProcessing(false);
       setProgressText(null);
@@ -247,14 +251,7 @@ export default function CompressPdf() {
         </div>
       )}
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
-        >
-          {error}
-        </div>
-      )}
+      {error && <PdfErrorAlert message={error} />}
 
       {resultBlob && stats && (
         <section

@@ -4,6 +4,7 @@ import {
   PDFDict,
   PDFDocument,
   PDFName,
+  PDFNull,
   PDFNumber,
   PDFRawStream,
   PDFRef,
@@ -11,10 +12,14 @@ import {
 } from 'pdf-lib';
 import { roundTo } from '../../shared/number';
 import { loadPdfDocument, sanitizePdfMetadata } from '../loadPdf';
+import {
+  decodeAscii85,
+  decodeAsciiHex,
+  decodeFlateStream,
+} from './filters';
 import { decodeFlateImage } from './flateDecode';
 import {
   COMPRESSION_LEVELS,
-  type CompressionPreset,
   type CompressPdfOptions,
   type CompressPdfResult,
   type DecodedRasterImage,
@@ -25,17 +30,20 @@ import {
 
 const MIN_RECOMPRESS_BYTES = 10 * 1024; // 10 KB
 
-interface ImageCandidate {
+type OuterFilterName = 'ASCII85Decode' | 'ASCIIHexDecode' | 'FlateDecode';
+type InnerFilterName = 'DCTDecode' | 'FlateDecode';
+
+interface PendingCandidate {
   ref: PDFRef;
-  originalStream: PDFRawStream;
-  filter: 'DCTDecode' | 'FlateDecode';
+  stream: PDFRawStream;
+  outerFilters: OuterFilterName[];
+  finalFilter: InnerFilterName;
   width: number;
   height: number;
   colors: 1 | 3;
   gray: boolean;
   predictor: number;
   columns: number;
-  decoded: DecodedRasterImage;
 }
 
 function recordSkip(skipReasons: Record<string, number>, reason: string): void {
@@ -47,27 +55,79 @@ function resolveNumber(doc: PDFDocument, val: unknown): number | null {
   return looked instanceof PDFNumber ? looked.asNumber() : null;
 }
 
-function unwrapFilterName(
+function canonicalFilterName(raw: string): string {
+  switch (raw) {
+    case 'A85':
+      return 'ASCII85Decode';
+    case 'AHx':
+      return 'ASCIIHexDecode';
+    case 'Fl':
+      return 'FlateDecode';
+    case 'DCT':
+      return 'DCTDecode';
+    default:
+      return raw;
+  }
+}
+
+function parseFilterChain(
   doc: PDFDocument,
   rawFilter: unknown
-): { name: string } | { skipReason: string } {
+): { filters: string[] } | { skipReason: string } {
   const looked = rawFilter instanceof PDFRef ? doc.context.lookup(rawFilter) : rawFilter;
   if (looked instanceof PDFName) {
-    return { name: looked.decodeText() };
+    return { filters: [canonicalFilterName(looked.decodeText())] };
   }
-  if (looked instanceof PDFArray) {
-    if (looked.size() === 0) {
-      return { skipReason: 'unsupported filter' };
+  if (looked instanceof PDFArray && looked.size() >= 1) {
+    const names: string[] = [];
+    for (let i = 0; i < looked.size(); i += 1) {
+      const entry = doc.context.lookup(looked.get(i));
+      if (!(entry instanceof PDFName)) {
+        return { skipReason: 'unsupported filter' };
+      }
+      names.push(canonicalFilterName(entry.decodeText()));
     }
-    if (looked.size() > 1) {
-      return { skipReason: 'multiple filters' };
-    }
-    const first = doc.context.lookup(looked.get(0));
-    if (first instanceof PDFName) {
-      return { name: first.decodeText() };
-    }
+    return { filters: names };
   }
   return { skipReason: 'unsupported filter' };
+}
+
+function extractAlignedDecodeParms(
+  doc: PDFDocument,
+  rawParms: unknown,
+  filterCount: number
+): Array<PDFDict | null> | { skipReason: string } {
+  const result = new Array<PDFDict | null>(filterCount).fill(null);
+  if (!rawParms) {
+    return result;
+  }
+  const looked = rawParms instanceof PDFRef ? doc.context.lookup(rawParms) : rawParms;
+  if (looked === PDFNull || looked === undefined) {
+    return result;
+  }
+  if (looked instanceof PDFDict) {
+    if (filterCount === 1) {
+      result[0] = looked;
+      return result;
+    }
+    // Single dict alongside a multi-filter chain: attach cautiously to first entry
+    result[0] = looked;
+    return result;
+  }
+  if (looked instanceof PDFArray) {
+    for (let i = 0; i < Math.min(looked.size(), filterCount); i += 1) {
+      const entry = doc.context.lookup(looked.get(i));
+      if (entry === undefined || entry === PDFNull) {
+        result[i] = null;
+      } else if (entry instanceof PDFDict) {
+        result[i] = entry;
+      } else {
+        return { skipReason: 'unsupported DecodeParms' };
+      }
+    }
+    return result;
+  }
+  return { skipReason: 'unsupported DecodeParms' };
 }
 
 function inspectColorSpace(
@@ -126,39 +186,29 @@ function isDefaultDecodeArray(
 
 function inspectFlateDecodeParms(
   doc: PDFDocument,
-  rawParms: unknown,
+  parmsDict: PDFDict | null,
   width: number,
   expectedColors: 1 | 3
 ): { predictor: number; columns: number } | { skipReason: string } {
-  if (!rawParms) {
+  if (!parmsDict) {
     return { predictor: 1, columns: width };
-  }
-  let looked = rawParms instanceof PDFRef ? doc.context.lookup(rawParms) : rawParms;
-  if (looked instanceof PDFArray) {
-    looked = looked.size() > 0 ? doc.context.lookup(looked.get(0)) : undefined;
-  }
-  if (!looked) {
-    return { predictor: 1, columns: width };
-  }
-  if (!(looked instanceof PDFDict)) {
-    return { skipReason: 'unsupported DecodeParms' };
   }
 
-  const bpc = resolveNumber(doc, looked.get(PDFName.of('BitsPerComponent')));
+  const bpc = resolveNumber(doc, parmsDict.get(PDFName.of('BitsPerComponent')));
   if (bpc !== null && bpc !== 8) {
     return { skipReason: 'unsupported bit depth' };
   }
-  const parmsColors = resolveNumber(doc, looked.get(PDFName.of('Colors')));
+  const parmsColors = resolveNumber(doc, parmsDict.get(PDFName.of('Colors')));
   if (parmsColors !== null && parmsColors !== expectedColors) {
     return { skipReason: 'unsupported DecodeParms colours' };
   }
 
-  const predictor = resolveNumber(doc, looked.get(PDFName.of('Predictor'))) ?? 1;
+  const predictor = resolveNumber(doc, parmsDict.get(PDFName.of('Predictor'))) ?? 1;
   if (predictor !== 1 && (predictor < 10 || predictor > 15)) {
     return { skipReason: 'unsupported Flate predictor' };
   }
 
-  const columns = resolveNumber(doc, looked.get(PDFName.of('Columns'))) ?? width;
+  const columns = resolveNumber(doc, parmsDict.get(PDFName.of('Columns'))) ?? width;
   if (!Number.isInteger(columns) || columns < width) {
     return { skipReason: 'unsupported Flate columns' };
   }
@@ -168,10 +218,10 @@ function inspectFlateDecodeParms(
 
 function applyEncodedImage(
   doc: PDFDocument,
-  candidate: ImageCandidate,
+  candidate: PendingCandidate,
   encoded: EncodedJpegResult
 ): void {
-  const newDict = candidate.originalStream.dict.clone(doc.context);
+  const newDict = candidate.stream.dict.clone(doc.context);
   newDict.set(PDFName.of('Filter'), PDFName.of('DCTDecode'));
   newDict.set(PDFName.of('Width'), PDFNumber.of(encoded.width));
   newDict.set(PDFName.of('Height'), PDFNumber.of(encoded.height));
@@ -190,57 +240,42 @@ function applyEncodedImage(
   doc.context.assign(candidate.ref, nextStream);
 }
 
-async function applyPresetAndSave(
-  doc: PDFDocument,
-  candidates: ReadonlyArray<ImageCandidate>,
-  preset: CompressionPreset,
-  codec: ImageCodec,
-  onProgress?: (current: number, total: number) => void
-): Promise<{ bytes: Uint8Array; recompressedCount: number; unchangedCount: number }> {
-  let recompressedCount = 0;
-  let unchangedCount = 0;
+async function decodeCandidateBitmap(
+  candidate: PendingCandidate,
+  codec: ImageCodec
+): Promise<DecodedRasterImage> {
+  let bytes = candidate.stream.contents;
 
-  for (let i = 0; i < candidates.length; i += 1) {
-    const candidate = candidates[i];
-    onProgress?.(i + 1, candidates.length);
-
-    const encoded = await codec.encodeJpeg(
-      candidate.decoded,
-      preset.maxDimension,
-      preset.quality
-    );
-
-    if (encoded.bytes.length < candidate.originalStream.contents.length) {
-      applyEncodedImage(doc, candidate, encoded);
-      recompressedCount += 1;
+  for (const filter of candidate.outerFilters) {
+    if (filter === 'ASCII85Decode') {
+      bytes = decodeAscii85(bytes);
+    } else if (filter === 'ASCIIHexDecode') {
+      bytes = decodeAsciiHex(bytes);
     } else {
-      doc.context.assign(candidate.ref, candidate.originalStream);
-      unchangedCount += 1;
+      bytes = decodeFlateStream(bytes);
     }
   }
 
-  sanitizePdfMetadata(doc, { keepTitle: false });
-  const saved = await doc.save({ useObjectStreams: true });
-  return { bytes: saved, recompressedCount, unchangedCount };
+  if (candidate.finalFilter === 'DCTDecode') {
+    return codec.decodeJpeg(bytes, candidate.gray);
+  }
+
+  const rgba = decodeFlateImage(
+    bytes,
+    candidate.width,
+    candidate.height,
+    candidate.colors,
+    candidate.predictor,
+    candidate.columns
+  );
+  return codec.decodeRgba(rgba, candidate.width, candidate.height, candidate.gray);
 }
 
-/**
- * Compresses a PDF by re-compressing eligible /DCTDecode and /FlateDecode images
- * using an injected ImageCodec (canvas in browser, mockable in unit tests).
- */
-export async function compressPdf(
-  inputBytes: Uint8Array | ArrayBuffer,
-  options: CompressPdfOptions,
-  codec: ImageCodec,
-  onProgress?: (current: number, total: number) => void
-): Promise<CompressPdfResult> {
-  const original =
-    inputBytes instanceof Uint8Array
-      ? inputBytes
-      : new Uint8Array(inputBytes);
-  const originalBytes = original.byteLength;
-  const doc = await loadPdfDocument(original);
-
+function validateAndCollectCandidates(doc: PDFDocument): {
+  pending: PendingCandidate[];
+  skippedCount: number;
+  skipReasons: Record<string, number>;
+} {
   // First pass: identify all streams referenced as /SMask by any image
   const sMaskRefs = new Set<PDFRef>();
   for (const [, obj] of doc.context.enumerateIndirectObjects()) {
@@ -253,20 +288,7 @@ export async function compressPdf(
     }
   }
 
-  // Second pass: collect eligible image metadata before decoding
-  interface PendingDecode {
-    ref: PDFRef;
-    stream: PDFRawStream;
-    filter: 'DCTDecode' | 'FlateDecode';
-    width: number;
-    height: number;
-    colors: 1 | 3;
-    gray: boolean;
-    predictor: number;
-    columns: number;
-  }
-
-  const pending: PendingDecode[] = [];
+  const pending: PendingCandidate[] = [];
   const skipReasons: Record<string, number> = {};
   let skippedCount = 0;
 
@@ -288,15 +310,69 @@ export async function compressPdf(
       continue;
     }
 
-    const filterInfo = unwrapFilterName(doc, obj.dict.get(PDFName.of('Filter')));
-    if ('skipReason' in filterInfo) {
+    // Colour-key transparency (/Mask as array) breaks with lossy JPEG compression
+    const maskVal = doc.context.lookup(obj.dict.get(PDFName.of('Mask')));
+    if (maskVal instanceof PDFArray) {
       skippedCount += 1;
-      recordSkip(skipReasons, filterInfo.skipReason);
+      recordSkip(skipReasons, 'colour-key transparency');
       continue;
     }
-    if (filterInfo.name !== 'DCTDecode' && filterInfo.name !== 'FlateDecode') {
+
+    const parsedFilters = parseFilterChain(doc, obj.dict.get(PDFName.of('Filter')));
+    if ('skipReason' in parsedFilters) {
       skippedCount += 1;
-      recordSkip(skipReasons, filterInfo.name);
+      recordSkip(skipReasons, parsedFilters.skipReason);
+      continue;
+    }
+
+    const filters = parsedFilters.filters;
+    const finalRaw = filters[filters.length - 1];
+    const outerRaw = filters.slice(0, -1);
+
+    if (finalRaw !== 'DCTDecode' && finalRaw !== 'FlateDecode') {
+      skippedCount += 1;
+      recordSkip(
+        skipReasons,
+        filters.length > 1 ? 'unsupported filter chain' : finalRaw
+      );
+      continue;
+    }
+
+    const validOuter = outerRaw.every(
+      (f): f is OuterFilterName =>
+        f === 'ASCII85Decode' || f === 'ASCIIHexDecode' || f === 'FlateDecode'
+    );
+    if (!validOuter) {
+      skippedCount += 1;
+      recordSkip(skipReasons, 'unsupported filter chain');
+      continue;
+    }
+
+    const alignedParms = extractAlignedDecodeParms(
+      doc,
+      obj.dict.get(PDFName.of('DecodeParms')),
+      filters.length
+    );
+    if ('skipReason' in alignedParms) {
+      skippedCount += 1;
+      recordSkip(skipReasons, alignedParms.skipReason);
+      continue;
+    }
+
+    // Check outer filters for any Predictor other than 1
+    let outerUnsupported = false;
+    for (let i = 0; i < outerRaw.length; i += 1) {
+      const parms = alignedParms[i];
+      if (!parms) continue;
+      const pred = resolveNumber(doc, parms.get(PDFName.of('Predictor')));
+      if (pred !== null && pred !== 1) {
+        outerUnsupported = true;
+        break;
+      }
+    }
+    if (outerUnsupported) {
+      skippedCount += 1;
+      recordSkip(skipReasons, 'unsupported filter chain');
       continue;
     }
 
@@ -343,10 +419,11 @@ export async function compressPdf(
 
     let predictor = 1;
     let columns = width;
-    if (filterInfo.name === 'FlateDecode') {
+    if (finalRaw === 'FlateDecode') {
+      const finalParms = alignedParms[filters.length - 1] ?? null;
       const parmsInfo = inspectFlateDecodeParms(
         doc,
-        obj.dict.get(PDFName.of('DecodeParms')),
+        finalParms,
         width,
         csInfo.colors
       );
@@ -362,7 +439,8 @@ export async function compressPdf(
     pending.push({
       ref,
       stream: obj,
-      filter: filterInfo.name,
+      outerFilters: outerRaw,
+      finalFilter: finalRaw,
       width,
       height,
       colors: csInfo.colors,
@@ -372,126 +450,185 @@ export async function compressPdf(
     });
   }
 
-  // Decode each candidate once so target-size ladder steps reuse the bitmap
-  const candidates: ImageCandidate[] = [];
-  try {
-    for (const item of pending) {
-      try {
-        let decoded: DecodedRasterImage;
-        if (item.filter === 'DCTDecode') {
-          decoded = await codec.decodeJpeg(item.stream.contents, item.gray);
-        } else {
-          const rgba = decodeFlateImage(
-            item.stream.contents,
-            item.width,
-            item.height,
-            item.colors,
-            item.predictor,
-            item.columns
-          );
-          decoded = await codec.decodeRgba(
-            rgba,
-            item.width,
-            item.height,
-            item.gray
-          );
-        }
-        candidates.push({
-          ref: item.ref,
-          originalStream: item.stream,
-          filter: item.filter,
-          width: item.width,
-          height: item.height,
-          colors: item.colors,
-          gray: item.gray,
-          predictor: item.predictor,
-          columns: item.columns,
-          decoded,
-        });
-      } catch {
-        skippedCount += 1;
-        recordSkip(skipReasons, 'decode failed');
-      }
-    }
+  return { pending, skippedCount, skipReasons };
+}
 
-    if (options.mode === 'level') {
-      const preset = COMPRESSION_LEVELS[options.level ?? 'recommended'];
-      const pass = await applyPresetAndSave(doc, candidates, preset, codec, onProgress);
+/**
+ * Compresses a PDF by re-compressing eligible image streams one decoded bitmap at a time
+ * so browser memory stays bounded regardless of page count.
+ */
+export async function compressPdf(
+  inputBytes: Uint8Array | ArrayBuffer,
+  options: CompressPdfOptions,
+  codec: ImageCodec,
+  onProgress?: (current: number, total: number) => void
+): Promise<CompressPdfResult> {
+  const original =
+    inputBytes instanceof Uint8Array
+      ? inputBytes
+      : new Uint8Array(inputBytes);
+  const originalBytes = original.byteLength;
+  const doc = await loadPdfDocument(original);
 
-      if (pass.bytes.length >= originalBytes) {
-        return {
-          bytes: original,
-          originalBytes,
-          compressedBytes: originalBytes,
-          recompressedCount: 0,
-          skippedCount,
-          skipReasons,
-          notice:
-            "This PDF is already well optimised. We couldn't make it smaller.",
-        };
-      }
-
-      return {
-        bytes: pass.bytes,
-        originalBytes,
-        compressedBytes: pass.bytes.length,
-        recompressedCount: pass.recompressedCount,
-        skippedCount,
-        skipReasons,
-      };
-    }
-
-    // Target size mode: walk ladder until compressed output <= targetKB * 1000
+  if (options.mode === 'target') {
     const targetKB = options.targetKB ?? 200;
     if (!Number.isFinite(targetKB) || targetKB <= 0) {
       throw new Error('Target size in KB must be greater than zero.');
     }
     const targetBytes = Math.round(targetKB * 1000);
-
-    let bestBytes: Uint8Array = original;
-    let bestRecompressed = 0;
-
-    for (const preset of TARGET_SIZE_LADDER) {
-      const pass = await applyPresetAndSave(
-        doc,
-        candidates,
-        preset,
-        codec,
-        onProgress
-      );
-
-      if (pass.bytes.length < bestBytes.length) {
-        bestBytes = pass.bytes;
-        bestRecompressed = pass.recompressedCount;
-      }
-
-      if (pass.bytes.length <= targetBytes) {
-        const finalIsOriginal = bestBytes === original;
-        return {
-          bytes: bestBytes,
-          originalBytes,
-          compressedBytes: bestBytes.length,
-          recompressedCount: finalIsOriginal ? 0 : pass.recompressedCount,
-          skippedCount,
-          skipReasons,
-        };
-      }
-    }
-
-    const smallestKB = roundTo(bestBytes.length / 1000, 1);
-    const targetDisplay = roundTo(targetKB, 1);
-    return {
-      bytes: bestBytes,
-      originalBytes,
-      compressedBytes: bestBytes.length,
-      recompressedCount: bestBytes === original ? 0 : bestRecompressed,
-      skippedCount,
-      skipReasons,
-      notice: `Couldn't get under ${targetDisplay} KB. Smallest possible: ${smallestKB} KB. This PDF has a lot of text or vector content that can't be shrunk further.`,
-    };
-  } finally {
-    for (const candidate of candidates) {
-      candidate.decoded.dispose();
+    if (originalBytes <= targetBytes) {
+      return {
+        bytes: original,
+        originalBytes,
+        compressedBytes: originalBytes,
+        recompressedCount: 0,
+        skippedCount: 0,
+        skipReasons: {},
+        notice: `Already under ${roundTo(targetKB, 1)} KB. No compression needed.`,
+      };
     }
   }
+
+  const { pending, skippedCount: initialSkipped, skipReasons } =
+    validateAndCollectCandidates(doc);
+  let skippedCount = initialSkipped;
+
+  if (options.mode === 'level') {
+    const preset = COMPRESSION_LEVELS[options.level ?? 'recommended'];
+    let recompressedCount = 0;
+
+    for (let i = 0; i < pending.length; i += 1) {
+      const candidate = pending[i];
+      onProgress?.(i + 1, pending.length);
+
+      let decoded: DecodedRasterImage | null = null;
+      try {
+        decoded = await decodeCandidateBitmap(candidate, codec);
+        const encoded = await codec.encodeJpeg(
+          decoded,
+          preset.maxDimension,
+          preset.quality
+        );
+        if (encoded.bytes.length < candidate.stream.contents.length) {
+          applyEncodedImage(doc, candidate, encoded);
+          recompressedCount += 1;
+        }
+      } catch {
+        skippedCount += 1;
+        recordSkip(skipReasons, 'decode failed');
+      } finally {
+        decoded?.dispose();
+      }
+    }
+
+    sanitizePdfMetadata(doc, { keepTitle: false });
+    const saved = await doc.save({ useObjectStreams: true });
+
+    if (saved.length >= originalBytes) {
+      return {
+        bytes: original,
+        originalBytes,
+        compressedBytes: originalBytes,
+        recompressedCount: 0,
+        skippedCount,
+        skipReasons,
+        notice:
+          "This PDF is already well optimised. We couldn't make it smaller.",
+      };
+    }
+
+    return {
+      bytes: saved,
+      originalBytes,
+      compressedBytes: saved.length,
+      recompressedCount,
+      skippedCount,
+      skipReasons,
+    };
+  }
+
+  // Target size mode: decode & encode all ladder steps one image at a time, then pick first fitting step
+  const targetKB = options.targetKB ?? 200;
+  const targetBytes = Math.round(targetKB * 1000);
+
+  interface PerImageLadder {
+    candidate: PendingCandidate;
+    byStep: Array<EncodedJpegResult | null>;
+  }
+  const imageLadders: PerImageLadder[] = [];
+
+  for (let i = 0; i < pending.length; i += 1) {
+    const candidate = pending[i];
+    onProgress?.(i + 1, pending.length);
+
+    let decoded: DecodedRasterImage | null = null;
+    try {
+      decoded = await decodeCandidateBitmap(candidate, codec);
+      const byStep: Array<EncodedJpegResult | null> = [];
+      for (const preset of TARGET_SIZE_LADDER) {
+        const encoded = await codec.encodeJpeg(
+          decoded,
+          preset.maxDimension,
+          preset.quality
+        );
+        byStep.push(
+          encoded.bytes.length < candidate.stream.contents.length ? encoded : null
+        );
+      }
+      imageLadders.push({ candidate, byStep });
+    } catch {
+      skippedCount += 1;
+      recordSkip(skipReasons, 'decode failed');
+    } finally {
+      decoded?.dispose();
+    }
+  }
+
+  let bestBytes: Uint8Array = original;
+  let bestRecompressed = 0;
+
+  for (let stepIdx = 0; stepIdx < TARGET_SIZE_LADDER.length; stepIdx += 1) {
+    let recompressedCount = 0;
+    for (const entry of imageLadders) {
+      const encoded = entry.byStep[stepIdx];
+      if (encoded) {
+        applyEncodedImage(doc, entry.candidate, encoded);
+        recompressedCount += 1;
+      } else {
+        doc.context.assign(entry.candidate.ref, entry.candidate.stream);
+      }
+    }
+
+    sanitizePdfMetadata(doc, { keepTitle: false });
+    const saved = await doc.save({ useObjectStreams: true });
+
+    if (saved.length < bestBytes.length) {
+      bestBytes = saved;
+      bestRecompressed = recompressedCount;
+    }
+
+    if (saved.length <= targetBytes) {
+      const isOriginal = bestBytes === original;
+      return {
+        bytes: bestBytes,
+        originalBytes,
+        compressedBytes: bestBytes.length,
+        recompressedCount: isOriginal ? 0 : recompressedCount,
+        skippedCount,
+        skipReasons,
+      };
+    }
+  }
+
+  const smallestKB = roundTo(bestBytes.length / 1000, 1);
+  const targetDisplay = roundTo(targetKB, 1);
+  return {
+    bytes: bestBytes,
+    originalBytes,
+    compressedBytes: bestBytes.length,
+    recompressedCount: bestBytes === original ? 0 : bestRecompressed,
+    skippedCount,
+    skipReasons,
+    notice: `Couldn't get under ${targetDisplay} KB. Smallest possible: ${smallestKB} KB. Try a larger target, or split the PDF and compress the parts separately.`,
+  };
 }

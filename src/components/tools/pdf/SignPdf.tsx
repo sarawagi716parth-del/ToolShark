@@ -9,6 +9,7 @@ import {
   type PdfRenderTaskHandle,
   renderPdfJsPage,
 } from '../../../lib/pdf/pdfjs';
+import { resolvePdfErrorMessage } from '../../../lib/pdf/pdfLockMessage';
 import { runPdfJob } from '../../../lib/pdf/pdfWorkerClient';
 import { formatSignatureDate } from '../../../lib/pdf/sign/signPdf';
 import {
@@ -18,6 +19,7 @@ import {
 } from '../../../lib/shared/files';
 import '../../../styles/signatureFonts.css';
 import FileDropzone from '../../ui/FileDropzone';
+import PdfErrorAlert from '../../ui/PdfErrorAlert';
 import PdfThumbnailGrid from '../../ui/PdfThumbnailGrid';
 import SignatureCreator, { type CreatedSignature } from './SignatureCreator';
 
@@ -432,7 +434,9 @@ export default function SignPdf() {
 
       setResultBlob(new Blob([res.data], { type: 'application/pdf' }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save signed PDF.');
+      setError(
+        await resolvePdfErrorMessage(err, file, 'Failed to save signed PDF.')
+      );
     } finally {
       setProcessing(false);
     }
@@ -674,14 +678,7 @@ export default function SignPdf() {
         </section>
       )}
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
-        >
-          {error}
-        </div>
-      )}
+      {error && <PdfErrorAlert message={error} />}
 
       <div
         role="note"

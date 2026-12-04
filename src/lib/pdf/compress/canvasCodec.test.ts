@@ -1,0 +1,26 @@
+import { describe, expect, it } from 'vitest';
+import { prepareJpegForDecode } from './canvasCodec';
+
+describe('prepareJpegForDecode', () => {
+  it('removes APP1 EXIF segment while leaving all remaining JPEG bytes unchanged', () => {
+    const soi = [0xff, 0xd8];
+    const app1 = [
+      0xff, 0xe1, 0x00, 0x0c, // APP1 length 12
+      0x45, 0x78, 0x69, 0x66, 0x00, 0x00, // "Exif\0\0"
+      0x01, 0x06, 0xaa, 0xbb,
+    ];
+    const dqtAndFrame = [
+      0xff, 0xdb, 0x00, 0x04, 0x11, 0x22, // DQT
+      0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x01, 0x00, 0x01, 0x01, 0x01, 0x11, 0x00, // SOF0
+      0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00, // SOS
+      0x12, 0x34, 0x56, // scan data
+      0xff, 0xd9, // EOI
+    ];
+
+    const input = new Uint8Array([...soi, ...app1, ...dqtAndFrame]);
+    const expected = new Uint8Array([...soi, ...dqtAndFrame]);
+    const actual = prepareJpegForDecode(input);
+
+    expect(actual).toEqual(expected);
+  });
+});

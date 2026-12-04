@@ -119,7 +119,15 @@ const canonicalHref = Astro.site
 
     <footer class="bg-white border-t border-slate-200 mt-auto">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-600">
-        <p class="font-medium text-slate-700">ToolShark</p>
+        <div class="flex flex-wrap items-center gap-4">
+          <p class="font-medium text-slate-700">ToolShark</p>
+          <a
+            href="/licenses/"
+            class="text-xs sm:text-sm text-slate-600 hover:text-sky-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 rounded"
+          >
+            Open-source licences
+          </a>
+        </div>
         <p class="inline-flex items-center gap-1.5 rounded-full bg-sky-50 border border-sky-200 px-3 py-1 text-xs sm:text-sm font-medium text-sky-800 text-center">
           100% private. Runs in your browser. Files never leave your device.
         </p>

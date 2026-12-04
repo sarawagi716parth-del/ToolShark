@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { formatBytes } from '../../lib/shared/files';
+import { PdfErrorText } from './PdfErrorAlert';
 
 export interface SortableFileEntry {
   id: string;
@@ -120,7 +121,7 @@ export default function SortableFileList({
                   </p>
                   {item.error && (
                     <p role="alert" className="text-xs font-medium text-red-600">
-                      {item.error}
+                      <PdfErrorText message={item.error} />
                     </p>
                   )}
                 </div>

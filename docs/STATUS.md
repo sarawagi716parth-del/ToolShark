@@ -1,9 +1,9 @@
 # Status
 
-Last updated: 2026-12-04 by Antigravity (Prompt 06)
+Last updated: 2026-12-04 by Antigravity (Prompt 06a)
 
 ## Current phase
-v1, Prompt 06 (PDF part 2) complete. `34` live tools across Finance, Math, Health, Everyday, Image, and PDF (PDF category 7 of 7 complete); `10` remaining `coming-soon`.
+v1, Prompt 06a (PDF review fixes) complete. `34` live tools across Finance, Math, Health, Everyday, Image, and PDF (PDF category 7 of 7 complete); `10` remaining `coming-soon`. `/licenses/` added (`54` built pages total).
 
 ## Build prompts
 | # | Prompt | Status |
@@ -16,6 +16,7 @@ v1, Prompt 06 (PDF part 2) complete. `34` live tools across Finance, Math, Healt
 | 04a | Review fixes | Done |
 | 05 | PDF part 1 | Done |
 | 06 | PDF part 2 | Done |
+| 06a | Review fixes | Done (Chrome `Shift+Esc` Task Manager memory footprint not measurable from Playwright sandbox; 1-image-at-a-time peak verified in unit tests and 10p/40p browser runs completed) |
 | 07 | Developer & text + cooking | Not started |
 | 08 | v1 QA pass | Not started |
 
@@ -119,6 +120,18 @@ v1, Prompt 06 (PDF part 2) complete. `34` live tools across Finance, Math, Healt
     - Signed Page 2 of `multi-page.pdf` (`311,098` bytes) and rotated `/Rotate 90` Page 2 of `rotated-p2.pdf` (`311,127` bytes) with drawn signature + `04 Dec 2026` date; visually inspected both downloaded PDFs and confirmed signature and date landed upright in the placed position.
     - Verified immediate `Next` click on `rotated-p2.pdf` renders rotated Page 2 (`1066x753` container) without blank stage, and verified `360x740` mobile touch drawing on `touch-action: none` canvas records strokes cleanly with `scrollDeltaY = 0` and zero horizontal overflow.
 
+- **Prompt 06a review fixes verification (`http://localhost:4321/`, 0 console errors, 0 external network requests):**
+  - **Unit tests & build:** `npm run check` (170 files, 0 errors/warnings/hints), `npm test` (50 files, 181 tests passing), and `npm run build` (`54 page(s) built`, including `/licenses/index.html`).
+  - **EXIF-safe decode + colour-key skip (`qa-fixtures/special.pdf`):** Compressed at `Recommended` (`9.5 MB → 3.9 MB`, `58.8% saved`, `4,124,224` bytes; summary: `2 images re-compressed · 3 skipped (1 CMYK colour, 1 colour-key transparency, 1 soft mask)`). Visually inspected `special-compressed_1.pdf`: top-left rectangle retains the red corner marker in the top-left (upright, not rotated), CMYK rectangle and colour-key/soft-mask circles are intact.
+  - **Filter chains (`qa-fixtures/scan_a85_chain.pdf`):** Compressed at `Recommended` (`1.7 MB → 693.2 KB`, `61.1% saved`, `709,830` bytes, `3 images re-compressed`). Visually inspected all 3 pages of `scan_a85_chain-compressed_1.pdf`: sharp and legible.
+  - **Metadata & XMP privacy (`qa-fixtures/text.pdf`, `4,497` B containing `Jane Secret`, `SecretTool`, `/Metadata`):**
+    - Target `500` KB on `/pdf/compress-pdf/` triggered quick-exit notice `"Already under 500 KB. No compression needed."` (`4.4 KB → 4.4 KB`).
+    - Target `1` KB produced `text-compressed_1.pdf` (`2,626` B) with notice `"Couldn't get under 1 KB. Smallest possible: 2.6 KB. Try a larger target, or split the PDF and compress the parts separately."`
+    - Downloaded `text-compressed_1.pdf` (`2,626` B), `text-rotated_1.pdf` (`2,628` B), and `text-signed_1.pdf` (`11,697` B); byte-scanning all 3 outputs in Node (`latin1`) confirmed zero occurrences of `"Jane Secret"`, `"SecretTool"`, or `"/Metadata"`.
+  - **One-image-at-a-time compression & 10-page vs 40-page checks:** Vitest unit test confirmed peak decoded bitmap count `maxAlive === 1` across both Level and Target modes. In Chromium (`1280x800`), synthetic 10-page (`scan-10p.pdf`, `2,481,188` B) and 40-page (`scan-40p.pdf`, `9,900,520` B) scanned PDFs compressed cleanly at `Recommended` (`2.4 MB → 1.1 MB`, `54.3% saved`, `716 ms`; `9.4 MB → 4.3 MB`, `54.3% saved`, `1,984 ms`) and at Target `500` KB (`2.4 MB → 476.4 KB`, `80.3% saved`; `9.4 MB → 1 MB`, `89.1% saved`, `6,743 ms`, with `"Smallest possible: 1080.1 KB"` notice).
+  - **Owner-locked vs user-password (`qa-fixtures/enc_owner.pdf` & `enc_user.pdf`):** Uploaded `enc_owner.pdf` across all 5 editing tools (`merge-pdf`, `compress-pdf`, `split-pdf`, `rotate-pdf`, `sign-pdf`): all showed `"This PDF is locked against editing by its creator. It opens without a password, but ToolShark can't change locked PDFs yet. You can still turn its pages into images with PDF to JPG."` linking to `/pdf/pdf-to-jpg/`. Uploaded `enc_user.pdf` on `merge-pdf`: showed `"This PDF is password-protected. Remove the password first, then try again."`. Uploaded `enc_owner.pdf` on `/pdf/pdf-to-jpg/`: converted cleanly to 5 JPG images (`1240 × 1754 px`).
+  - **Licences & mobile layout:** Verified footer `"Open-source licences"` link to `/licenses/`, `heic-to@1.6.7` LGPL-3.0 disclosure, `/third-party-notices.txt` (HTTP 200, 12 runtime packages including `heic-to` LGPL-3.0 and `pdfjs-dist` Apache-2.0), `/licenses/GPL-3.0.txt` (HTTP 200), and zero horizontal overflow at `360x740` across `/licenses/`, `/pdf/compress-pdf/`, and `/pdf/merge-pdf/`.
+
 ## Live tools (34)
 - Finance (6): `emi-calculator`, `mortgage-calculator`, `compound-interest-calculator`, `salary-to-hourly`, `margin-markup-calculator`, `roi-calculator`
 - Math & Statistics (6): `percentage-calculator`, `grade-calculator`, `p-value-calculator`, `confidence-interval-calculator`, `sig-fig-calculator`, `standard-deviation-calculator`
@@ -130,8 +143,10 @@ v1, Prompt 06 (PDF part 2) complete. `34` live tools across Finance, Math, Healt
 ## Known issues
 - `heic-to-jpg` (C3) could not be tested with a real iPhone `.heic` file here; only lazy-loading and invalid-file rejection were verified.
 - Physical phone testing over Wi-Fi (from Prompt 01) still needs manual verification on your device.
+- Prompt 06a desktop Chrome Task Manager (`Shift+Esc`, "Memory footprint" column) comparison between 10-page and 40-page scanned PDFs could not be measured from the sandboxed Playwright browser (`page.evaluate` and desktop Task Manager UI are unavailable there); `maxAlive === 1` bitmap bound was verified via Vitest and 10p/40p browser compressions completed cleanly.
 
 ## Review log
 - 2026-12-04, Claude reviewed prompts 01 and 02: check/test/build pass, 67 pages, headers correct on dev and preview, no external requests, distribution functions match SciPy (normal CDF error < 3e-8), browser smoke test of all 12 tools at 1280px and 360px clean. Issued fix prompt 02a (overflow showing 0, comma parsing, std dev separators, docs drift).
 - 2026-12-04, Claude reviewed prompts 03 and 04: check/test/build pass (119 tests, 53 pages), date tests pass in UTC-8, UTC+5:30 and UTC+14, age/working-days/weekday logic matches Python on 4,007 random date pairs, 0 npm vulnerabilities, all 27 live pages smoke-tested at 1280px and 360px with no errors or external requests, heic-to lazy-loads correctly. Real 12 MP photo compressed to 47,664 B (50 KB target) and 19,882 B (20 KB target). Issued fix prompt 04a (trailing-data privacy leak in EXIF remover, metadata kept on already-small files, compressor memory, downscale smoothing, output filenames, worker terminate).
 - 2026-12-04, Claude verified 04a: 124 tests pass, trailing motion-photo data now removed (5,034 B test trailer gone, output ends at EOI), smoothing, downscale steps and low-memory search present.
+- 2026-12-04, Claude reviewed prompts 05 and 06: 168 tests pass, 53 pages, 0 vulnerabilities, no AGPL; all 34 live pages smoke-tested at 1280px/360px with no errors or external requests. Signature placement verified exact and upright on rotation 0/90/180/270, a CropBox offset page and an unrestored-CTM page. JPG-to-PDF output has no EXIF/GPS and portrait photos are upright. PDF-to-JPG 12 pages at 150 DPI in 3.7 s. Compress: single-DCT scans 92% smaller (12 pages 33.8 MB to 2.7 MB, 40 pages 112.9 MB to 9 MB). Issued fix prompt 06a: EXIF rotation bug in compress, XMP metadata leak in rotate/sign/compress, compress memory growth (2.7 GB peak at 40 pages), filter-chain images skipped (0% on reportlab scans), colour-key halo, owner-locked PDF message, missing licence notices (incl. LGPL heic-to), two wording fixes.

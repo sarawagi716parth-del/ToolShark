@@ -1,4 +1,10 @@
-import { EncryptedPDFError, PDFDict, PDFDocument, PDFName } from 'pdf-lib';
+import {
+  EncryptedPDFError,
+  PDFDict,
+  PDFDocument,
+  PDFName,
+  PDFRef,
+} from 'pdf-lib';
 import { formatBytes } from '../shared/files';
 
 export const PDF_MAX_FILE_MB = 200;
@@ -80,6 +86,13 @@ export function sanitizePdfMetadata(
     if (!options.keepTitle) {
       existingInfo.delete(PDFName.of('Title'));
     }
+  }
+
+  // Strip catalog XMP /Metadata stream (often duplicates Author and CreatorTool)
+  const metadataRef = doc.catalog.get(PDFName.of('Metadata'));
+  doc.catalog.delete(PDFName.of('Metadata'));
+  if (metadataRef instanceof PDFRef) {
+    doc.context.delete(metadataRef);
   }
 
   if (options.keepTitle && options.title && options.title.trim()) {

@@ -230,7 +230,7 @@ export const toolGuides: Record<string, ToolGuide> = {
   },
   'compress-pdf': {
     howToUse:
-      'Choose a compression level (Light, Recommended, or Strong) or switch to Target size (such as under 200 KB), drop one PDF, and click Compress PDF. When finished, download your -compressed.pdf file.',
+      'Choose a compression level (Light, Recommended, or Strong) or switch to Target size (such as under 200 KB), drop one PDF, and click Compress PDF. When finished, download the compressed PDF (its name ends in -compressed.pdf).',
     goodToKnow: [
       'Works best on scanned PDFs and PDFs containing photos; text-only or vector PDFs shrink very little.',
       'Re-compressed images become JPEG, so very aggressive settings can soften tiny text in scans.',

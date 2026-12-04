@@ -1,3 +1,4 @@
+import { zlibSync } from 'fflate';
 import {
   PDFArray,
   PDFBool,
@@ -16,6 +17,32 @@ function makeFillBytes(len: number, seed: number): Uint8Array {
     b[i] = (seed + i * 17) & 0xff;
   }
   return b;
+}
+
+function encodeAscii85Simple(bytes: Uint8Array): Uint8Array {
+  const parts: string[] = [];
+  for (let i = 0; i < bytes.length; i += 4) {
+    const remaining = Math.min(4, bytes.length - i);
+    const val =
+      (((bytes[i] ?? 0) << 24) |
+        ((bytes[i + 1] ?? 0) << 16) |
+        ((bytes[i + 2] ?? 0) << 8) |
+        (bytes[i + 3] ?? 0)) >>>
+      0;
+    if (remaining === 4 && val === 0) {
+      parts.push('z');
+      continue;
+    }
+    const chars = new Array<string>(5);
+    let n = val;
+    for (let d = 4; d >= 0; d -= 1) {
+      chars[d] = String.fromCharCode((n % 85) + 33);
+      n = Math.floor(n / 85);
+    }
+    parts.push(chars.slice(0, remaining + 1).join(''));
+  }
+  parts.push('~>');
+  return new TextEncoder().encode(parts.join(''));
 }
 
 function registerImageStream(
@@ -40,17 +67,23 @@ function registerImageStream(
 
 function createFakeCodec(
   outputSizeFn: (quality: number, maxDimension: number, decoded: DecodedRasterImage) => number
-): ImageCodec & { decodeCount: number } {
+): ImageCodec & { decodeCount: number; maxAlive: number } {
+  let alive = 0;
   const codec = {
     decodeCount: 0,
+    maxAlive: 0,
     async decodeJpeg(bytes: Uint8Array, gray: boolean): Promise<DecodedRasterImage> {
       codec.decodeCount += 1;
+      alive += 1;
+      if (alive > codec.maxAlive) codec.maxAlive = alive;
       void bytes;
       return {
         width: 2400,
         height: 1800,
         gray,
-        dispose() {},
+        dispose() {
+          alive -= 1;
+        },
       };
     },
     async decodeRgba(
@@ -60,7 +93,16 @@ function createFakeCodec(
       gray: boolean
     ): Promise<DecodedRasterImage> {
       codec.decodeCount += 1;
-      return { width, height, gray, dispose() {} };
+      alive += 1;
+      if (alive > codec.maxAlive) codec.maxAlive = alive;
+      return {
+        width,
+        height,
+        gray,
+        dispose() {
+          alive -= 1;
+        },
+      };
     },
     async encodeJpeg(
       image: DecodedRasterImage,
@@ -224,16 +266,134 @@ describe('compressPdf', () => {
     );
 
     expect(codec.decodeCount).toBe(1);
+    expect(codec.maxAlive).toBe(1);
     expect(fitRes.compressedBytes).toBeLessThanOrEqual(50_000);
     expect(fitRes.notice).toBeUndefined();
 
-    // Unreachable 1 KB target -> exhausts ladder cleanly with smallest result message
+    // Quick exit when file is already under target
+    const quickRes = await compressPdf(
+      srcBytes,
+      { mode: 'target', targetKB: 500 },
+      codec
+    );
+    expect(quickRes.notice).toContain('Already under 500 KB');
+    expect(quickRes.bytes).toEqual(srcBytes);
+
+    // Unreachable 1 KB target -> exhausts ladder cleanly with updated message
     const tinyTargetRes = await compressPdf(
       srcBytes,
       { mode: 'target', targetKB: 1 },
       codec
     );
     expect(tinyTargetRes.notice).toContain("Couldn't get under 1 KB");
+    expect(tinyTargetRes.notice).toContain('split the PDF and compress the parts separately');
     expect(tinyTargetRes.compressedBytes).toBeLessThan(srcBytes.length);
+  });
+
+  it('keeps at most 1 decoded image alive in memory across multiple images in both modes', async () => {
+    const doc = await PDFDocument.create();
+    const refs = [1, 2, 3, 4].map((seed) =>
+      registerImageStream(doc, makeFillBytes(30_000, seed), {})
+    );
+    const page = doc.addPage([600, 800]);
+    page.node.set(
+      PDFName.of('Resources'),
+      doc.context.obj({
+        XObject: { I1: refs[0], I2: refs[1], I3: refs[2], I4: refs[3] },
+      })
+    );
+    const srcBytes = await doc.save();
+
+    const levelCodec = createFakeCodec(() => 4_000);
+    await compressPdf(srcBytes, { mode: 'level', level: 'recommended' }, levelCodec);
+    expect(levelCodec.decodeCount).toBe(4);
+    expect(levelCodec.maxAlive).toBe(1);
+
+    const targetCodec = createFakeCodec((q) => Math.round(q * 6_000));
+    await compressPdf(srcBytes, { mode: 'target', targetKB: 25 }, targetCodec);
+    expect(targetCodec.decodeCount).toBe(4);
+    expect(targetCodec.maxAlive).toBe(1);
+  });
+
+  it('decodes [/ASCII85Decode /DCTDecode] chains, skips outer Predictors, and skips colour-key /Mask arrays while keeping stencil /Mask streams', async () => {
+    const doc = await PDFDocument.create();
+
+    const rawJpg = makeFillBytes(20_000, 5);
+    const a85Jpg = encodeAscii85Simple(rawJpg);
+    const rChain = registerImageStream(doc, a85Jpg, {
+      Filter: ['ASCII85Decode', 'DCTDecode'],
+    });
+
+    const outerPredBytes = zlibSync(makeFillBytes(15_000, 6));
+    const rBadOuterPred = registerImageStream(doc, outerPredBytes, {
+      Filter: ['FlateDecode', 'DCTDecode'],
+      DecodeParms: [{ Predictor: 15 }, null],
+    });
+
+    const colourKeyBytes = makeFillBytes(20_000, 7);
+    const rColourKey = registerImageStream(doc, colourKeyBytes, {
+      Mask: [250, 255, 250, 255, 250, 255],
+    });
+
+    const stencilMaskBytes = makeFillBytes(5_000, 8);
+    const rStencilMask = registerImageStream(doc, stencilMaskBytes, {
+      ImageMask: true,
+      ColorSpace: 'DeviceGray',
+    });
+    const rWithStencil = registerImageStream(doc, makeFillBytes(25_000, 9), {
+      Mask: rStencilMask,
+    });
+
+    const page = doc.addPage([600, 800]);
+    page.node.set(
+      PDFName.of('Resources'),
+      doc.context.obj({
+        XObject: {
+          Chain: rChain,
+          Pred: rBadOuterPred,
+          CK: rColourKey,
+          St: rWithStencil,
+        },
+      })
+    );
+    const srcBytes = await doc.save();
+
+    let lastDecodedInputLength = 0;
+    const codec = createFakeCodec(() => 2_500);
+    const wrappedCodec: ImageCodec = {
+      ...codec,
+      async decodeJpeg(bytes, gray) {
+        lastDecodedInputLength = bytes.length;
+        return codec.decodeJpeg(bytes, gray);
+      },
+    };
+
+    const res = await compressPdf(
+      srcBytes,
+      { mode: 'level', level: 'recommended' },
+      wrappedCodec
+    );
+
+    expect(res.recompressedCount).toBe(2);
+    expect(res.skipReasons['colour-key transparency']).toBe(1);
+    expect(res.skipReasons['unsupported filter chain']).toBe(1);
+    expect(res.skipReasons['ImageMask']).toBe(1);
+    expect(lastDecodedInputLength).toBeGreaterThan(0);
+
+    const outDoc = await PDFDocument.load(res.bytes, { updateMetadata: false });
+    const outChain = outDoc.context.lookup(rChain) as PDFRawStream;
+    expect(outChain.contents.length).toBe(2_500);
+    expect(outChain.dict.get(PDFName.of('Filter'))).toEqual(PDFName.of('DCTDecode'));
+    expect(outChain.dict.get(PDFName.of('DecodeParms'))).toBeUndefined();
+
+    expect((outDoc.context.lookup(rBadOuterPred) as PDFRawStream).contents).toEqual(
+      outerPredBytes
+    );
+    expect((outDoc.context.lookup(rColourKey) as PDFRawStream).contents).toEqual(
+      colourKeyBytes
+    );
+    const outStencilParent = outDoc.context.lookup(rWithStencil) as PDFRawStream;
+    expect(outStencilParent.contents.length).toBe(2_500);
+    expect(outStencilParent.dict.get(PDFName.of('Mask'))).toEqual(rStencilMask);
   });
 });

@@ -15,6 +15,9 @@ Ideas and improvements that are NOT part of the current task. Anyone (human, Cla
 - Compound interest calculator only accepts whole years. Consider a Years/Months toggle.
 - Add an interactive cropping UI with drag handles for the Image Resizer (v1 uses centre crop-to-fill).
 - `src/pages/[category]/[tool].astro` imports every tool component (30 now, about 47 at the end of v1). If it gets hard to manage, split into one `<CategoryTools>` Astro component per category, each holding that category's imports and switch.
+- Edit owner-locked PDFs (evaluate `@cantoo/pdf-lib` decryption support).
+- Password entry for user-password PDFs in `pdf-to-jpg` (`pdf.js` supports passwords).
+- `compress-pdf` target mode: optional 'Convert to grayscale' step for document scans, to get under small limits like 200 KB more often.
 
 ## Cut from v1 on 2026-12-04 (may return later)
 - `length-converter`

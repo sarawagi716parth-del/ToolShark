@@ -1,9 +1,18 @@
 import { computeDownscaleSteps } from '../../image/resizeMath';
+import { stripJpegMetadata } from '../../image/stripMetadata';
 import type {
   DecodedRasterImage,
   EncodedJpegResult,
   ImageCodec,
 } from './types';
+
+/**
+ * Strips EXIF/APP1 (and other metadata segments) from a PDF JPEG stream before decoding
+ * so browsers never apply EXIF orientation or ICC profiles that PDF viewers ignore.
+ */
+export function prepareJpegForDecode(bytes: Uint8Array): Uint8Array {
+  return stripJpegMetadata(bytes).bytes;
+}
 
 interface CanvasBitmapHandle extends DecodedRasterImage {
   bitmap: ImageBitmap;
@@ -77,9 +86,13 @@ export function detectJpegComponentCount(bytes: Uint8Array): 1 | 3 {
 export function createBrowserImageCodec(): ImageCodec {
   return {
     async decodeJpeg(bytes: Uint8Array, gray: boolean): Promise<DecodedRasterImage> {
-      const copy = new Uint8Array(bytes.byteLength);
-      copy.set(bytes);
-      const bitmap = await createImageBitmap(new Blob([copy], { type: 'image/jpeg' }));
+      const prepared = prepareJpegForDecode(bytes);
+      const copy = new Uint8Array(prepared.byteLength);
+      copy.set(prepared);
+      const bitmap = await createImageBitmap(
+        new Blob([copy], { type: 'image/jpeg' }),
+        { colorSpaceConversion: 'none' }
+      );
       return {
         width: bitmap.width,
         height: bitmap.height,
@@ -100,7 +113,9 @@ export function createBrowserImageCodec(): ImageCodec {
       const safeRgba = new Uint8ClampedArray(rgba.byteLength);
       safeRgba.set(rgba);
       const imageData = new ImageData(safeRgba, width, height);
-      const bitmap = await createImageBitmap(imageData);
+      const bitmap = await createImageBitmap(imageData, {
+        colorSpaceConversion: 'none',
+      });
       return {
         width: bitmap.width,
         height: bitmap.height,

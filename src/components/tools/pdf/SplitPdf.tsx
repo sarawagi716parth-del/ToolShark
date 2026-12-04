@@ -8,6 +8,7 @@ import {
   parsePageRanges,
   parseRangeGroups,
 } from '../../../lib/pdf/pageRanges';
+import { resolvePdfErrorMessage } from '../../../lib/pdf/pdfLockMessage';
 import { runPdfJob } from '../../../lib/pdf/pdfWorkerClient';
 import {
   buildEveryNGroups,
@@ -22,6 +23,7 @@ import {
 } from '../../../lib/shared/files';
 import FileDropzone from '../../ui/FileDropzone';
 import NumberField from '../../ui/NumberField';
+import PdfErrorAlert from '../../ui/PdfErrorAlert';
 import PdfThumbnailGrid from '../../ui/PdfThumbnailGrid';
 import SelectField from '../../ui/SelectField';
 
@@ -195,7 +197,7 @@ export default function SplitPdf() {
       });
       setOutputs(nextOutputs);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to split PDF.');
+      setError(await resolvePdfErrorMessage(err, file, 'Failed to split PDF.'));
     } finally {
       setProcessing(false);
     }
@@ -357,12 +359,7 @@ export default function SplitPdf() {
       )}
 
       {(liveError || error) && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
-        >
-          {error ?? liveError}
-        </div>
+        <PdfErrorAlert message={(error ?? liveError)!} />
       )}
 
       {outputs.length > 0 && (

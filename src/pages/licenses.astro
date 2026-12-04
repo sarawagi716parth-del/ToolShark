@@ -1,0 +1,122 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Open-source licences — ToolShark"
+  description="Open-source software and font licences for libraries distributed with ToolShark."
+>
+  <article class="max-w-3xl space-y-8">
+    <header class="space-y-2">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+        Open-source licences
+      </h1>
+      <p class="text-base text-slate-600 leading-relaxed">
+        ToolShark is built with open-source software running locally in your
+        browser. Full licence and copyright notices for every runtime library
+        shipped with this site are available in{' '}
+        <a
+          href="/third-party-notices.txt"
+          class="font-medium text-sky-700 underline hover:text-sky-900 focus-visible:outline-2 focus-visible:outline-sky-600 rounded"
+        >
+          third-party-notices.txt
+        </a>
+        .
+      </p>
+    </header>
+
+    <section aria-labelledby="lgpl-heading" class="rounded-xl border border-slate-200 bg-white p-5 space-y-3 shadow-xs">
+      <h2 id="lgpl-heading" class="text-lg font-semibold text-slate-900">
+        HEIC / HEIF decoding (<code class="font-mono text-sm">heic-to</code> &amp;{' '}
+        <code class="font-mono text-sm">libheif</code>)
+      </h2>
+      <p class="text-sm text-slate-700 leading-relaxed">
+        Client-side HEIC/HEIF conversion uses{' '}
+        <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">heic-to</code>{' '}
+        (<code class="font-mono text-xs">1.6.7</code>), which is licensed under
+        the <strong>GNU Lesser General Public License v3.0 (LGPL-3.0)</strong>{' '}
+        and includes the <code class="font-mono text-xs">libheif</code> library
+        and its HEVC decoder (also LGPL-licensed). It is distributed and loaded
+        lazily as a separate, unmodified script chunk only when you use the HEIC
+        to JPG tool.
+      </p>
+      <ul class="list-disc pl-5 text-sm text-slate-700 space-y-1">
+        <li>
+          <a
+            href="/third-party-notices.txt"
+            class="text-sky-700 underline hover:text-sky-900"
+          >
+            View LGPL-3.0 notice in third-party-notices.txt
+          </a>
+        </li>
+        <li>
+          <a
+            href="/licenses/GPL-3.0.txt"
+            class="text-sky-700 underline hover:text-sky-900"
+          >
+            Download full GPL-3.0 licence text (GPL-3.0.txt)
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://github.com/hoppergee/heic-to/tree/v1.6.7"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-sky-700 underline hover:text-sky-900"
+          >
+            heic-to v1.6.7 source repository (GitHub)
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://github.com/strukturag/libheif"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-sky-700 underline hover:text-sky-900"
+          >
+            libheif source repository (GitHub)
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="fonts-heading" class="rounded-xl border border-slate-200 bg-white p-5 space-y-3 shadow-xs">
+      <h2 id="fonts-heading" class="text-lg font-semibold text-slate-900">
+        Signature handwriting fonts (SIL Open Font License 1.1)
+      </h2>
+      <p class="text-sm text-slate-700 leading-relaxed">
+        The typed-signature tool serves three SIL OFL 1.1 fonts locally from
+        this site so no browser requests are made to external font CDNs:
+      </p>
+      <ul class="list-disc pl-5 text-sm text-slate-700 space-y-1">
+        <li>
+          <strong>Dancing Script</strong> —{' '}
+          <a
+            href="/fonts/dancing-script-OFL.txt"
+            class="text-sky-700 underline hover:text-sky-900"
+          >
+            dancing-script-OFL.txt
+          </a>
+        </li>
+        <li>
+          <strong>Great Vibes</strong> —{' '}
+          <a
+            href="/fonts/great-vibes-OFL.txt"
+            class="text-sky-700 underline hover:text-sky-900"
+          >
+            great-vibes-OFL.txt
+          </a>
+        </li>
+        <li>
+          <strong>Caveat</strong> —{' '}
+          <a
+            href="/fonts/caveat-OFL.txt"
+            class="text-sky-700 underline hover:text-sky-900"
+          >
+            caveat-OFL.txt
+          </a>
+        </li>
+      </ul>
+    </section>
+  </article>
+</BaseLayout>

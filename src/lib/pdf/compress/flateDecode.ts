@@ -1,12 +1,4 @@
-import { inflateSync, unzlibSync } from 'fflate';
-
-function decompressFlateBytes(bytes: Uint8Array): Uint8Array {
-  try {
-    return unzlibSync(bytes);
-  } catch {
-    return inflateSync(bytes);
-  }
-}
+import { decodeFlateStream } from './filters';
 
 function paethPredictor(a: number, b: number, c: number): number {
   const p = a + b - c;
@@ -112,7 +104,7 @@ export function decodeFlateImage(
     throw new Error(`Unsupported Flate predictor (${predictor}).`);
   }
 
-  const raw = decompressFlateBytes(bytes);
+  const raw = decodeFlateStream(bytes);
   const rgba = new Uint8ClampedArray(width * height * 4);
   const rowPixelBytes = columns * colors;
 
