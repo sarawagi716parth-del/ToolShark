@@ -9,12 +9,20 @@ export type PdfWorkerRequestMessage = PdfWorkerOp & {
 };
 
 export type PdfWorkerResponseMessage =
+  | {
+      id: string;
+      type: 'progress';
+      current: number;
+      total: number;
+    }
   | ({
       id: string;
+      type?: 'result';
       ok: true;
     } & PdfProcessResult)
   | {
       id: string;
+      type?: 'result';
       ok: false;
       error: string;
     };
@@ -29,9 +37,18 @@ function collectResultTransferables(res: PdfProcessResult): Transferable[] {
 self.onmessage = async (event: MessageEvent<PdfWorkerRequestMessage>) => {
   const payload = event.data;
   try {
-    const result = await processPdfOp(payload);
+    const result = await processPdfOp(payload, (current, total) => {
+      const progressMsg: PdfWorkerResponseMessage = {
+        id: payload.id,
+        type: 'progress',
+        current,
+        total,
+      };
+      self.postMessage(progressMsg);
+    });
     const done: PdfWorkerResponseMessage = {
       id: payload.id,
+      type: 'result',
       ok: true,
       ...result,
     };
@@ -43,6 +60,7 @@ self.onmessage = async (event: MessageEvent<PdfWorkerRequestMessage>) => {
   } catch (err) {
     const failed: PdfWorkerResponseMessage = {
       id: payload.id,
+      type: 'result',
       ok: false,
       error: err instanceof Error ? err.message : 'PDF processing failed.',
     };

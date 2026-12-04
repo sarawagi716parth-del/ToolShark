@@ -1,9 +1,9 @@
 # Status
 
-Last updated: 2026-12-04 by Antigravity (Prompt 05)
+Last updated: 2026-12-04 by Antigravity (Prompt 06)
 
 ## Current phase
-v1, Prompt 05 (PDF part 1) complete. `32` live tools across Finance, Math, Health, Everyday, Image, and PDF; `12` remaining `coming-soon`.
+v1, Prompt 06 (PDF part 2) complete. `34` live tools across Finance, Math, Health, Everyday, Image, and PDF (PDF category 7 of 7 complete); `10` remaining `coming-soon`.
 
 ## Build prompts
 | # | Prompt | Status |
@@ -15,7 +15,7 @@ v1, Prompt 05 (PDF part 1) complete. `32` live tools across Finance, Math, Healt
 | 04 | Trim + Image | Done (C3 real `.heic` conversion skipped — no `.heic` sample file available) |
 | 04a | Review fixes | Done |
 | 05 | PDF part 1 | Done |
-| 06 | PDF part 2 | Not started |
+| 06 | PDF part 2 | Done |
 | 07 | Developer & text + cooking | Not started |
 | 08 | v1 QA pass | Not started |
 
@@ -90,13 +90,42 @@ v1, Prompt 05 (PDF part 1) complete. `32` live tools across Finance, Math, Healt
   - `split-pdf`: opened 56-page `document.pdf` (`large-56p.pdf`) without freezing (10 initial thumbnails rendered, middle pages skipped until scrolled to bottom -> 19 rendered); synced thumbnail selection with `"Pages to extract"` (`1-2, 4`) on `text-report.pdf` to produce `text-report-pages-1-2_4.pdf` (`252,408` bytes, `3` pages, preserved source `Title` and `Producer: ToolShark`); verified `Every N = 3` split (`3, 3, 1` pages).
   - `rotate-pdf`: rotated page 1 left (`270°`) and selected page 2 right (`90°`) on `scanned-doc.pdf` (`[0, 0, 0, 0]`); downloaded `scanned-doc-rotated.pdf` (`868,657` bytes) and verified page rotations `[270, 90, 0, 0]`.
 
-## Live tools (32)
+## What was built (Prompt 06)
+- **`compress-pdf` (`src/lib/pdf/compress/` & `src/components/tools/pdf/CompressPdf.tsx`):**
+  - `flateDecode.ts` (`decodeFlateImage` via `fflate`, supporting PNG predictors `10`–`15` for None, Sub, Up, Average, Paeth + tests)
+  - `compressPdf.ts` (walks indirect image objects, skips `ImageMask`, `SMask` targets, `JBIG2Decode`/`CCITTFaxDecode`/`JPXDecode`/multi-filter, non-8-bpc, non-RGB/Gray/ICCBased N=1|3, custom `/Decode`, `< 10 KB`; decodes once per job, keeps `/SMask` references on parent images, replaces only when smaller, saves with `useObjectStreams: true` and `ToolShark` metadata, runs target-size ladder from 2400/0.85 down to 600/0.35 + tests)
+  - `canvasCodec.ts` (`OffscreenCanvas` stepped-halving JPEG codec with `<canvas>` main-thread fallback) wired into `pdf.worker.ts` & `pdfWorkerClient.ts` with per-image progress.
+- **`sign-pdf` (`src/lib/pdf/sign/` & `src/components/tools/pdf/SignPdf.tsx`, `SignatureCreator.tsx`):**
+  - `backgroundRemoval.ts` (`removeWhiteBackground`, `findNonTransparentBounds` + tests)
+  - `coords.ts` (`screenRectToPdf` handling render scale, CropBox/MediaBox origin, and all 4 page rotations `0`/`90`/`180`/`270` + tests)
+  - `signPdf.ts` (`applySignaturesToPdf`, `formatSignatureDate` + tests) wired into `pdf.worker.ts`
+  - Three local handwriting `.woff2` fonts (`Dancing Script`, `Great Vibes`, `Caveat`) + SIL `OFL.txt` licenses in `public/fonts/` and `src/styles/signatureFonts.css`.
+  - Draw pad (`touch-action: none`, black/blue ink, 3 widths, Undo/Clear), Type tab (`document.fonts.load`), Upload tab (threshold white-background removal), optional `localStorage` remember/forget (off by default), interactive drag + corner resize + Add date + required visual-signature notice.
+
+## Verification results (Prompt 06)
+- `npm run check`: passed (`160 files`, `0 errors`, `0 warnings`, `0 hints`).
+- `npm test`: passed (`Test Files  45 passed (45)` | `Tests  168 passed (168)`).
+- `npm run build`: passed (`53 page(s) built`).
+- `npx --yes license-checker --summary` (zero AGPL packages):
+  - `MIT: 266`, `ISC: 14`, `BSD-2-Clause: 9`, `Apache-2.0: 7`, `BlueOak-1.0.0: 4`, `BSD-3-Clause: 4`, `0BSD: 3`, `MPL-2.0: 2`, `CC0-1.0: 2`, `Apache-2.0 AND LGPL-3.0-or-later: 1`, `LGPL-3.0: 1`, `(MIT AND Zlib): 1`, `UNLICENSED: 1`.
+- Browser QA on `http://localhost:4321/` (`npm run serve`) at `1280x800` and `360x740` (0 console errors, 0 failed requests, 0 external network requests across `/pdf/`, `/pdf/compress-pdf/`, and `/pdf/sign-pdf/`, including `/fonts/*.woff2`; `/pdf/` shows 0 "Coming soon" badges):
+  - `compress-pdf`:
+    - Real scanned PDF (`English Project XII 02-Sep-2025 15-38-16(1).pdf`, 23 pages) at Recommended: `21.1 MB -> 4.9 MB (76.9% saved)`, `5,125,490` bytes, `23 images re-compressed`; visually verified all scanned handwritten & photo pages remain sharp and readable.
+    - Real text-only PDF (`MOST IMPORTANT QUESTION FOR MATHEMATICS 1 BY CU UPDATES.pdf`, 10 pages) at Recommended: `4.3 MB -> 4.3 MB (0.9% saved)`, `0 images re-compressed` (not larger than original).
+    - Real scanned PDF (`Adobe Scan Oct 25, 2026.pdf`, 4 pages) at Target size `Under 200 KB`: `853 KB -> 148 KB (82.6% saved)`, `151,580` bytes (`<= 200,000` bytes), `4 images re-compressed`.
+    - PDF with JPEG photo + transparent RGBA PNG logo (`photo-with-logo.pdf`): `1.1 MB -> 613.4 KB (46.1% saved)`, `628,103` bytes, `1 image re-compressed · 2 skipped (1 under 10 KB, 1 soft mask)`; visually inspected output showing transparent red/white circular logo cleanly over white with no black box or color distortion.
+  - `sign-pdf`:
+    - Verified Type tab loads local `/fonts/*.woff2` cleanly (`0` external requests), Upload tab removes white background (`sig-photo.jpg`, default threshold 230), and Remember/Use saved/Forget persists cleanly in `localStorage` (off by default).
+    - Signed Page 2 of `multi-page.pdf` (`311,098` bytes) and rotated `/Rotate 90` Page 2 of `rotated-p2.pdf` (`311,127` bytes) with drawn signature + `04 Dec 2026` date; visually inspected both downloaded PDFs and confirmed signature and date landed upright in the placed position.
+    - Verified immediate `Next` click on `rotated-p2.pdf` renders rotated Page 2 (`1066x753` container) without blank stage, and verified `360x740` mobile touch drawing on `touch-action: none` canvas records strokes cleanly with `scrollDeltaY = 0` and zero horizontal overflow.
+
+## Live tools (34)
 - Finance (6): `emi-calculator`, `mortgage-calculator`, `compound-interest-calculator`, `salary-to-hourly`, `margin-markup-calculator`, `roi-calculator`
 - Math & Statistics (6): `percentage-calculator`, `grade-calculator`, `p-value-calculator`, `confidence-interval-calculator`, `sig-fig-calculator`, `standard-deviation-calculator`
 - Health & Fitness (5): `bmi-calculator`, `bmr-calculator`, `calorie-calculator`, `body-fat-calculator`, `due-date-calculator`
 - Everyday, Time & DIY (5 of 6): `age-calculator`, `date-difference-calculator`, `square-footage-calculator`, `paint-calculator`, `tile-calculator` (`cooking-converter` is `coming-soon`)
 - Image (5): `image-compressor`, `image-resizer`, `heic-to-jpg`, `image-converter`, `exif-remover`
-- PDF (5 of 7): `merge-pdf`, `jpg-to-pdf`, `pdf-to-jpg`, `split-pdf`, `rotate-pdf` (`compress-pdf` and `sign-pdf` are `coming-soon`)
+- PDF (7 of 7): `compress-pdf`, `merge-pdf`, `jpg-to-pdf`, `pdf-to-jpg`, `split-pdf`, `rotate-pdf`, `sign-pdf`
 
 ## Known issues
 - `heic-to-jpg` (C3) could not be tested with a real iPhone `.heic` file here; only lazy-loading and invalid-file rejection were verified.

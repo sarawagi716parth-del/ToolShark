@@ -385,7 +385,7 @@ export const tools: Tool[] = [
     category: 'pdf',
     name: 'Compress PDF',
     description: 'Reduce PDF file size directly in your browser without uploading your document.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['pdf', 'compress', 'reduce size', 'optimize', 'shrink'],
   },
   {
@@ -433,7 +433,7 @@ export const tools: Tool[] = [
     category: 'pdf',
     name: 'Sign PDF',
     description: 'Draw, type, or upload a signature and place it onto any page of a PDF document.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['pdf', 'sign', 'signature', 'document'],
   },
 ];

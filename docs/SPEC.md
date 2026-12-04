@@ -169,7 +169,7 @@ All PDF tools: drag and drop, page thumbnails where useful, processing in a work
 
 | Slug | Does | Library |
 |---|---|---|
-| `compress-pdf` | Reduce PDF size. Try Ghostscript WASM first; fallback is re-compressing embedded images | TBD in prompt 06 |
+| `compress-pdf` | Reduce PDF size by re-compressing embedded images cleanly inside the browser | `pdf-lib` + canvas image re-compression (no AGPL libraries) |
 | `merge-pdf` | Combine many PDFs, reorder files by drag | `pdf-lib` |
 | `jpg-to-pdf` | Images to one PDF, page size A4/Letter/fit, orientation, margins | `pdf-lib` |
 | `pdf-to-jpg` | Each page to JPG or PNG at chosen DPI, download single or ZIP | `pdfjs-dist` |

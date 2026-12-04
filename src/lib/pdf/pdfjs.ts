@@ -59,13 +59,19 @@ export async function openPdfJsDocument(
   }
 }
 
+export interface PdfRenderTaskHandle {
+  cancel: () => void;
+  promise: Promise<void>;
+}
+
 /**
  * Renders a pdf.js page onto a white-backed canvas and tracks cleanup.
  */
 export async function renderPdfJsPage(
   page: PdfJsPage,
   canvas: HTMLCanvasElement,
-  scale: number
+  scale: number,
+  onTaskCreated?: (task: PdfRenderTaskHandle) => void
 ): Promise<void> {
   const viewport = page.getViewport({ scale });
   canvas.width = Math.max(1, Math.round(viewport.width));
@@ -79,9 +85,11 @@ export async function renderPdfJsPage(
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  await page.render({
+  const task = page.render({
     canvasContext: ctx,
     canvas,
     viewport,
-  }).promise;
+  });
+  onTaskCreated?.(task);
+  await task.promise;
 }

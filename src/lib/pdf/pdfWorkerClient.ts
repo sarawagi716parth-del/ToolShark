@@ -12,8 +12,11 @@ let sharedWorker: Worker | null = null;
 let jobCounter = 0;
 let queueTail: Promise<void> = Promise.resolve();
 
-function getWorker(): Worker | null {
+function getWorker(op: PdfWorkerOp): Worker | null {
   if (typeof Worker === 'undefined') {
+    return null;
+  }
+  if (op.op === 'compress' && typeof OffscreenCanvas === 'undefined') {
     return null;
   }
   if (!sharedWorker) {
@@ -37,16 +40,22 @@ function collectRequestTransferables(op: PdfWorkerOp): Transferable[] {
     case 'extract':
     case 'splitGroups':
     case 'rotate':
+    case 'compress':
       return [op.file];
+    case 'sign':
+      return [op.file, ...op.images];
     case 'imagesToPdf':
       return op.images.map((item) => item.buffer);
   }
 }
 
-function dispatchToWorker(op: PdfWorkerOp): Promise<PdfProcessResult> {
-  const worker = getWorker();
+function dispatchToWorker(
+  op: PdfWorkerOp,
+  onProgress?: (current: number, total: number) => void
+): Promise<PdfProcessResult> {
+  const worker = getWorker(op);
   if (!worker) {
-    return processPdfOp(op);
+    return processPdfOp(op, onProgress);
   }
 
   jobCounter += 1;
@@ -61,10 +70,16 @@ function dispatchToWorker(op: PdfWorkerOp): Promise<PdfProcessResult> {
     const handleMessage = (event: MessageEvent<PdfWorkerResponseMessage>) => {
       const msg = event.data;
       if (!msg || msg.id !== id) return;
+      if (msg.type === 'progress') {
+        onProgress?.(msg.current, msg.total);
+        return;
+      }
       cleanup();
       if (msg.ok) {
         if (msg.op === 'splitGroups') {
           resolve({ op: 'splitGroups', files: msg.files });
+        } else if (msg.op === 'compress') {
+          resolve({ op: 'compress', data: msg.data, result: msg.result });
         } else {
           resolve({ op: msg.op, data: msg.data });
         }
@@ -97,8 +112,11 @@ function dispatchToWorker(op: PdfWorkerOp): Promise<PdfProcessResult> {
  * Runs a PDF worker operation sequentially (one job at a time), transferring ArrayBuffers
  * without copying so large PDFs do not exhaust browser memory.
  */
-export function runPdfJob(op: PdfWorkerOp): Promise<PdfProcessResult> {
-  const task = queueTail.then(() => dispatchToWorker(op));
+export function runPdfJob(
+  op: PdfWorkerOp,
+  onProgress?: (current: number, total: number) => void
+): Promise<PdfProcessResult> {
+  const task = queueTail.then(() => dispatchToWorker(op, onProgress));
   queueTail = task.then(
     () => undefined,
     () => undefined

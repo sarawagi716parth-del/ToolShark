@@ -228,4 +228,22 @@ export const toolGuides: Record<string, ToolGuide> = {
       'Everything happens locally in your browser; up to 200 MB per PDF.',
     ],
   },
+  'compress-pdf': {
+    howToUse:
+      'Choose a compression level (Light, Recommended, or Strong) or switch to Target size (such as under 200 KB), drop one PDF, and click Compress PDF. When finished, download your -compressed.pdf file.',
+    goodToKnow: [
+      'Works best on scanned PDFs and PDFs containing photos; text-only or vector PDFs shrink very little.',
+      'Re-compressed images become JPEG, so very aggressive settings can soften tiny text in scans.',
+      'CMYK, indexed-color, JBIG2/CCITT/JPX images, soft masks, and tiny images under 10 KB are preserved untouched for color and crispness.',
+    ],
+  },
+  'sign-pdf': {
+    howToUse:
+      'Draw, type, or upload your signature above, add your PDF, click Place signature (or Add date), drag and resize it cleanly onto any page, then click Save signed PDF.',
+    goodToKnow: [
+      'This adds a visual signature (an image of your signature), not a certified cryptographic DSC or Aadhaar eSign.',
+      'Your signature, fonts, and PDF never leave your device — optional device saving uses only your browser localStorage.',
+      'Signatures automatically rotate and align cleanly even on landscape or rotated PDF pages.',
+    ],
+  },
 };
