@@ -13,7 +13,10 @@
     "build": "astro build",
     "serve": "astro preview --host",
     "check": "astro check",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "npm run build && playwright test",
+    "test:e2e:quick": "playwright test",
+    "test:all": "npm run check && npm test && npm run test:e2e"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
@@ -30,6 +33,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.65.2",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "typescript": "^5.9.3",

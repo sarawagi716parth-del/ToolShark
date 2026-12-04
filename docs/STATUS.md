@@ -1,9 +1,9 @@
 # Status
 
-Last updated: 2026-12-04 by Antigravity (Prompt 06a)
+Last updated: 2026-12-04 by Antigravity (Prompt 06b)
 
 ## Current phase
-v1, Prompt 06a (PDF review fixes) complete. `34` live tools across Finance, Math, Health, Everyday, Image, and PDF (PDF category 7 of 7 complete); `10` remaining `coming-soon`. `/licenses/` added (`54` built pages total).
+v1, Prompt 06b (Automated Playwright browser tests & CI) complete. `34` live tools across Finance, Math, Health, Everyday, Image, and PDF; `10` remaining `coming-soon`. `54` built pages total. All unit tests (`181`) and Playwright E2E tests (`29`) pass with `0` console/page errors and `0` external network requests.
 
 ## Build prompts
 | # | Prompt | Status |
@@ -16,7 +16,8 @@ v1, Prompt 06a (PDF review fixes) complete. `34` live tools across Finance, Math
 | 04a | Review fixes | Done |
 | 05 | PDF part 1 | Done |
 | 06 | PDF part 2 | Done |
-| 06a | Review fixes | Done (Chrome `Shift+Esc` Task Manager memory footprint not measurable from Playwright sandbox; 1-image-at-a-time peak verified in unit tests and 10p/40p browser runs completed) |
+| 06a | Review fixes | Done |
+| 06b | Automated browser tests | Done |
 | 07 | Developer & text + cooking | Not started |
 | 08 | v1 QA pass | Not started |
 
@@ -132,6 +133,21 @@ v1, Prompt 06a (PDF review fixes) complete. `34` live tools across Finance, Math
   - **Owner-locked vs user-password (`qa-fixtures/enc_owner.pdf` & `enc_user.pdf`):** Uploaded `enc_owner.pdf` across all 5 editing tools (`merge-pdf`, `compress-pdf`, `split-pdf`, `rotate-pdf`, `sign-pdf`): all showed `"This PDF is locked against editing by its creator. It opens without a password, but ToolShark can't change locked PDFs yet. You can still turn its pages into images with PDF to JPG."` linking to `/pdf/pdf-to-jpg/`. Uploaded `enc_user.pdf` on `merge-pdf`: showed `"This PDF is password-protected. Remove the password first, then try again."`. Uploaded `enc_owner.pdf` on `/pdf/pdf-to-jpg/`: converted cleanly to 5 JPG images (`1240 × 1754 px`).
   - **Licences & mobile layout:** Verified footer `"Open-source licences"` link to `/licenses/`, `heic-to@1.6.7` LGPL-3.0 disclosure, `/third-party-notices.txt` (HTTP 200, 12 runtime packages including `heic-to` LGPL-3.0 and `pdfjs-dist` Apache-2.0), `/licenses/GPL-3.0.txt` (HTTP 200), and zero horizontal overflow at `360x740` across `/licenses/`, `/pdf/compress-pdf/`, and `/pdf/merge-pdf/`.
 
+## Testing
+- **Commands:**
+  - `npm run check` — Astro & TypeScript strict check
+  - `npm test` — Vitest unit tests (`vitest.config.ts` excludes `tests/e2e/**`)
+  - `npm run build` — Static build (`54` pages) + `pdf.js` & licence notice generation
+  - `npm run test:e2e` — Build + Playwright Chromium suite (`tests/e2e/` on `http://localhost:4322`, `desktop` 1280×800 and `mobile` 360×800)
+  - `npm run test:e2e:quick` — Run Playwright tests against an existing `dist/`
+  - `npm run test:all` — Runs `check`, `test`, and `test:e2e` sequentially
+- **Prompt 06b E2E summary (`29 passed`, `0` failed, `0` skipped, zero app code changes):**
+  - `smoke.spec.ts` (`desktop` + `mobile`): verified HTTP `200`, zero horizontal overflow before & after entering `'abc'`, zero `NaN`/`Infinity`/`undefined` across `/` + 7 category pages + all 34 live tools, plus footer `/licenses/` link and `/third-party-notices.txt` (`heic-to` LGPL-3.0, `pdfjs-dist` Apache License) & `/licenses/GPL-3.0.txt`.
+  - `calculators.spec.ts` (`desktop`): EMI (`9,650.22`), BMI (`22.9`), Age (`31 years, 3 months, 19 days`), and Percentage (`30`).
+  - `image.spec.ts` (`desktop`): `image-compressor` (`<= 50,000` B, `-50kb.jpg`, no EXIF), `image-resizer` (`200 × 230 px`, `<= 50,000` B), `exif-remover` (`motion-photo.jpg` drops trailer to EOI with `"extra data"` note; `photo-exif6-gps.jpg` outputs upright `600 × 800` without EXIF), `heic-to-jpg` (`sample.heic` → `640 × 480` JPG), and `image-converter` (`logo-alpha.png` → `400 × 400` JPG).
+  - `pdf.spec.ts` (`desktop`): Merge (10 pages `[5 A4, 5 signtest]`, no `"Jane Secret"`), Split (`5` single-page PDFs ZIP), Rotate (`[90,90,90,90,90]`, no `"Jane Secret"`/`"SecretTool"`), JPG-to-PDF (portrait upright, no EXIF/`TestPhone`), PDF-to-JPG (`5 × 1240×1754` JPEGs), Compress (`special-small.pdf` preserves `/I1` `400×300`, `/I2` & `/I3` sha256, `/I4` SMask, `colour-key transparency` skip & `2 images re-compressed`; `scan-a85-chain.pdf` >50% smaller & `/DCTDecode` + Target `500 KB` `<= 500,000` B; `text.pdf` non-enlarged & private), Encrypted (`enc_user.pdf` `"password-protected"`, `enc_owner.pdf` `"locked against editing"` + `/pdf/pdf-to-jpg/` link + `enc_owner.pdf` converts cleanly in PDF to JPG), and Sign (adds drawn signature image on page 1, strips `"Jane Secret"`/`"SecretTool"`).
+  - `sign-touch.spec.ts` (`desktop` + `mobile`): touch drawing on `"Draw your signature here"` reaches `"Signature ready"` with zero page scroll (`window.scrollY` unchanged).
+
 ## Live tools (34)
 - Finance (6): `emi-calculator`, `mortgage-calculator`, `compound-interest-calculator`, `salary-to-hourly`, `margin-markup-calculator`, `roi-calculator`
 - Math & Statistics (6): `percentage-calculator`, `grade-calculator`, `p-value-calculator`, `confidence-interval-calculator`, `sig-fig-calculator`, `standard-deviation-calculator`
@@ -141,12 +157,11 @@ v1, Prompt 06a (PDF review fixes) complete. `34` live tools across Finance, Math
 - PDF (7 of 7): `compress-pdf`, `merge-pdf`, `jpg-to-pdf`, `pdf-to-jpg`, `split-pdf`, `rotate-pdf`, `sign-pdf`
 
 ## Known issues
-- `heic-to-jpg` (C3) could not be tested with a real iPhone `.heic` file here; only lazy-loading and invalid-file rejection were verified.
-- Physical phone testing over Wi-Fi (from Prompt 01) still needs manual verification on your device.
-- Prompt 06a desktop Chrome Task Manager (`Shift+Esc`, "Memory footprint" column) comparison between 10-page and 40-page scanned PDFs could not be measured from the sandboxed Playwright browser (`page.evaluate` and desktop Task Manager UI are unavailable there); `maxAlive === 1` bitmap bound was verified via Vitest and 10p/40p browser compressions completed cleanly.
+- Physical phone testing over Wi-Fi (from Prompt 01) still needs manual verification on your device (a real iPhone hardware capture `.heic` can also be spot-checked on `/image/heic-to-jpg/`, alongside fixture `sample.heic` now verified in E2E).
 
 ## Review log
 - 2026-12-04, Claude reviewed prompts 01 and 02: check/test/build pass, 67 pages, headers correct on dev and preview, no external requests, distribution functions match SciPy (normal CDF error < 3e-8), browser smoke test of all 12 tools at 1280px and 360px clean. Issued fix prompt 02a (overflow showing 0, comma parsing, std dev separators, docs drift).
 - 2026-12-04, Claude reviewed prompts 03 and 04: check/test/build pass (119 tests, 53 pages), date tests pass in UTC-8, UTC+5:30 and UTC+14, age/working-days/weekday logic matches Python on 4,007 random date pairs, 0 npm vulnerabilities, all 27 live pages smoke-tested at 1280px and 360px with no errors or external requests, heic-to lazy-loads correctly. Real 12 MP photo compressed to 47,664 B (50 KB target) and 19,882 B (20 KB target). Issued fix prompt 04a (trailing-data privacy leak in EXIF remover, metadata kept on already-small files, compressor memory, downscale smoothing, output filenames, worker terminate).
 - 2026-12-04, Claude verified 04a: 124 tests pass, trailing motion-photo data now removed (5,034 B test trailer gone, output ends at EOI), smoothing, downscale steps and low-memory search present.
 - 2026-12-04, Claude reviewed prompts 05 and 06: 168 tests pass, 53 pages, 0 vulnerabilities, no AGPL; all 34 live pages smoke-tested at 1280px/360px with no errors or external requests. Signature placement verified exact and upright on rotation 0/90/180/270, a CropBox offset page and an unrestored-CTM page. JPG-to-PDF output has no EXIF/GPS and portrait photos are upright. PDF-to-JPG 12 pages at 150 DPI in 3.7 s. Compress: single-DCT scans 92% smaller (12 pages 33.8 MB to 2.7 MB, 40 pages 112.9 MB to 9 MB). Issued fix prompt 06a: EXIF rotation bug in compress, XMP metadata leak in rotate/sign/compress, compress memory growth (2.7 GB peak at 40 pages), filter-chain images skipped (0% on reportlab scans), colour-key halo, owner-locked PDF message, missing licence notices (incl. LGPL heic-to), two wording fixes.
+- 2026-12-04, Claude verified 06a: 181 tests pass, 54 pages, 0 vulnerabilities. EXIF-oriented JPEG in compress stays upright (/I1 400x300, render matches original). Colour-key and CMYK images untouched, SMask kept. Filter-chain scan now 67.5% smaller (was 0%). XMP author removed from merge/split/extract/rotate/sign/compress outputs. Owner-locked PDFs get the correct message and still convert in PDF to JPG. Licence page, notices (heic-to LGPL, pdf.js Apache) and GPL text served locally. Compress memory: 40-page scan peak 0.96 GB (was 2.70 GB), 12-page 0.74 GB (was 1.21 GB). All 34 live pages plus /licenses/ smoke-tested at 1280px and 360px with no errors or external requests.

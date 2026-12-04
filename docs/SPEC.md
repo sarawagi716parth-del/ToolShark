@@ -40,6 +40,7 @@ Do not build these, even partly:
 | Language | TypeScript, strict mode | Catches bugs early |
 | Styling | Tailwind CSS v4 via `@tailwindcss/vite` | Fast to build consistent UI |
 | Unit tests | Vitest | Tests for `src/lib/` |
+| E2E tests | Playwright (Chromium) | Browser flows run from the terminal; no manual uploads |
 | Node | 24 LTS (minimum 22.23.4) | |
 | CI | GitHub Actions | Runs check, test and build on every push |
 
@@ -198,6 +199,7 @@ Total: 6 + 6 + 5 + 6 + 9 + 5 + 7 = **44 tool pages**. If this list and `src/data
 ## 11. Definition of done for any task
 
 - `npm run check`, `npm test` and `npm run build` all pass with zero errors
+- `npm run test:e2e` passes (with only the `test.fail` markers a prompt explicitly names)
 - Every new function in `src/lib/` has tests, including edge cases
 - Manually tested in the browser at desktop and 360px width
 - `docs/STATUS.md` updated, `docs/DECISIONS.md` appended if a choice was made

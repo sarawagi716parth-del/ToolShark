@@ -18,9 +18,16 @@ These rules apply to every task in this repo. Follow them even if a prompt forge
 - New tools are added to `src/data/tools.ts` and their `status` is switched from `coming-soon` to `live` only when the tool fully works.
 - Follow SPEC.md section 9 (shared UX rules) for every tool.
 
+## Testing in the browser
+1. Never upload or download files through the browser subagent. Every check that needs a file is a Playwright test in `tests/e2e/`, run with `npm run test:e2e`.
+2. Use the browser subagent only to look at pages on `http://localhost:4321` or `http://localhost:4322`.
+3. Run commands only through these, so they match the user's allow list: `npm ci`, `npm run check`, `npm test`, `npm run test:e2e`, `npm run test:e2e:quick`, `npm run build`, `npm run dev`, `npm run serve`, `npx playwright install chromium`, and `git status`, `git diff`, `git log`, `git add`, `git commit`, `git push`. Ask before any other command (for example `npm install <package>`).
+4. Ask all your questions at the start of a task. After that, work through to the end without stopping for confirmation.
+5. End every task with a short **"Manual checks for you"** list containing only what automation can't check (for example a real iPhone photo or a real phone). If there's nothing, write "None".
+
 ## Before you finish any task
-1. Run `npm run check`, `npm test` and `npm run build`. All three must pass with zero errors. Fix any failures before finishing.
-2. Open the affected pages in the browser at desktop width and at 360px width and confirm they work.
+1. Run `npm run check`, `npm test`, `npm run build`, and `npm run test:e2e`. All checks must pass with zero errors, and `npm run test:e2e` must pass with only the `test.fail` markers a prompt explicitly names. Fix any failures before finishing.
+2. Open the affected pages in the browser at desktop width and at 360px width when visual inspection is needed (never uploading or downloading files via the browser subagent).
 3. Update `docs/STATUS.md`: what you built, what you tested, anything that is not working or was skipped, with the reason.
 4. If you made any choice not dictated by SPEC.md (library, algorithm, file layout), add an entry to `docs/DECISIONS.md`.
 5. Save a copy of the task prompt in `docs/prompts/` with the next number (e.g. `02-finance-math.md`) if it is not already there.

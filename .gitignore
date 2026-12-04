@@ -19,6 +19,8 @@ qa-fixtures/
 npm-debug.log*
 .vitest/
 coverage/
+playwright-report/
+test-results/
 
 # OS and editor files
 .DS_Store
