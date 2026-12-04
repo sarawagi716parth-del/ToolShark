@@ -1,9 +1,9 @@
 # Status
 
-Last updated: 2026-12-04 by Antigravity (Prompt 06b)
+Last updated: 2026-12-04 by Antigravity (Prompt 07)
 
 ## Current phase
-v1, Prompt 06b (Automated Playwright browser tests & CI) complete. `34` live tools across Finance, Math, Health, Everyday, Image, and PDF; `10` remaining `coming-soon`. `54` built pages total. All unit tests (`181`) and Playwright E2E tests (`29`) pass with `0` console/page errors and `0` external network requests.
+v1, Prompt 07 (Developer & text tools + Cooking converter) complete. **44 of 44** tools `live` across all 7 categories (`0` remaining `coming-soon`); `54` built pages total. All unit tests (`61` files, `216` tests) and Playwright E2E tests (`39` specs across desktop `1280x800` and mobile `360x800`, verified in 3× repeat stress run) pass cleanly.
 
 ## Build prompts
 | # | Prompt | Status |
@@ -18,7 +18,7 @@ v1, Prompt 06b (Automated Playwright browser tests & CI) complete. `34` live too
 | 06 | PDF part 2 | Done |
 | 06a | Review fixes | Done |
 | 06b | Automated browser tests | Done |
-| 07 | Developer & text + cooking | Not started |
+| 07 | Developer & text + cooking | Done |
 | 08 | v1 QA pass | Not started |
 
 ## What was built (Prompt 04)
@@ -147,14 +147,24 @@ v1, Prompt 06b (Automated Playwright browser tests & CI) complete. `34` live too
   - `image.spec.ts` (`desktop`): `image-compressor` (`<= 50,000` B, `-50kb.jpg`, no EXIF), `image-resizer` (`200 × 230 px`, `<= 50,000` B), `exif-remover` (`motion-photo.jpg` drops trailer to EOI with `"extra data"` note; `photo-exif6-gps.jpg` outputs upright `600 × 800` without EXIF), `heic-to-jpg` (`sample.heic` → `640 × 480` JPG), and `image-converter` (`logo-alpha.png` → `400 × 400` JPG).
   - `pdf.spec.ts` (`desktop`): Merge (10 pages `[5 A4, 5 signtest]`, no `"Jane Secret"`), Split (`5` single-page PDFs ZIP), Rotate (`[90,90,90,90,90]`, no `"Jane Secret"`/`"SecretTool"`), JPG-to-PDF (portrait upright, no EXIF/`TestPhone`), PDF-to-JPG (`5 × 1240×1754` JPEGs), Compress (`special-small.pdf` preserves `/I1` `400×300`, `/I2` & `/I3` sha256, `/I4` SMask, `colour-key transparency` skip & `2 images re-compressed`; `scan-a85-chain.pdf` >50% smaller & `/DCTDecode` + Target `500 KB` `<= 500,000` B; `text.pdf` non-enlarged & private), Encrypted (`enc_user.pdf` `"password-protected"`, `enc_owner.pdf` `"locked against editing"` + `/pdf/pdf-to-jpg/` link + `enc_owner.pdf` converts cleanly in PDF to JPG), and Sign (adds drawn signature image on page 1, strips `"Jane Secret"`/`"SecretTool"`).
   - `sign-touch.spec.ts` (`desktop` + `mobile`): touch drawing on `"Draw your signature here"` reaches `"Signature ready"` with zero page scroll (`window.scrollY` unchanged).
+- **Prompt 07 additions (`61` unit files / `216` unit tests; `39` E2E specs / `117` runs in `npm run test:e2e:stress`, `0` failed, `0` flaky):**
+  - Added pure logic + Vitest unit suites for `json-formatter`, `csv-to-json`, `qr-code-generator`, `word-counter`, `text-diff-checker`, `password-generator`, `base64-encoder-decoder`, `color`, `px-to-rem-converter`, `cooking-converter`, `download.ts`, plus updated `thirdPartyNotices.test.ts` verifying `papaparse`, `qrcode`, and `diff` notices.
+  - Added `developer.spec.ts` (all 9 developer tools incl. `jsqr` canvas pixel decoding & PNG binary Base64 round-trip) and `Cooking converter` US vs Metric cup check in `calculators.spec.ts`.
+  - Updated `smoke.spec.ts` automatically picks up all `44` live tools at `1280×800` and `360×800` (`52` routes + `/licenses/`) with zero console/page errors, zero external requests, and zero horizontal scroll.
 
-## Live tools (34)
+## Live tools (44 of 44)
 - Finance (6): `emi-calculator`, `mortgage-calculator`, `compound-interest-calculator`, `salary-to-hourly`, `margin-markup-calculator`, `roi-calculator`
 - Math & Statistics (6): `percentage-calculator`, `grade-calculator`, `p-value-calculator`, `confidence-interval-calculator`, `sig-fig-calculator`, `standard-deviation-calculator`
 - Health & Fitness (5): `bmi-calculator`, `bmr-calculator`, `calorie-calculator`, `body-fat-calculator`, `due-date-calculator`
-- Everyday, Time & DIY (5 of 6): `age-calculator`, `date-difference-calculator`, `square-footage-calculator`, `paint-calculator`, `tile-calculator` (`cooking-converter` is `coming-soon`)
+- Everyday, Time & DIY (6 of 6): `age-calculator`, `date-difference-calculator`, `square-footage-calculator`, `paint-calculator`, `tile-calculator`, `cooking-converter`
+- Developer & Text (9 of 9): `json-formatter`, `csv-to-json`, `qr-code-generator`, `word-counter`, `text-diff-checker`, `password-generator`, `base64-encoder-decoder`, `color-converter`, `px-to-rem-converter`
 - Image (5): `image-compressor`, `image-resizer`, `heic-to-jpg`, `image-converter`, `exif-remover`
 - PDF (7 of 7): `compress-pdf`, `merge-pdf`, `jpg-to-pdf`, `pdf-to-jpg`, `split-pdf`, `rotate-pdf`, `sign-pdf`
+
+## Manual checks for you
+- Check GitHub Actions CI (`check-test-build` and `e2e`) on the pushed commit to confirm green on GitHub.
+- Test serving the built site over local Wi-Fi from a physical phone (`npm run serve`), and spot-check a real camera-captured iPhone `.heic` photo on `/image/heic-to-jpg/`.
+- Test-scan generated QR codes (Wi-Fi, Contact, and UPI payment) with a real phone camera app.
 
 ## Known issues
 - Physical phone testing over Wi-Fi (from Prompt 01) still needs manual verification on your device (a real iPhone hardware capture `.heic` can also be spot-checked on `/image/heic-to-jpg/`, alongside fixture `sample.heic` now verified in E2E).

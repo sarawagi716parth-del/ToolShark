@@ -258,9 +258,9 @@ export const tools: Tool[] = [
     slug: 'cooking-converter',
     category: 'everyday',
     name: 'Cooking Converter',
-    description: 'Convert cups, tbsp, and tsp to grams and back for flour, sugar, butter, rice, milk, water, oil, honey, oats, and cocoa.',
-    status: 'coming-soon',
-    keywords: ['cooking', 'baking', 'cups', 'tbsp', 'tsp', 'grams', 'flour', 'sugar', 'butter'],
+    description: 'Convert cups (US or metric), tbsp, tsp, mL, grams, and ounces for flour, sugar, butter, rice, milk, water, oil, honey, oats, cocoa, and cornstarch.',
+    status: 'live',
+    keywords: ['cooking', 'baking', 'cups', 'tbsp', 'tsp', 'grams', 'ounces', 'flour', 'sugar', 'butter'],
   },
 
   // Developer & Text (9)
@@ -269,7 +269,7 @@ export const tools: Tool[] = [
     category: 'developer',
     name: 'JSON Formatter & Validator',
     description: 'Format, minify, and validate JSON with clear error messages and line numbers.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['json', 'format', 'beautify', 'minify', 'validate', 'lint'],
   },
   {
@@ -277,23 +277,23 @@ export const tools: Tool[] = [
     category: 'developer',
     name: 'CSV to JSON Converter',
     description: 'Convert CSV data to JSON and JSON arrays back to CSV directly in your browser.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['csv', 'json', 'spreadsheet', 'data', 'parse'],
   },
   {
     slug: 'qr-code-generator',
     category: 'developer',
     name: 'QR Code Generator',
-    description: 'Generate custom QR codes for text, URLs, Wi-Fi networks, or contacts in PNG or SVG.',
-    status: 'coming-soon',
-    keywords: ['qr', 'qr code', 'url', 'wifi', 'wi-fi', 'contact', 'vcard', 'png', 'svg'],
+    description: 'Generate custom QR codes for text, URLs, Wi-Fi networks, contacts, or UPI payments in PNG or SVG.',
+    status: 'live',
+    keywords: ['qr', 'qr code', 'url', 'wifi', 'wi-fi', 'contact', 'vcard', 'upi', 'png', 'svg'],
   },
   {
     slug: 'word-counter',
     category: 'developer',
     name: 'Word Counter',
     description: 'Count words, characters with and without spaces, sentences, paragraphs, and estimated reading time.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['word count', 'character count', 'reading time', 'sentences', 'text'],
   },
   {
@@ -301,7 +301,7 @@ export const tools: Tool[] = [
     category: 'developer',
     name: 'Text Diff Checker',
     description: 'Compare two blocks of text side by side or inline with highlighted additions and deletions.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['diff', 'compare', 'text diff', 'changes', 'side by side'],
   },
   {
@@ -309,7 +309,7 @@ export const tools: Tool[] = [
     category: 'developer',
     name: 'Password Generator',
     description: 'Generate cryptographically random passwords with configurable length and character sets.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['password', 'random', 'security', 'crypto', 'generator'],
   },
   {
@@ -317,7 +317,7 @@ export const tools: Tool[] = [
     category: 'developer',
     name: 'Base64 Encoder & Decoder',
     description: 'Encode and decode Unicode text or files to and from Base64 locally.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['base64', 'encode', 'decode', 'utf-8', 'unicode', 'file'],
   },
   {
@@ -325,7 +325,7 @@ export const tools: Tool[] = [
     category: 'developer',
     name: 'Color Converter',
     description: 'Convert colours between HEX, RGB, HSL, and OKLCH formats with a live colour swatch.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['color', 'colour', 'hex', 'rgb', 'hsl', 'oklch', 'css'],
   },
   {
@@ -333,7 +333,7 @@ export const tools: Tool[] = [
     category: 'developer',
     name: 'PX to REM Converter',
     description: 'Convert pixels to rem and vw units with customizable root font size and viewport width.',
-    status: 'coming-soon',
+    status: 'live',
     keywords: ['px', 'rem', 'vw', 'css', 'responsive', 'font size'],
   },
 

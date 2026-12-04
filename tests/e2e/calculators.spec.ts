@@ -45,3 +45,19 @@ test('Percentage calculator computes X% of Y', async ({ page }) => {
   });
   await expect(mode1Section).toContainText('30');
 });
+
+test('Cooking converter switches cleanly between US and metric cups', async ({
+  page,
+}) => {
+  await openPage(page, '/everyday/cooking-converter/');
+
+  await page.getByLabel('Ingredient').selectOption('all-purpose-flour');
+  await page.getByLabel('Amount').fill('1');
+  await page.getByLabel('From unit').selectOption('cups');
+  await page.getByRole('radio', { name: /US cup/ }).click();
+
+  await expect(page.locator('main')).toContainText('120 g');
+
+  await page.getByRole('radio', { name: /Metric cup/ }).click();
+  await expect(page.locator('main')).toContainText('126.8 g');
+});

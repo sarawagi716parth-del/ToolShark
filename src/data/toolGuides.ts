@@ -246,4 +246,89 @@ export const toolGuides: Record<string, ToolGuide> = {
       'Signatures automatically rotate and align cleanly even on landscape or rotated PDF pages.',
     ],
   },
+  'cooking-converter': {
+    howToUse:
+      'Pick an ingredient, enter an amount, choose its unit (cups, tbsp, tsp, mL, grams, or ounces), and switch between US cups (236.588 mL) and Metric cups (250 mL). All equivalent weights and volumes update live.',
+    formulaUsed:
+      'Weight (g) = Volume (mL) × ingredient density (grams per US cup ÷ 236.588); 1 tbsp = 1/16 cup, 1 tsp = 1/48 cup, 1 oz = 28.3495 g.',
+    goodToKnow: [
+      'Typical weights come from the King Arthur Baking ingredient weight chart.',
+      'Real cup weights change depending on whether an ingredient is sifted, spooned, or scooped; weighing with a scale gives the most repeatable baking results.',
+    ],
+  },
+  'json-formatter': {
+    howToUse:
+      'Paste JSON text or upload a .json file (up to 10 MB), choose Format (2 spaces, 4 spaces, or tab) or Minify, and optionally enable Sort keys A to Z.',
+    goodToKnow: [
+      'Uses an in-house JSON parser instead of JSON.parse so huge integers (over 53 bits), trailing decimal zeros, and duplicate keys are preserved without rounding or data loss.',
+      'Syntax errors point to the exact line and column of the first invalid character.',
+    ],
+  },
+  'csv-to-json': {
+    howToUse:
+      'Choose CSV to JSON or JSON to CSV, paste data or upload a file (up to 10 MB), adjust options like delimiter or formula protection, and copy or download the converted file.',
+    goodToKnow: [
+      'In CSV to JSON mode, safe numbers and true/false values can be converted while leading-zero IDs, phone numbers (like 09876543210), and integers larger than 53 bits remain strings.',
+      'In JSON to CSV mode, formula protection prefixes string cells starting with =, +, -, @, tab, or carriage return with an apostrophe so spreadsheets do not execute formulas.',
+      'Enable "Add BOM for Excel" when exporting non-English text such as Devanagari so Microsoft Excel detects UTF-8 automatically.',
+    ],
+  },
+  'qr-code-generator': {
+    howToUse:
+      'Choose Text / URL, Wi-Fi, Contact, or UPI payment, fill in the details, adjust size, error correction, margin, or colours, then download a crisp PNG or SVG.',
+    goodToKnow: [
+      'Wi-Fi and Contact QR codes work offline on standard smartphone camera apps.',
+      'For UPI payment codes, ToolShark builds the standard upi://pay QR offline only — it does not process or see any payment, so always test-scan before printing.',
+      'If foreground and background colours have contrast below 4:1 (or light ink on dark paper), an automatic scan-reliability warning appears.',
+    ],
+  },
+  'word-counter': {
+    howToUse:
+      'Type or paste text (up to 10 MB) to see live counts for words, grapheme characters, characters without spaces, sentences, paragraphs, reading time, and speaking time.',
+    goodToKnow: [
+      'Powered by browser Intl.Segmenter rules so accented characters, skin-tone emojis, and non-Latin scripts like Devanagari count accurately.',
+      'Reading time assumes 238 words per minute; speaking time assumes 130 words per minute.',
+    ],
+  },
+  'text-diff-checker': {
+    howToUse:
+      'Paste the original and changed text into the two boxes, choose Lines, Words, or Characters comparison, and inspect added/removed highlights side by side or inline.',
+    goodToKnow: [
+      'Optional toggles ignore case or whitespace differences cleanly.',
+      'A 5-second timeout guard stops pathological inputs from freezing your browser tab.',
+    ],
+  },
+  'password-generator': {
+    howToUse:
+      'Select password length (4–128), character sets, whether to exclude look-alikes (I, l, 1, O, 0, o), and count (1–50), then copy any generated password or download the list.',
+    goodToKnow: [
+      'Uses only window.crypto.getRandomValues with unbiased 32-bit rejection sampling and places at least one character from every selected set at a random position.',
+      'Passwords are never logged or written to browser storage.',
+    ],
+  },
+  'base64-encoder-decoder': {
+    howToUse:
+      'Switch between Text and File modes and Encode or Decode. Text handles full Unicode (UTF-8) plus optional URL-safe encoding; File converts uploads (up to 10 MB) or restores Base64 payloads back to downloadable files.',
+    goodToKnow: [
+      'Decoding automatically accepts standard, URL-safe, unpadded, whitespace-wrapped Base64, and data: URLs.',
+      'When decoding binary data back to a file, ToolShark inspects magic bytes (PNG, JPG, PDF, GIF, ZIP) to suggest the matching extension.',
+    ],
+  },
+  'color-converter': {
+    howToUse:
+      'Enter any HEX, rgb(), hsl(), or oklch() CSS colour or use the picker to see converted values, WCAG contrast ratios against white and black, and copyable CSS output.',
+    formulaUsed:
+      'Linear sRGB ⇄ OKLab ⇄ OKLCH transformations follow Björn Ottosson’s matrices; contrast follows WCAG 2.x relative luminance (L + 0.05) ratios.',
+    goodToKnow: [
+      'Wide-gamut OKLCH colours outside sRGB are clipped into the sRGB gamut for display and hex export, with a clear notice shown.',
+    ],
+  },
+  'px-to-rem-converter': {
+    howToUse:
+      'Set your root base font size (default 16 px) and viewport width (default 1440 px), then edit pixels, rem, or vw directly or copy values from the common CSS scale table.',
+    formulaUsed: 'rem = px ÷ baseFontSize; vw = (px ÷ viewportWidth) × 100.',
+    goodToKnow: [
+      'Output values round up to 4 decimal places with trailing zeros trimmed (for example 1.5rem instead of 1.5000rem).',
+    ],
+  },
 };

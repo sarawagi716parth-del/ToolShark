@@ -44,16 +44,11 @@ describe('tools registry', () => {
     }
   });
 
-  it('marks the 34 finance, math, health, everyday, image, and pdf tools as live', () => {
+  it('marks all 44 v1 tools across all 7 categories as live', () => {
     const liveTools = tools.filter((t) => t.status === 'live');
     const comingSoonTools = tools.filter((t) => t.status === 'coming-soon');
-    expect(liveTools).toHaveLength(34);
-    expect(comingSoonTools).toHaveLength(10);
-    for (const tool of liveTools) {
-      expect(['finance', 'math', 'health', 'everyday', 'image', 'pdf']).toContain(
-        tool.category
-      );
-    }
+    expect(liveTools).toHaveLength(44);
+    expect(comingSoonTools).toHaveLength(0);
   });
 
   it('resolves helpers and moved tools accurately', () => {

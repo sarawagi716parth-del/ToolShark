@@ -1,20 +1,7 @@
-// @ts-expect-error -- Playwright runs in Node; repo omits @types/node intentionally
-import { promises as fsMod } from 'node:fs';
-// @ts-expect-error -- Playwright runs in Node; repo omits @types/node intentionally
-import pathMod from 'node:path';
-// @ts-expect-error -- Playwright runs in Node; repo omits @types/node intentionally
-import { fileURLToPath as fileURLToPathMod } from 'node:url';
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { Locator, Page, Response } from '@playwright/test';
-
-const fs = fsMod as {
-  readFile(filePath: string): Promise<Uint8Array>;
-};
-const path = pathMod as {
-  resolve(...segments: string[]): string;
-  dirname(p: string): string;
-  join(...segments: string[]): string;
-};
-const fileURLToPath = fileURLToPathMod as (url: string) => string;
 
 const FIXTURES_DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -57,6 +44,21 @@ export async function upload(
   const filePaths = list.map((name) => fixture(name));
   const target = locator ?? page.locator('input[type="file"]').first();
   await target.setInputFiles(filePaths);
+}
+
+export async function uploadBuffer(
+  page: Page,
+  name: string,
+  mimeType: string,
+  content: string | Uint8Array,
+  locator?: Locator
+): Promise<void> {
+  const target = locator ?? page.locator('input[type="file"]').first();
+  await target.setInputFiles({
+    name,
+    mimeType,
+    buffer: Buffer.from(content),
+  });
 }
 
 export async function download(

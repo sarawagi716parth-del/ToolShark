@@ -1,30 +1,12 @@
-// @ts-expect-error Vitest runs in Node; project omits @types/node intentionally
-import fsMod from 'node:fs';
-// @ts-expect-error Vitest runs in Node; project omits @types/node intentionally
-import osMod from 'node:os';
-// @ts-expect-error Vitest runs in Node; project omits @types/node intentionally
-import pathMod from 'node:path';
-// @ts-expect-error Vitest runs in Node; project omits @types/node intentionally
-import { fileURLToPath as fileURLToPathMod } from 'node:url';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   BUILD_ONLY_DEPENDENCIES,
   collectThirdPartyNotices,
 } from '../../../scripts/generate-third-party-notices.mjs';
-
-const fs = fsMod as {
-  mkdtempSync(prefix: string): string;
-  writeFileSync(file: string, data: string): void;
-  mkdirSync(dir: string, opts: { recursive: boolean }): void;
-  rmSync(target: string, opts: { recursive: boolean; force: boolean }): void;
-};
-const os = osMod as { tmpdir(): string };
-const path = pathMod as {
-  resolve(...segments: string[]): string;
-  dirname(p: string): string;
-  join(...segments: string[]): string;
-};
-const fileURLToPath = fileURLToPathMod as (url: string) => string;
 
 const repoRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -47,6 +29,9 @@ describe('generate-third-party-notices', () => {
       'fflate',
       'exifr',
       'heic-to',
+      'papaparse',
+      'qrcode',
+      'diff',
     ]) {
       expect(names.has(required), `missing ${required}`).toBe(true);
     }

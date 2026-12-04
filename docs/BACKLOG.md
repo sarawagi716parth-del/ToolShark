@@ -18,6 +18,7 @@ Ideas and improvements that are NOT part of the current task. Anyone (human, Cla
 - Edit owner-locked PDFs (evaluate `@cantoo/pdf-lib` decryption support).
 - Password entry for user-password PDFs in `pdf-to-jpg` (`pdf.js` supports passwords).
 - `compress-pdf` target mode: optional 'Convert to grayscale' step for document scans, to get under small limits like 200 KB more often.
+- Cooking converter: add Indian ingredients (atta, ghee, sooji, dal) once reliable weights are verified.
 
 ## Cut from v1 on 2026-12-04 (may return later)
 - `length-converter`

@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
+import CopyButton from './CopyButton';
 
 export interface SecondaryResultItem {
   label: string;
@@ -15,33 +16,6 @@ export interface ResultPanelProps {
   invalidMessage?: string;
   note?: string | null;
   children?: ReactNode;
-}
-
-function CopyButton({ text, label }: { text: string; label: string }) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        await navigator.clipboard.writeText(text);
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 1500);
-      }
-    } catch {
-      // Clipboard API may be unavailable in insecure or restricted contexts.
-    }
-  };
-
-  return (
-    <button
-      type="button"
-      onClick={handleCopy}
-      aria-label={`Copy ${label}`}
-      className="shrink-0 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
-    >
-      {copied ? 'Copied' : 'Copy'}
-    </button>
-  );
 }
 
 export default function ResultPanel({

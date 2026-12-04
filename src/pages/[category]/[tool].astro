@@ -1,6 +1,16 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Base64EncoderDecoder from '../../components/tools/developer/Base64EncoderDecoder';
+import ColorConverter from '../../components/tools/developer/ColorConverter';
+import CsvToJson from '../../components/tools/developer/CsvToJson';
+import JsonFormatter from '../../components/tools/developer/JsonFormatter';
+import PasswordGenerator from '../../components/tools/developer/PasswordGenerator';
+import PxToRemConverter from '../../components/tools/developer/PxToRemConverter';
+import QrCodeGenerator from '../../components/tools/developer/QrCodeGenerator';
+import TextDiffChecker from '../../components/tools/developer/TextDiffChecker';
+import WordCounter from '../../components/tools/developer/WordCounter';
 import AgeCalculator from '../../components/tools/everyday/AgeCalculator';
+import CookingConverter from '../../components/tools/everyday/CookingConverter';
 import DateDifferenceCalculator from '../../components/tools/everyday/DateDifferenceCalculator';
 import PaintCalculator from '../../components/tools/everyday/PaintCalculator';
 import SquareFootageCalculator from '../../components/tools/everyday/SquareFootageCalculator';
@@ -151,6 +161,18 @@ const guide = toolGuides[tool.slug];
         )}
         {tool.slug === 'paint-calculator' && <PaintCalculator client:load />}
         {tool.slug === 'tile-calculator' && <TileCalculator client:load />}
+        {tool.slug === 'cooking-converter' && <CookingConverter client:load />}
+        {tool.slug === 'json-formatter' && <JsonFormatter client:load />}
+        {tool.slug === 'csv-to-json' && <CsvToJson client:load />}
+        {tool.slug === 'qr-code-generator' && <QrCodeGenerator client:load />}
+        {tool.slug === 'word-counter' && <WordCounter client:load />}
+        {tool.slug === 'text-diff-checker' && <TextDiffChecker client:load />}
+        {tool.slug === 'password-generator' && <PasswordGenerator client:load />}
+        {tool.slug === 'base64-encoder-decoder' && (
+          <Base64EncoderDecoder client:load />
+        )}
+        {tool.slug === 'color-converter' && <ColorConverter client:load />}
+        {tool.slug === 'px-to-rem-converter' && <PxToRemConverter client:load />}
         {tool.slug === 'image-compressor' && <ImageCompressor client:load />}
         {tool.slug === 'image-resizer' && <ImageResizer client:load />}
         {tool.slug === 'heic-to-jpg' && <HeicToJpg client:load />}

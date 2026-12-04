@@ -1,5 +1,4 @@
-// @ts-expect-error -- Playwright runs in Node; repo omits @types/node intentionally
-import { createHash as createHashMod } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import {
   PDFArray,
   PDFDict,
@@ -9,10 +8,6 @@ import {
   PDFRawStream,
   PDFStream,
 } from 'pdf-lib';
-
-const createHash = createHashMod as (alg: string) => {
-  update(data: Uint8Array): { digest(enc: 'hex'): string };
-};
 
 export interface ImageXObjectInfo {
   page: number;

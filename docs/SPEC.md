@@ -139,14 +139,14 @@ Every health page shows a short line: "For information only, not medical advice.
 | `square-footage-calculator` | Area of rectangle, circle, triangle in sq ft and sq m | None |
 | `paint-calculator` | Litres or gallons needed from wall size, doors, windows, coats | None |
 | `tile-calculator` | Number of tiles from floor area, tile size, wastage % | None |
-| `cooking-converter` | Cups, tbsp, tsp to grams (and back) for a fixed list of common ingredients: flour, sugar, brown sugar, butter, rice, milk, water, oil, honey, oats, cocoa | None (ingredient density table in code) |
+| `cooking-converter` | Cups (US & metric), tbsp, tsp, mL, grams, and ounces for 14 baking ingredients: all-purpose flour, chickpea flour (besan), granulated/brown/powdered sugar, butter, milk, water, oil, honey, oats, cocoa, rice, cornstarch | None (King Arthur weights table in code) |
 
 ### 8.5 Developer & text (`developer`), 9 tools
 | Slug | Does | Library |
 |---|---|---|
 | `json-formatter` | Format, minify, validate JSON with clear error line number | None |
 | `csv-to-json` | CSV to JSON and JSON to CSV | `papaparse` |
-| `qr-code-generator` | Text, URL, Wi-Fi or contact to QR code, size and colour options, download PNG and SVG | `qrcode` |
+| `qr-code-generator` | Text, URL, Wi-Fi, contact, or UPI payment to QR code, size and colour options, download PNG and SVG | `qrcode` |
 | `word-counter` | Words, characters (with and without spaces), sentences, paragraphs, reading time | None |
 | `text-diff-checker` | Side by side or inline diff of two texts with highlights | `diff` |
 | `password-generator` | Length, character sets, exclude similar characters; uses `crypto.getRandomValues` only | None |
@@ -216,7 +216,7 @@ Total: 6 + 6 + 5 + 6 + 9 + 5 + 7 = **44 tool pages**. If this list and `src/data
 | 04 | Trim + Image | Registry trimmed to 44 tools, 7 categories; 5 image tools + shared file UI and image worker |
 | 05 | PDF part 1 | merge, jpg-to-pdf, pdf-to-jpg, split, rotate |
 | 06 | PDF part 2 | compress-pdf (research + build), sign-pdf |
-| 07 | Developer & text + cooking | 9 developer tools + cooking converter |
+| 07 | Developer & text + cooking | Done (all 44 v1 tools live) |
 | 08 | v1 QA pass | Full test on desktop and phone over Wi-Fi, fix list |
 
 After each prompt: push to GitHub, Claude reviews (clone, build, test, read the diff), then gives a fix prompt if needed before the next build prompt.
